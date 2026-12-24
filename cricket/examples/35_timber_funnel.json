@@ -1,0 +1,425 @@
+{
+ "cricket": 1,
+ "name": "Timber funnel",
+ "doc": "Hundreds of equal bars that grow from the foot into a wide timber funnel, each one fixed to a bar before it. Variation grows another one from the same sliders.",
+ "nodes": [
+  {
+   "id": "count",
+   "type": "slider",
+   "label": "Bars",
+   "publish": true,
+   "inputs": {
+    "value": 560,
+    "min": 50,
+    "max": 1200,
+    "step": 10
+   }
+  },
+  {
+   "id": "length",
+   "type": "slider",
+   "label": "Bar length",
+   "publish": true,
+   "inputs": {
+    "value": 1150,
+    "min": 500,
+    "max": 1600,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "width",
+   "type": "slider",
+   "label": "Bar thickness",
+   "publish": true,
+   "inputs": {
+    "value": 130,
+    "min": 60,
+    "max": 180,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "height",
+   "type": "slider",
+   "label": "Height",
+   "publish": true,
+   "inputs": {
+    "value": 5200,
+    "min": 3000,
+    "max": 8000,
+    "step": 100,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "size",
+   "type": "slider",
+   "label": "Radius of the crown",
+   "publish": true,
+   "inputs": {
+    "value": 5000,
+    "min": 2500,
+    "max": 7000,
+    "step": 100,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "stem",
+   "type": "slider",
+   "label": "Radius of the foot",
+   "publish": true,
+   "inputs": {
+    "value": 900,
+    "min": 800,
+    "max": 2000,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "wall",
+   "type": "slider",
+   "label": "Thickness of the crown",
+   "publish": true,
+   "inputs": {
+    "value": 1200,
+    "min": 800,
+    "max": 1800,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "seed",
+   "type": "slider",
+   "label": "Variation",
+   "publish": true,
+   "inputs": {
+    "value": 9,
+    "min": 1,
+    "max": 50,
+    "step": 1
+   }
+  },
+  {
+   "id": "u",
+   "type": "range",
+   "inputs": {
+    "start": 0,
+    "end": 1,
+    "count": 25
+   }
+  },
+  {
+   "id": "inner",
+   "type": "formula",
+   "inputs": {
+    "formula": "max(x, y * 1.15)",
+    "x": "@wall",
+    "y": "@stem"
+   }
+  },
+  {
+   "id": "low",
+   "type": "formula",
+   "inputs": {
+    "formula": "((x - a) / (b - a)) ^ (1 / 2.6)",
+    "x": "@inner",
+    "a": "@stem",
+    "b": "@size"
+   }
+  },
+  {
+   "id": "t",
+   "type": "formula",
+   "inputs": {
+    "formula": "if(x < 0.5, 2 * x, lerp(1, y, 2 * x - 1))",
+    "x": "@u",
+    "y": "@low"
+   }
+  },
+  {
+   "id": "r",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + (b - a) * x ^ 2.6",
+    "x": "@t",
+    "a": "@stem",
+    "b": "@size"
+   }
+  },
+  {
+   "id": "px",
+   "type": "formula",
+   "inputs": {
+    "formula": "if(y < 0.5, x, max(x - a, 0))",
+    "x": "@r",
+    "y": "@u",
+    "a": "@inner"
+   }
+  },
+  {
+   "id": "pz",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * a - 20 + if(y < 0.5, 0, b * x)",
+    "x": "@t",
+    "y": "@u",
+    "a": "@height",
+    "b": "@wall"
+   }
+  },
+  {
+   "id": "pts",
+   "type": "point",
+   "inputs": {
+    "x": "@px",
+    "y": 0,
+    "z": "@pz"
+   }
+  },
+  {
+   "id": "foot",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": 0,
+    "z": -20
+   }
+  },
+  {
+   "id": "profile",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     "@pts",
+     "@foot"
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "shell",
+   "type": "revolve",
+   "inputs": {
+    "profile": "@profile",
+    "sides": 28
+   }
+  },
+  {
+   "id": "bar",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     0
+    ],
+    "width": "@length",
+    "depth": "@width",
+    "height": "@width"
+   }
+  },
+  {
+   "id": "ends",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * (a - b) / 2",
+    "x": [
+     -1,
+     1,
+     -1,
+     1,
+     -1,
+     1,
+     -1,
+     1
+    ],
+    "a": "@length",
+    "b": "@width"
+   }
+  },
+  {
+   "id": "ys",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * b / 2",
+    "x": [
+     1,
+     1,
+     -1,
+     -1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "b": "@width"
+   }
+  },
+  {
+   "id": "zs",
+   "type": "formula",
+   "inputs": {
+    "formula": "(x + 1) * b / 2",
+    "x": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     -1,
+     -1
+    ],
+    "b": "@width"
+   }
+  },
+  {
+   "id": "spots",
+   "type": "point",
+   "inputs": {
+    "x": "@ends",
+    "y": "@ys",
+    "z": "@zs"
+   }
+  },
+  {
+   "id": "planes",
+   "type": "plane",
+   "inputs": {
+    "origin": "@spots",
+    "normal": [
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      0,
+      0,
+      -1
+     ]
+    ],
+    "x_axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "part",
+   "type": "assembly_part",
+   "inputs": {
+    "geometry": "@bar",
+    "planes": "@planes",
+    "name": "Bar"
+   }
+  },
+  {
+   "id": "grown",
+   "type": "assemble",
+   "inputs": {
+    "parts": "@part",
+    "count": "@count",
+    "turns": [
+     90,
+     270
+    ],
+    "grow": "random",
+    "boundary": "@shell",
+    "start": [
+     0,
+     0,
+     0
+    ],
+    "seed": "@seed"
+   }
+  },
+  {
+   "id": "coloured",
+   "type": "colour_by",
+   "inputs": {
+    "geometry": "@grown.copies",
+    "values": "@grown.steps",
+    "palette": "terracotta",
+    "steps": 12
+   }
+  },
+  {
+   "id": "disc",
+   "type": "cylinder",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     -140
+    ],
+    "radius": "@paved",
+    "height": 140,
+    "sides": 72
+   }
+  },
+  {
+   "id": "paved",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 1.05",
+    "x": "@size"
+   }
+  },
+  {
+   "id": "floor",
+   "type": "output",
+   "inputs": {
+    "geometry": "@disc",
+    "name": "Paving",
+    "material": "#cfcac0"
+   }
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "inputs": {
+    "geometry": "@coloured",
+    "name": "Bars",
+    "material": "#c8a26a"
+   }
+  }
+ ]
+}

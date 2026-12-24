@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket curve</title>
+<link rel="stylesheet" href="editor.css">
+<style>
+  body { background: var(--panel); padding: 10px 12px 9px; }
+  header { display: flex; align-items: baseline; gap: 8px; min-height: 22px; }
+  h1 { font: 600 14px var(--head); }
+  #note { color: var(--ink2); margin-top: 1px; }
+  #plot { flex: 1; min-height: 0; margin-top: 8px; overflow: hidden; }
+  #tip { color: var(--ink3); font-size: 11px; margin-top: 10px; }
+  #error { color: var(--err); margin-top: 4px; }
+</style>
+</head>
+<body>
+<header><h1 id="label"></h1><small id="recipe" class="grow"></small><small id="busy" role="status"></small></header>
+<p id="note" hidden></p>
+<div id="plot"></div>
+<p id="error" role="alert" hidden></p>
+<p id="tip">Drag a point to move it. Click to add one, double-click one to remove it.</p>
+<div id="toasts" aria-live="polite"></div>
+<script src="util.js"></script>
+<script src="widgets.js"></script>
+<script src="curve.js"></script>
+</body>
+</html>

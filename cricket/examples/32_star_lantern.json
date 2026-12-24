@@ -1,0 +1,592 @@
+{
+ "cricket": 1,
+ "name": "Star lantern",
+ "doc": "A brass lantern whose sides are cut in an Islamic star pattern. Turn the contact angle and every star opens or closes.",
+ "nodes": [
+  {
+   "id": "angle",
+   "type": "slider",
+   "label": "Contact angle",
+   "publish": true,
+   "inputs": {
+    "value": 67,
+    "min": 20,
+    "max": 85,
+    "step": 1,
+    "unit": "deg"
+   }
+  },
+  {
+   "id": "kind",
+   "type": "choice",
+   "label": "Tiles below the stars",
+   "publish": true,
+   "inputs": {
+    "options": [
+     "dodecagons and triangles",
+     "octagons and squares",
+     "dodecagons, hexagons and squares",
+     "hexagons, squares and triangles",
+     "hexagons",
+     "squares",
+     "penrose rhombs"
+    ],
+    "value": "dodecagons, hexagons and squares"
+   }
+  },
+  {
+   "id": "tile",
+   "type": "slider",
+   "label": "Side of a tile",
+   "publish": true,
+   "inputs": {
+    "value": 46,
+    "min": 30,
+    "max": 100,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "strip",
+   "type": "slider",
+   "label": "Strip width",
+   "publish": true,
+   "inputs": {
+    "value": 6.5,
+    "min": 3,
+    "max": 14,
+    "step": 0.5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "reach",
+   "type": "slider",
+   "label": "Richness of the stars",
+   "publish": true,
+   "inputs": {
+    "value": 2,
+    "min": 1,
+    "max": 3,
+    "step": 1
+   }
+  },
+  {
+   "id": "sides",
+   "type": "slider",
+   "label": "Sides",
+   "publish": true,
+   "inputs": {
+    "value": 6,
+    "min": 3,
+    "max": 12,
+    "step": 1
+   }
+  },
+  {
+   "id": "radius",
+   "type": "slider",
+   "label": "Radius",
+   "publish": true,
+   "inputs": {
+    "value": 340,
+    "min": 200,
+    "max": 600,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "height",
+   "type": "slider",
+   "label": "Height of the sides",
+   "publish": true,
+   "inputs": {
+    "value": 760,
+    "min": 300,
+    "max": 1600,
+    "step": 20,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "wide",
+   "type": "formula",
+   "label": "Width of a side",
+   "inputs": {
+    "formula": "2 * x * tan(180 / y) - 14",
+    "x": "@radius",
+    "y": "@sides"
+   }
+  },
+  {
+   "id": "left",
+   "type": "formula",
+   "inputs": {
+    "formula": "-x / 2",
+    "x": "@wide"
+   }
+  },
+  {
+   "id": "corner",
+   "type": "point",
+   "inputs": {
+    "x": "@left"
+   }
+  },
+  {
+   "id": "sheet",
+   "type": "rectangle",
+   "inputs": {
+    "plane": "@corner",
+    "width": "@wide",
+    "height": "@height",
+    "centred": false
+   }
+  },
+  {
+   "id": "inner",
+   "type": "offset_curve",
+   "inputs": {
+    "curve": "@sheet",
+    "distance": -16
+   }
+  },
+  {
+   "id": "tiles",
+   "type": "tiling",
+   "inputs": {
+    "kind": "@kind",
+    "size": "@tile",
+    "area": "@inner",
+    "edges": "over"
+   }
+  },
+  {
+   "id": "stars",
+   "type": "star_pattern",
+   "inputs": {
+    "tiles": "@tiles.tiles",
+    "angle": "@angle",
+    "reach": "@reach",
+    "width": "@strip",
+    "border": "@inner"
+   }
+  },
+  {
+   "id": "panel",
+   "type": "perforate",
+   "inputs": {
+    "boundary": "@sheet",
+    "holes": "@stars.openings",
+    "thickness": 4
+   }
+  },
+  {
+   "id": "turn",
+   "type": "series",
+   "inputs": {
+    "start": 0,
+    "step": "@step",
+    "count": "@sides"
+   }
+  },
+  {
+   "id": "step",
+   "type": "formula",
+   "inputs": {
+    "formula": "360 / x",
+    "x": "@sides"
+   }
+  },
+  {
+   "id": "cx",
+   "type": "formula",
+   "inputs": {
+    "formula": "cos(x)",
+    "x": "@turn"
+   }
+  },
+  {
+   "id": "sy",
+   "type": "formula",
+   "inputs": {
+    "formula": "sin(x)",
+    "x": "@turn"
+   }
+  },
+  {
+   "id": "back",
+   "type": "formula",
+   "inputs": {
+    "formula": "-x",
+    "x": "@sy"
+   }
+  },
+  {
+   "id": "px",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * y",
+    "x": "@cx",
+    "y": "@radius"
+   }
+  },
+  {
+   "id": "py",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * y",
+    "x": "@sy",
+    "y": "@radius"
+   }
+  },
+  {
+   "id": "at",
+   "type": "point",
+   "inputs": {
+    "x": "@px",
+    "y": "@py",
+    "z": 60
+   }
+  },
+  {
+   "id": "out",
+   "type": "vector",
+   "inputs": {
+    "x": "@cx",
+    "y": "@sy"
+   }
+  },
+  {
+   "id": "along",
+   "type": "vector",
+   "inputs": {
+    "x": "@back",
+    "y": "@cx"
+   }
+  },
+  {
+   "id": "stand",
+   "type": "plane",
+   "inputs": {
+    "origin": "@at",
+    "normal": "@out",
+    "x_axis": "@along"
+   }
+  },
+  {
+   "id": "screens",
+   "type": "place",
+   "inputs": {
+    "shape": "@panel.mesh",
+    "planes": "@stand"
+   }
+  },
+  {
+   "id": "half",
+   "type": "formula",
+   "inputs": {
+    "formula": "180 / x",
+    "x": "@sides"
+   }
+  },
+  {
+   "id": "glow_r",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - 5",
+    "x": "@radius"
+   }
+  },
+  {
+   "id": "glow_c",
+   "type": "polygon",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     60
+    ],
+    "radius": "@glow_r",
+    "sides": "@sides",
+    "measure": "sides",
+    "rotation": "@half"
+   }
+  },
+  {
+   "id": "glow",
+   "type": "extrude",
+   "inputs": {
+    "curve": "@glow_c",
+    "height": "@height"
+   }
+  },
+  {
+   "id": "rim_r",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 22",
+    "x": "@radius"
+   }
+  },
+  {
+   "id": "rim",
+   "type": "polygon",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     60
+    ],
+    "radius": "@rim_r",
+    "sides": "@sides",
+    "measure": "sides",
+    "rotation": "@half"
+   }
+  },
+  {
+   "id": "base",
+   "type": "slab",
+   "inputs": {
+    "curve": "@rim",
+    "thickness": 24
+   }
+  },
+  {
+   "id": "lift",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 24",
+    "x": "@height"
+   }
+  },
+  {
+   "id": "top_c",
+   "type": "move",
+   "inputs": {
+    "geometry": "@rim",
+    "by": "@lift"
+   }
+  },
+  {
+   "id": "top",
+   "type": "slab",
+   "inputs": {
+    "curve": "@top_c",
+    "thickness": 24
+   }
+  },
+  {
+   "id": "in_c",
+   "type": "scale",
+   "inputs": {
+    "geometry": "@rim",
+    "factor": 0.28
+   }
+  },
+  {
+   "id": "roof_h",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 24 + y * 0.62",
+    "x": "@height",
+    "y": "@radius"
+   }
+  },
+  {
+   "id": "cap_c",
+   "type": "move",
+   "inputs": {
+    "geometry": "@in_c",
+    "by": "@roof_h"
+   }
+  },
+  {
+   "id": "roof",
+   "type": "loft",
+   "inputs": {
+    "curves": [
+     "@top_c",
+     "@cap_c"
+    ]
+   }
+  },
+  {
+   "id": "knob_z",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 74",
+    "x": "@roof_h"
+   }
+  },
+  {
+   "id": "knob_at",
+   "type": "point",
+   "inputs": {
+    "z": "@knob_z"
+   }
+  },
+  {
+   "id": "knob",
+   "type": "sphere",
+   "inputs": {
+    "centre": "@knob_at",
+    "radius": 52
+   }
+  },
+  {
+   "id": "feet",
+   "type": "explode_curve",
+   "inputs": {
+    "curve": "@post_c"
+   }
+  },
+  {
+   "id": "post_c",
+   "type": "polygon",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     60
+    ],
+    "radius": "@radius",
+    "sides": "@sides",
+    "measure": "sides",
+    "rotation": "@half"
+   }
+  },
+  {
+   "id": "bar",
+   "type": "cylinder",
+   "inputs": {
+    "radius": 13,
+    "height": "@height",
+    "sides": 16
+   }
+  },
+  {
+   "id": "posts",
+   "type": "place",
+   "inputs": {
+    "shape": "@bar",
+    "planes": "@feet.points"
+   }
+  },
+  {
+   "id": "neck_at",
+   "type": "point",
+   "inputs": {
+    "z": "@roof_h"
+   }
+  },
+  {
+   "id": "neck",
+   "type": "cylinder",
+   "inputs": {
+    "plane": "@neck_at",
+    "radius": 20,
+    "height": 40,
+    "sides": 24
+   }
+  },
+  {
+   "id": "leg",
+   "type": "cone",
+   "inputs": {
+    "radius": 12,
+    "top_radius": 26,
+    "height": 40,
+    "sides": 20
+   }
+  },
+  {
+   "id": "leg_c",
+   "type": "scale",
+   "inputs": {
+    "geometry": "@post_c",
+    "factor": 0.92
+   }
+  },
+  {
+   "id": "leg_p",
+   "type": "explode_curve",
+   "inputs": {
+    "curve": "@leg_c"
+   }
+  },
+  {
+   "id": "leg_at",
+   "type": "move",
+   "inputs": {
+    "geometry": "@leg_p.points",
+    "by": -60
+   }
+  },
+  {
+   "id": "legs",
+   "type": "place",
+   "inputs": {
+    "shape": "@leg",
+    "planes": "@leg_at"
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@screens",
+    "name": "Star screens",
+    "material": "#a8692a"
+   }
+  },
+  {
+   "id": "glass",
+   "type": "material",
+   "label": "Lit paper",
+   "inputs": {
+    "name": "Lantern light",
+    "colour": "#ffd98a",
+    "kind": "light",
+    "glow": 3000,
+    "light": "#ffc46b"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@glow",
+    "name": "Light",
+    "material": "@glass"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "inputs": {
+    "geometry": "@knob",
+    "name": "Knob",
+    "material": "#c08a3a"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@base",
+     "@top",
+     "@roof",
+     "@neck",
+     "@posts",
+     "@legs"
+    ],
+    "name": "Frame",
+    "material": "#3d2a1c"
+   }
+  }
+ ]
+}

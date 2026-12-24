@@ -1,0 +1,275 @@
+{
+ "name": "Laser cut plate",
+ "doc": "A mounting plate with a bolt circle, slots and an engraved name. The Cutting file node saves it as DXF or SVG with true circles and arcs, although SketchUp only shows short edges.",
+ "nodes": [
+  {
+   "id": "wide",
+   "type": "slider",
+   "label": "Width",
+   "publish": true,
+   "inputs": {
+    "value": 320,
+    "min": 200,
+    "max": 600,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "high",
+   "type": "slider",
+   "label": "Height",
+   "publish": true,
+   "inputs": {
+    "value": 220,
+    "min": 180,
+    "max": 400,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "round",
+   "type": "slider",
+   "label": "Corner radius",
+   "publish": true,
+   "inputs": {
+    "value": 24,
+    "min": 2,
+    "max": 40,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "bore",
+   "type": "slider",
+   "label": "Middle hole",
+   "publish": true,
+   "inputs": {
+    "value": 70,
+    "min": 20,
+    "max": 90,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "bolts",
+   "type": "slider",
+   "label": "Bolts",
+   "publish": true,
+   "inputs": {
+    "value": 8,
+    "min": 3,
+    "max": 16,
+    "step": 1
+   }
+  },
+  {
+   "id": "thick",
+   "type": "slider",
+   "label": "Thickness",
+   "publish": true,
+   "inputs": {
+    "value": 6,
+    "min": 1,
+    "max": 20,
+    "step": 0.5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "name",
+   "type": "text",
+   "label": "Engraving",
+   "publish": true,
+   "inputs": {
+    "value": "CRICKET 01"
+   }
+  },
+  {
+   "id": "outer",
+   "type": "rectangle",
+   "inputs": {
+    "width": "@wide",
+    "height": "@high",
+    "corner_radius": "@round"
+   }
+  },
+  {
+   "id": "middle",
+   "type": "circle",
+   "inputs": {
+    "radius": "@bore_r",
+    "segments": 48
+   }
+  },
+  {
+   "id": "bore_r",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / 2",
+    "x": "@bore"
+   }
+  },
+  {
+   "id": "ring_r",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / 2 + 16",
+    "x": "@bore"
+   }
+  },
+  {
+   "id": "ring",
+   "type": "circle",
+   "inputs": {
+    "radius": "@ring_r",
+    "segments": 48
+   }
+  },
+  {
+   "id": "spots",
+   "type": "divide_curve",
+   "inputs": {
+    "curve": "@ring",
+    "count": "@bolts"
+   }
+  },
+  {
+   "id": "bolt",
+   "type": "circle",
+   "inputs": {
+    "plane": "@spots.points",
+    "radius": 4.5,
+    "segments": 24
+   }
+  },
+  {
+   "id": "sx",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / 2 - 22",
+    "x": "@wide"
+   }
+  },
+  {
+   "id": "left",
+   "type": "formula",
+   "inputs": {
+    "formula": "0 - x",
+    "x": "@sx"
+   }
+  },
+  {
+   "id": "at_l",
+   "type": "point",
+   "inputs": {
+    "x": "@left"
+   }
+  },
+  {
+   "id": "at_r",
+   "type": "point",
+   "inputs": {
+    "x": "@sx"
+   }
+  },
+  {
+   "id": "slots",
+   "type": "rectangle",
+   "inputs": {
+    "plane": [
+     "@at_l",
+     "@at_r"
+    ],
+    "width": 11,
+    "height": "@slot_h",
+    "corner_radius": 5.5
+   },
+   "label": "Slots"
+  },
+  {
+   "id": "slot_h",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.45",
+    "x": "@high"
+   }
+  },
+  {
+   "id": "plate",
+   "type": "slab",
+   "inputs": {
+    "curve": "@outer",
+    "thickness": "@thick",
+    "holes": [
+     "@middle",
+     "@bolt",
+     "@slots"
+    ],
+    "place": "above"
+   }
+  },
+  {
+   "id": "text_y",
+   "type": "formula",
+   "inputs": {
+    "formula": "0 - x / 2 + 15",
+    "x": "@high"
+   }
+  },
+  {
+   "id": "text_at",
+   "type": "point",
+   "inputs": {
+    "y": "@text_y",
+    "z": "@thick"
+   }
+  },
+  {
+   "id": "writing",
+   "type": "label",
+   "inputs": {
+    "planes": "@text_at",
+    "text": "@name",
+    "height": 11
+   }
+  },
+  {
+   "id": "save",
+   "type": "cut_file",
+   "inputs": {
+    "cut": "@plate",
+    "engrave": "@writing.lines"
+   },
+   "label": "Laser cut plate"
+  },
+  {
+   "id": "above",
+   "type": "move",
+   "inputs": {
+    "geometry": "@writing.lines",
+    "by": 0.2
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@plate",
+    "name": "Plate",
+    "material": "#9aa7b0"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@above",
+    "name": "Engraving"
+   }
+  }
+ ]
+}

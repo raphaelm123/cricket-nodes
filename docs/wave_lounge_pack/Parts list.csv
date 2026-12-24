@@ -1,0 +1,40 @@
+﻿No;Name;Count;Length mm;Width mm;Thickness mm;Material;Made by
+1;Rib A;1;689.6;587.7;18;Birch plywood;Cut from sheet
+2;Rib B;1;690.5;605.7;18;Birch plywood;Cut from sheet
+3;Rib C;1;691.3;621.5;18;Birch plywood;Cut from sheet
+4;Rib D;1;692.6;637;18;Birch plywood;Cut from sheet
+5;Rib E;1;693.6;654;18;Birch plywood;Cut from sheet
+6;Rib F;1;694.9;674.4;18;Birch plywood;Cut from sheet
+7;Rib G;1;700.1;696.4;18;Birch plywood;Cut from sheet
+8;Rib H;1;735.3;698.6;18;Birch plywood;Cut from sheet
+9;Rib I;1;801.5;702.8;18;Birch plywood;Cut from sheet
+10;Rib J;1;896.7;708.2;18;Birch plywood;Cut from sheet
+11;Rib K;1;1012.6;714.1;18;Birch plywood;Cut from sheet
+12;Rib L;1;1140.7;720;18;Birch plywood;Cut from sheet
+13;Rib M;1;1304.8;701.2;18;Birch plywood;Cut from sheet
+14;Rib N;1;1425.9;702.1;18;Birch plywood;Cut from sheet
+15;Rib O;1;1532.6;702.8;18;Birch plywood;Cut from sheet
+16;Rib P;1;1623.1;703.4;18;Birch plywood;Cut from sheet
+17;Rib Q;1;1726.8;729.3;18;Birch plywood;Cut from sheet
+18;Rib R;1;1871.6;771.4;18;Birch plywood;Cut from sheet
+19;Rib S;1;2041.5;824;18;Birch plywood;Cut from sheet
+20;Rib T;1;2197.4;882.1;18;Birch plywood;Cut from sheet
+21;Rib U;1;2315.5;939;18;Birch plywood;Cut from sheet
+22;Rib V;1;2387.9;976.7;18;Birch plywood;Cut from sheet
+23;Rib W;1;2406.4;986.5;18;Birch plywood;Cut from sheet
+24;Rib X;1;2398.4;982.3;18;Birch plywood;Cut from sheet
+25;Rib Y;1;2380.2;972.6;18;Birch plywood;Cut from sheet
+26;Rib Z;1;2353.1;958.3;18;Birch plywood;Cut from sheet
+27;Rib AA;1;2317;939.7;18;Birch plywood;Cut from sheet
+28;Rib AB;1;2272.6;917.5;18;Birch plywood;Cut from sheet
+29;Rib AC;1;2217.4;890.7;18;Birch plywood;Cut from sheet
+30;Rib AD;1;2063.8;831.5;18;Birch plywood;Cut from sheet
+31;Rib AE;1;1822.7;758.2;18;Birch plywood;Cut from sheet
+32;Rib AF;1;1622.5;703.4;18;Birch plywood;Cut from sheet
+33;Rib AG;1;1443.1;702.2;18;Birch plywood;Cut from sheet
+34;Rib AH;1;1275.6;701;18;Birch plywood;Cut from sheet
+35;Tube A;3;4060;42.4;42.4;Steel tube 42.4 x 2.6;Saw to length
+36;Tube B;1;1405.3;42.4;42.4;Steel tube 42.4 x 2.6;Saw to length
+37;Part A;110;102.7;64.4;64.4;PETG;3D print
+38;Part B;8;54.5;19.7;54.4;PETG;3D print
+39;Cushion;3;1260;430;64;Wool felt;Made another way

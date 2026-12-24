@@ -1,0 +1,447 @@
+{
+ "name": "Sun on a courtyard",
+ "doc": "The ground between a courtyard block, a tower and some trees, coloured by its hours of direct sun on the 21st of a month: dark is shade, pale is sun all day. The small suns above show where the sun stands every 20 minutes. Clear sky and direct sun only: no clouds, no light from the sky or from walls.",
+ "nodes": [
+  {
+   "id": "latitude",
+   "type": "slider",
+   "label": "Latitude",
+   "publish": true,
+   "inputs": {
+    "value": 52,
+    "min": -60,
+    "max": 66,
+    "step": 1,
+    "unit": "deg"
+   }
+  },
+  {
+   "id": "month",
+   "type": "slider",
+   "label": "Month (the 21st)",
+   "publish": true,
+   "inputs": {
+    "value": 4,
+    "min": 1,
+    "max": 12,
+    "step": 1
+   }
+  },
+  {
+   "id": "court_h",
+   "type": "slider",
+   "label": "Height of the courtyard block",
+   "publish": true,
+   "inputs": {
+    "value": 10000,
+    "min": 3000,
+    "max": 30000,
+    "step": 500,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "tower_h",
+   "type": "slider",
+   "label": "Height of the tower",
+   "publish": true,
+   "inputs": {
+    "value": 26000,
+    "min": 3000,
+    "max": 50000,
+    "step": 1000,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "turn",
+   "type": "slider",
+   "label": "Turn of north",
+   "publish": true,
+   "inputs": {
+    "value": 20,
+    "min": -180,
+    "max": 180,
+    "step": 5,
+    "unit": "deg"
+   }
+  },
+  {
+   "id": "path_on",
+   "type": "toggle",
+   "label": "Show the sun path",
+   "publish": true,
+   "inputs": {
+    "value": true
+   }
+  },
+  {
+   "id": "land",
+   "type": "surface_from_function",
+   "label": "Ground",
+   "inputs": {
+    "formula": "0",
+    "width": 52000,
+    "depth": 44000,
+    "nx": 52,
+    "ny": 44
+   }
+  },
+  {
+   "id": "ground",
+   "type": "surface_to_mesh",
+   "inputs": {
+    "surface": "@land.surface"
+   }
+  },
+  {
+   "id": "block",
+   "type": "polyline",
+   "label": "Courtyard block",
+   "inputs": {
+    "closed": true,
+    "points": [
+     [
+      14000,
+      8000,
+      0
+     ],
+     [
+      42000,
+      8000,
+      0
+     ],
+     [
+      42000,
+      20000,
+      0
+     ],
+     [
+      34000,
+      20000,
+      0
+     ],
+     [
+      34000,
+      15000,
+      0
+     ],
+     [
+      21000,
+      15000,
+      0
+     ],
+     [
+      21000,
+      27000,
+      0
+     ],
+     [
+      42000,
+      27000,
+      0
+     ],
+     [
+      42000,
+      34000,
+      0
+     ],
+     [
+      14000,
+      34000,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "court",
+   "type": "extrude",
+   "inputs": {
+    "curve": "@block",
+    "height": "@court_h"
+   }
+  },
+  {
+   "id": "tower",
+   "type": "box",
+   "label": "Tower",
+   "inputs": {
+    "plane": [
+     5500,
+     33000,
+     0
+    ],
+    "width": 8000,
+    "depth": 8000,
+    "height": "@tower_h"
+   }
+  },
+  {
+   "id": "trunk",
+   "type": "cylinder",
+   "inputs": {
+    "radius": 180,
+    "height": 2600,
+    "sides": 8
+   }
+  },
+  {
+   "id": "crown",
+   "type": "geodesic_sphere",
+   "inputs": {
+    "centre": [
+     0,
+     0,
+     3900
+    ],
+    "radius": 1700,
+    "detail": 2
+   }
+  },
+  {
+   "id": "spots",
+   "type": "point",
+   "label": "Trees",
+   "inputs": {
+    "x": [
+     27000,
+     31500,
+     36500,
+     47500,
+     47500,
+     47500
+    ],
+    "y": [
+     21000,
+     23500,
+     23500,
+     11000,
+     17500,
+     30500
+    ],
+    "z": 0
+   }
+  },
+  {
+   "id": "trunks",
+   "type": "place",
+   "inputs": {
+    "shape": "@trunk",
+    "planes": "@spots"
+   }
+  },
+  {
+   "id": "crowns",
+   "type": "place",
+   "inputs": {
+    "shape": "@crown",
+    "planes": "@spots",
+    "scale": [
+     1,
+     1.15,
+     0.9,
+     1.2,
+     1,
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "sun",
+   "type": "sun_hours",
+   "label": "Hours of sun",
+   "inputs": {
+    "mesh": "@ground",
+    "obstacles": [
+     "@court",
+     "@tower",
+     "@trunks",
+     "@crowns"
+    ],
+    "latitude": "@latitude",
+    "longitude": 0,
+    "time_zone": 0,
+    "north": "@turn",
+    "months": "@month",
+    "days": [
+     21
+    ],
+    "step": 20
+   }
+  },
+  {
+   "id": "paint",
+   "type": "colour_faces",
+   "label": "Colours and key",
+   "inputs": {
+    "mesh": "@ground",
+    "values": "@sun.hours",
+    "low": 0,
+    "high": "@sun.possible",
+    "steps": 10,
+    "palette": "sunset",
+    "unit": "hours"
+   }
+  },
+  {
+   "id": "path",
+   "type": "sun_path",
+   "label": "Sun path",
+   "inputs": {
+    "latitude": "@latitude",
+    "longitude": 0,
+    "time_zone": 0,
+    "north": "@turn",
+    "centre": [
+     26000,
+     22000,
+     0
+    ],
+    "radius": 42000
+   }
+  },
+  {
+   "id": "names",
+   "type": "label",
+   "inputs": {
+    "planes": "@path.label_planes",
+    "text": "@path.labels",
+    "height": 2200
+   }
+  },
+  {
+   "id": "rays",
+   "type": "amplitude",
+   "inputs": {
+    "vector": "@sun.to_sun",
+    "length": 42000
+   }
+  },
+  {
+   "id": "suns_at",
+   "type": "move",
+   "inputs": {
+    "geometry": [
+     [
+      26000,
+      22000,
+      0
+     ]
+    ],
+    "by": "@rays"
+   }
+  },
+  {
+   "id": "ball",
+   "type": "geodesic_sphere",
+   "inputs": {
+    "radius": 620,
+    "detail": 3
+   }
+  },
+  {
+   "id": "suns",
+   "type": "place",
+   "label": "Sun every 20 minutes",
+   "inputs": {
+    "shape": "@ball",
+    "planes": "@suns_at"
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@paint.meshes",
+    "name": "Ground, coloured by hours of sun"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@court",
+     "@tower"
+    ],
+    "name": "Buildings",
+    "material": "#eceae4"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@paint.key"
+    ],
+    "name": "Colour key"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "inputs": {
+    "geometry": "@paint.key_text",
+    "name": "Colour key text",
+    "material": "#37474f"
+   }
+  },
+  {
+   "id": "o5",
+   "type": "output",
+   "inputs": {
+    "geometry": "@crowns",
+    "name": "Tree crowns",
+    "material": "#8fae7c"
+   }
+  },
+  {
+   "id": "o6",
+   "type": "output",
+   "inputs": {
+    "geometry": "@trunks",
+    "name": "Tree trunks",
+    "material": "#7a5c43"
+   }
+  },
+  {
+   "id": "o7",
+   "type": "output",
+   "inputs": {
+    "geometry": "@suns",
+    "name": "Suns of the day",
+    "material": "#f5b82e",
+    "enabled": "@path_on"
+   }
+  },
+  {
+   "id": "o8",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@path.seasons",
+     "@path.months",
+     "@path.hours"
+    ],
+    "name": "Sun path",
+    "material": "#c98a1b",
+    "enabled": "@path_on"
+   }
+  },
+  {
+   "id": "o9",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@path.compass",
+     "@names.lines"
+    ],
+    "name": "Compass and hours",
+    "material": "#37474f",
+    "enabled": "@path_on"
+   }
+  }
+ ]
+}

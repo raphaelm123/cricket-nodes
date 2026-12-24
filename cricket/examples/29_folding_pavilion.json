@@ -1,0 +1,18 @@
+{"cricket": 1, "name": "Folding pavilion", "doc": "A pleated vault of stiff boards joined by hinges. Move the Fold slider: it rises from a flat sheet on the ground to an arch and packs together again. No board bends or stretches on the way.", "nodes": [
+{"id": "amount", "type": "slider", "label": "Fold", "publish": true, "inputs": {"value": 45, "min": 4, "max": 62, "step": 1, "unit": "%"}},
+{"id": "bays", "type": "slider", "label": "Boards along the passage", "publish": true, "inputs": {"value": 10, "min": 4, "max": 16, "step": 2}},
+{"id": "rows", "type": "slider", "label": "Boards over the arch", "publish": true, "inputs": {"value": 11, "min": 5, "max": 15, "step": 2}},
+{"id": "size", "type": "slider", "label": "Board width", "publish": true, "inputs": {"value": 1200, "min": 500, "max": 1500, "step": 50, "unit": "mm"}},
+{"id": "bend", "type": "slider", "label": "Arch", "publish": true, "inputs": {"value": 150, "min": 0, "max": 220, "step": 5, "unit": "deg"}},
+{"id": "thick", "type": "slider", "label": "Board thickness", "publish": true, "inputs": {"value": 35, "min": 10, "max": 80, "step": 5, "unit": "mm"}},
+{"id": "colours", "type": "choice", "label": "Colours", "publish": true, "inputs": {"options": ["sunset", "terracotta", "ocean", "forest", "timber"], "value": "sunset"}},
+{"id": "sheet", "type": "fold_pattern", "label": "Fold pattern", "inputs": {"kind": "arched miura", "columns": "@bays", "rows": "@rows", "width": "@size", "height": "@size", "angle": 58, "bend": "@bend"}},
+{"id": "folded", "type": "fold", "label": "Fold", "inputs": {"pattern": "@sheet.pattern", "amount": "@amount"}},
+{"id": "boards", "type": "fold_thick", "label": "Boards", "inputs": {"pattern": "@folded.mesh", "thickness": "@thick", "position": "above", "gap": 12}},
+{"id": "faces", "type": "mesh_faces", "label": "Middle of each board", "inputs": {"mesh": "@folded.mesh"}},
+{"id": "high", "type": "point_parts", "label": "How high", "inputs": {"point": "@faces.centres"}},
+{"id": "tint", "type": "colour_by", "label": "Colour by height", "inputs": {"geometry": "@boards.panels", "values": "@high.z", "palette": "@colours"}},
+{"id": "rods", "type": "pipe", "label": "Hinge pins", "inputs": {"curve": "@boards.hinges", "radius": 14, "sides": 8}},
+{"id": "out_boards", "type": "output", "inputs": {"geometry": "@tint.geometry", "name": "Boards"}},
+{"id": "out_hinges", "type": "output", "inputs": {"geometry": "@rods", "name": "Hinges", "material": "#3b4652"}}
+]}

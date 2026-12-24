@@ -1,0 +1,4964 @@
+{
+ "cricket": 1,
+ "name": "Sun shelter",
+ "doc": "A garden shelter with a waving bench, made in six ways: arches bent from one tube, battens and rails sawn, screens and plates cut by laser, planters folded from sheet, ribs milled by a CNC router, and grips and lamps 3D printed. The Export node saves the files for each machine, with drawings and a sticker for every piece.",
+ "nodes": [
+  {
+   "id": "pitch",
+   "type": "slider",
+   "label": "Space between the ribs",
+   "publish": true,
+   "inputs": {
+    "value": 75,
+    "min": 65,
+    "max": 85,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "high",
+   "type": "slider",
+   "label": "Height at the back",
+   "publish": true,
+   "inputs": {
+    "value": 2250,
+    "min": 2050,
+    "max": 2500,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "rise",
+   "type": "slider",
+   "label": "Rise of the roof",
+   "publish": true,
+   "inputs": {
+    "value": 190,
+    "min": 0,
+    "max": 400,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "over",
+   "type": "slider",
+   "label": "Overhang of the roof",
+   "publish": true,
+   "inputs": {
+    "value": 330,
+    "min": 0,
+    "max": 600,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "wave",
+   "type": "slider",
+   "label": "Wave of the bench",
+   "publish": true,
+   "inputs": {
+    "value": 150,
+    "min": 0,
+    "max": 220,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "back",
+   "type": "slider",
+   "label": "Height of the backrest",
+   "publish": true,
+   "inputs": {
+    "value": 830,
+    "min": 700,
+    "max": 950,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "sun",
+   "type": "slider",
+   "label": "Place of the sun",
+   "publish": true,
+   "inputs": {
+    "value": 1200,
+    "min": -1500,
+    "max": 1500,
+    "step": 25,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "hole",
+   "type": "slider",
+   "label": "Largest hole",
+   "publish": true,
+   "inputs": {
+    "value": 25,
+    "min": 14,
+    "max": 27,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "swirl",
+   "type": "slider",
+   "label": "Twist of the lamps",
+   "publish": true,
+   "inputs": {
+    "value": 70,
+    "min": -140,
+    "max": 140,
+    "step": 5,
+    "unit": "deg"
+   }
+  },
+  {
+   "id": "a1",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": -720,
+    "z": 32.15
+   }
+  },
+  {
+   "id": "a2",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": 620,
+    "z": 32.15
+   }
+  },
+  {
+   "id": "a3",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": 620,
+    "z": {
+     "from": "high"
+    }
+   }
+  },
+  {
+   "id": "front",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + y",
+    "x": {
+     "from": "high"
+    },
+    "y": {
+     "from": "rise"
+    }
+   }
+  },
+  {
+   "id": "a4",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": -1000,
+    "z": {
+     "from": "front"
+    }
+   }
+  },
+  {
+   "id": "path",
+   "type": "polyline",
+   "label": "Line of an arch",
+   "inputs": {
+    "points": {
+     "from": [
+      "a1",
+      "a2",
+      "a3",
+      "a4"
+     ]
+    }
+   }
+  },
+  {
+   "id": "arch",
+   "type": "bent_tube",
+   "label": "Arch: one bent tube",
+   "inputs": {
+    "curve": {
+     "from": "path"
+    },
+    "diameter": 48.3,
+    "wall": 3,
+    "radius": 145
+   }
+  },
+  {
+   "id": "ax",
+   "type": "formula",
+   "label": "Where the arches stand",
+   "inputs": {
+    "formula": "a * 16 * (x - 1.5)",
+    "x": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "ap",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "ax"
+    },
+    "y": 0,
+    "z": 0
+   }
+  },
+  {
+   "id": "arches",
+   "type": "place",
+   "label": "Four arches",
+   "inputs": {
+    "shape": {
+     "from": "arch.tube"
+    },
+    "planes": {
+     "from": "ap"
+    }
+   }
+  },
+  {
+   "id": "fp",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": [
+     -640,
+     520
+    ],
+    "z": 8
+   }
+  },
+  {
+   "id": "foot",
+   "type": "rectangle",
+   "inputs": {
+    "plane": {
+     "from": "fp"
+    },
+    "width": 150,
+    "height": 150,
+    "corner_radius": 18
+   }
+  },
+  {
+   "id": "fh0",
+   "type": "point",
+   "inputs": {
+    "x": [
+     -52,
+     52,
+     52,
+     -52
+    ],
+    "y": [
+     -692,
+     -692,
+     -588,
+     -588
+    ],
+    "z": 8
+   }
+  },
+  {
+   "id": "fh1",
+   "type": "point",
+   "inputs": {
+    "x": [
+     -52,
+     52,
+     52,
+     -52
+    ],
+    "y": [
+     468,
+     468,
+     572,
+     572
+    ],
+    "z": 8
+   }
+  },
+  {
+   "id": "fc",
+   "type": "circle",
+   "inputs": {
+    "plane": {
+     "from": [
+      "fh0",
+      "fh1"
+     ]
+    },
+    "radius": 5.5
+   }
+  },
+  {
+   "id": "fcg",
+   "type": "split_every",
+   "inputs": {
+    "list": {
+     "from": "fc"
+    },
+    "size": 4
+   }
+  },
+  {
+   "id": "feet",
+   "type": "slab",
+   "label": "Foot plates",
+   "inputs": {
+    "curve": {
+     "from": "foot"
+    },
+    "thickness": 8,
+    "holes": {
+     "from": "fcg"
+    }
+   }
+  },
+  {
+   "id": "feet4",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "feet"
+    },
+    "planes": {
+     "from": "ap"
+    }
+   }
+  },
+  {
+   "id": "brp",
+   "type": "plane",
+   "inputs": {
+    "origin": [
+     0,
+     265,
+     158
+    ],
+    "normal": [
+     1,
+     0,
+     0
+    ],
+    "x_axis": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "br",
+   "type": "rectangle",
+   "inputs": {
+    "plane": {
+     "from": "brp"
+    },
+    "width": 430,
+    "height": 203.4,
+    "corner_radius": 30
+   }
+  },
+  {
+   "id": "rl0",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": [
+     100,
+     430
+    ],
+    "z": 190
+   }
+  },
+  {
+   "id": "rlp",
+   "type": "plane",
+   "inputs": {
+    "origin": {
+     "from": "rl0"
+    },
+    "normal": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "brh",
+   "type": "circle",
+   "inputs": {
+    "plane": {
+     "from": "rlp"
+    },
+    "radius": 17.1
+   }
+  },
+  {
+   "id": "brk",
+   "type": "slab",
+   "label": "Bracket that carries the bench",
+   "inputs": {
+    "curve": {
+     "from": "br"
+    },
+    "thickness": 8,
+    "holes": {
+     "from": "brh"
+    },
+    "place": "centred"
+   }
+  },
+  {
+   "id": "brk4",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "brk"
+    },
+    "planes": {
+     "from": "ap"
+    }
+   }
+  },
+  {
+   "id": "rlen",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 48 + 60",
+    "x": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "rx",
+   "type": "formula",
+   "inputs": {
+    "formula": "-x / 2",
+    "x": {
+     "from": "rlen"
+    }
+   }
+  },
+  {
+   "id": "rs",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "rx"
+    },
+    "y": [
+     100,
+     430
+    ],
+    "z": 190
+   }
+  },
+  {
+   "id": "rsp",
+   "type": "plane",
+   "inputs": {
+    "origin": {
+     "from": "rs"
+    },
+    "normal": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "rails",
+   "type": "cylinder",
+   "label": "Rails under the bench",
+   "inputs": {
+    "plane": {
+     "from": "rsp"
+    },
+    "radius": 16.85,
+    "height": {
+     "from": "rlen"
+    },
+    "hole": 14.25
+   }
+  },
+  {
+   "id": "no",
+   "type": "series",
+   "inputs": {
+    "start": 0,
+    "step": 1,
+    "count": 48
+   }
+  },
+  {
+   "id": "bx",
+   "type": "formula",
+   "label": "Place of each rib",
+   "inputs": {
+    "formula": "(x - 23.5) * a",
+    "x": {
+     "from": "no"
+    },
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "w1",
+   "type": "formula",
+   "inputs": {
+    "formula": "sin(x * 7.5 + 20)",
+    "x": {
+     "from": "no"
+    }
+   }
+  },
+  {
+   "id": "w2",
+   "type": "formula",
+   "inputs": {
+    "formula": "sin(x * 7.5 + 100)",
+    "x": {
+     "from": "no"
+    }
+   }
+  },
+  {
+   "id": "yf",
+   "type": "formula",
+   "label": "Front of the seat",
+   "inputs": {
+    "formula": "-40 - 0.45 * a * x",
+    "x": {
+     "from": "w1"
+    },
+    "a": {
+     "from": "wave"
+    }
+   }
+  },
+  {
+   "id": "zs",
+   "type": "formula",
+   "label": "Height of the seat",
+   "inputs": {
+    "formula": "425 + 0.16 * a * x",
+    "x": {
+     "from": "w1"
+    },
+    "a": {
+     "from": "wave"
+    }
+   }
+  },
+  {
+   "id": "zb",
+   "type": "formula",
+   "label": "Top of the back",
+   "inputs": {
+    "formula": "b + a * x",
+    "x": {
+     "from": "w2"
+    },
+    "a": {
+     "from": "wave"
+    },
+    "b": {
+     "from": "back"
+    }
+   }
+  },
+  {
+   "id": "z0",
+   "type": "formula",
+   "inputs": {
+    "formula": "85 + a * 0",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q0",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 505.0,
+    "z": {
+     "from": "z0"
+    }
+   }
+  },
+  {
+   "id": "z1",
+   "type": "formula",
+   "inputs": {
+    "formula": "85 + a * 0",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q1",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 300.0,
+    "z": {
+     "from": "z1"
+    }
+   }
+  },
+  {
+   "id": "z2",
+   "type": "formula",
+   "inputs": {
+    "formula": "85 + a * 0",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q2",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 40.0,
+    "z": {
+     "from": "z2"
+    }
+   }
+  },
+  {
+   "id": "z3",
+   "type": "formula",
+   "inputs": {
+    "formula": "85 + a * 0",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q3",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 40.0,
+    "z": {
+     "from": "z3"
+    }
+   }
+  },
+  {
+   "id": "y4",
+   "type": "formula",
+   "inputs": {
+    "formula": "a - 5",
+    "a": {
+     "from": "yf"
+    }
+   }
+  },
+  {
+   "id": "z4",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 0 + 230",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q4",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": {
+     "from": "y4"
+    },
+    "z": {
+     "from": "z4"
+    }
+   }
+  },
+  {
+   "id": "y5",
+   "type": "formula",
+   "inputs": {
+    "formula": "a - 40",
+    "a": {
+     "from": "yf"
+    }
+   }
+  },
+  {
+   "id": "z5",
+   "type": "formula",
+   "inputs": {
+    "formula": "b - 60",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q5",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": {
+     "from": "y5"
+    },
+    "z": {
+     "from": "z5"
+    }
+   }
+  },
+  {
+   "id": "y6",
+   "type": "formula",
+   "inputs": {
+    "formula": "a - 20",
+    "a": {
+     "from": "yf"
+    }
+   }
+  },
+  {
+   "id": "z6",
+   "type": "formula",
+   "inputs": {
+    "formula": "b + 12",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q6",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": {
+     "from": "y6"
+    },
+    "z": {
+     "from": "z6"
+    }
+   }
+  },
+  {
+   "id": "y7",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 60",
+    "a": {
+     "from": "yf"
+    }
+   }
+  },
+  {
+   "id": "z7",
+   "type": "formula",
+   "inputs": {
+    "formula": "b + 22",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q7",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": {
+     "from": "y7"
+    },
+    "z": {
+     "from": "z7"
+    }
+   }
+  },
+  {
+   "id": "z8",
+   "type": "formula",
+   "inputs": {
+    "formula": "b - 40",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q8",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 230.0,
+    "z": {
+     "from": "z8"
+    }
+   }
+  },
+  {
+   "id": "z9",
+   "type": "formula",
+   "inputs": {
+    "formula": "b - 30",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q9",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 385.0,
+    "z": {
+     "from": "z9"
+    }
+   }
+  },
+  {
+   "id": "z10",
+   "type": "formula",
+   "inputs": {
+    "formula": "b + 90",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q10",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 430.0,
+    "z": {
+     "from": "z10"
+    }
+   }
+  },
+  {
+   "id": "z11",
+   "type": "formula",
+   "inputs": {
+    "formula": "c - 160",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q11",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 468.0,
+    "z": {
+     "from": "z11"
+    }
+   }
+  },
+  {
+   "id": "z12",
+   "type": "formula",
+   "inputs": {
+    "formula": "c + 5",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q12",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 478.0,
+    "z": {
+     "from": "z12"
+    }
+   }
+  },
+  {
+   "id": "z13",
+   "type": "formula",
+   "inputs": {
+    "formula": "c + 42",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q13",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 520.0,
+    "z": {
+     "from": "z13"
+    }
+   }
+  },
+  {
+   "id": "z14",
+   "type": "formula",
+   "inputs": {
+    "formula": "c + 5",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q14",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 556.0,
+    "z": {
+     "from": "z14"
+    }
+   }
+  },
+  {
+   "id": "z15",
+   "type": "formula",
+   "inputs": {
+    "formula": "c - 200",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q15",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 548.0,
+    "z": {
+     "from": "z15"
+    }
+   }
+  },
+  {
+   "id": "z16",
+   "type": "formula",
+   "inputs": {
+    "formula": "b + 20",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q16",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 520.0,
+    "z": {
+     "from": "z16"
+    }
+   }
+  },
+  {
+   "id": "z17",
+   "type": "formula",
+   "inputs": {
+    "formula": "250 + a * 0",
+    "a": {
+     "from": "yf"
+    },
+    "b": {
+     "from": "zs"
+    },
+    "c": {
+     "from": "zb"
+    }
+   }
+  },
+  {
+   "id": "q17",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 505.0,
+    "z": {
+     "from": "z17"
+    }
+   }
+  },
+  {
+   "id": "g1",
+   "type": "split_every",
+   "inputs": {
+    "list": {
+     "from": [
+      "q0",
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q8",
+      "q9",
+      "q10",
+      "q11",
+      "q12",
+      "q13",
+      "q14",
+      "q15",
+      "q16",
+      "q17"
+     ]
+    },
+    "size": 48
+   }
+  },
+  {
+   "id": "g2",
+   "type": "transpose",
+   "label": "Twenty points for each rib",
+   "inputs": {
+    "grid": {
+     "from": "g1"
+    }
+   }
+  },
+  {
+   "id": "ribc",
+   "type": "control_curve",
+   "label": "Outline of each rib",
+   "inputs": {
+    "points": {
+     "from": "g2"
+    },
+    "closed": true
+   }
+  },
+  {
+   "id": "hb0",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 100,
+    "z": 190
+   }
+  },
+  {
+   "id": "hb1",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bx"
+    },
+    "y": 430,
+    "z": 190
+   }
+  },
+  {
+   "id": "hg",
+   "type": "split_every",
+   "inputs": {
+    "list": {
+     "from": [
+      "hb0",
+      "hb1"
+     ]
+    },
+    "size": 48
+   }
+  },
+  {
+   "id": "hg2",
+   "type": "transpose",
+   "inputs": {
+    "grid": {
+     "from": "hg"
+    }
+   }
+  },
+  {
+   "id": "hp",
+   "type": "plane",
+   "inputs": {
+    "origin": {
+     "from": "hg2"
+    },
+    "normal": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "hc",
+   "type": "circle",
+   "inputs": {
+    "plane": {
+     "from": "hp"
+    },
+    "radius": 17.2
+   }
+  },
+  {
+   "id": "ribs",
+   "type": "slab",
+   "label": "Ribs of the bench",
+   "inputs": {
+    "curve": {
+     "from": "ribc"
+    },
+    "thickness": 18,
+    "holes": {
+     "from": "hc"
+    },
+    "place": "centred"
+   }
+  },
+  {
+   "id": "u",
+   "type": "series",
+   "label": "Along the roof",
+   "inputs": {
+    "start": 0,
+    "step": 0.08333333333333333,
+    "count": 13
+   }
+  },
+  {
+   "id": "by",
+   "type": "formula",
+   "inputs": {
+    "formula": "400 - 1370 * x",
+    "x": {
+     "from": "u"
+    }
+   }
+  },
+  {
+   "id": "bz",
+   "type": "formula",
+   "label": "On the middle of the tube",
+   "inputs": {
+    "formula": "a + (620 - x) / 1620 * b",
+    "x": {
+     "from": "by"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    }
+   }
+  },
+  {
+   "id": "sn",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / hypot(x, 1620)",
+    "x": {
+     "from": "rise"
+    }
+   }
+  },
+  {
+   "id": "cs",
+   "type": "formula",
+   "inputs": {
+    "formula": "1620 / hypot(x, 1620)",
+    "x": {
+     "from": "rise"
+    }
+   }
+  },
+  {
+   "id": "nv",
+   "type": "vector",
+   "label": "Square to the roof",
+   "inputs": {
+    "x": 0,
+    "y": {
+     "from": "sn"
+    },
+    "z": {
+     "from": "cs"
+    }
+   }
+  },
+  {
+   "id": "bl",
+   "type": "formula",
+   "label": "Half the length of each batten",
+   "inputs": {
+    "formula": "a * 24 + 40 + b * (0.25 + 0.75 * sin(180 * x) ^ 1.5)",
+    "x": {
+     "from": "u"
+    },
+    "a": {
+     "from": "pitch"
+    },
+    "b": {
+     "from": "over"
+    }
+   }
+  },
+  {
+   "id": "bln",
+   "type": "formula",
+   "inputs": {
+    "formula": "-x",
+    "x": {
+     "from": "bl"
+    }
+   }
+  },
+  {
+   "id": "cy",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 48.15 * a",
+    "x": {
+     "from": "by"
+    },
+    "a": {
+     "from": "sn"
+    }
+   }
+  },
+  {
+   "id": "cz",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 48.15 * a",
+    "x": {
+     "from": "bz"
+    },
+    "a": {
+     "from": "cs"
+    }
+   }
+  },
+  {
+   "id": "b1",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bln"
+    },
+    "y": {
+     "from": "cy"
+    },
+    "z": {
+     "from": "cz"
+    }
+   }
+  },
+  {
+   "id": "b2",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bl"
+    },
+    "y": {
+     "from": "cy"
+    },
+    "z": {
+     "from": "cz"
+    }
+   }
+  },
+  {
+   "id": "bat",
+   "type": "beam",
+   "label": "Battens",
+   "inputs": {
+    "from": {
+     "from": "b1"
+    },
+    "to": {
+     "from": "b2"
+    },
+    "width": 45,
+    "height": 28,
+    "up": {
+     "from": "nv"
+    }
+   }
+  },
+  {
+   "id": "sbox",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     4
+    ],
+    "width": 66,
+    "depth": 62,
+    "height": 40.15
+   }
+  },
+  {
+   "id": "sround",
+   "type": "round_edges",
+   "inputs": {
+    "mesh": {
+     "from": "sbox"
+    },
+    "radius": 5,
+    "segments": 4
+   }
+  },
+  {
+   "id": "stp",
+   "type": "plane",
+   "inputs": {
+    "origin": [
+     0,
+     -60,
+     0
+    ],
+    "normal": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "stube",
+   "type": "cylinder",
+   "inputs": {
+    "plane": {
+     "from": "stp"
+    },
+    "radius": 24.3,
+    "height": 120,
+    "sides": 48
+   }
+  },
+  {
+   "id": "sslot",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     34.15
+    ],
+    "width": 120,
+    "depth": 45.4,
+    "height": 60
+   }
+  },
+  {
+   "id": "scut",
+   "type": "solid_subtract",
+   "inputs": {
+    "geometry": {
+     "from": "sround"
+    },
+    "cutters": {
+     "from": [
+      "stube",
+      "sslot"
+     ]
+    }
+   }
+  },
+  {
+   "id": "saddle",
+   "type": "drill",
+   "label": "Saddle: grips the tube, holds a batten",
+   "inputs": {
+    "geometry": {
+     "from": "scut"
+    },
+    "planes": [
+     [
+      0,
+      0,
+      60
+     ]
+    ],
+    "diameter": 5.5
+   }
+  },
+  {
+   "id": "sx",
+   "type": "cross",
+   "inputs": {
+    "a": {
+     "from": "ax"
+    },
+    "b": {
+     "from": "by"
+    }
+   }
+  },
+  {
+   "id": "sx2",
+   "type": "cross",
+   "inputs": {
+    "a": {
+     "from": "ax"
+    },
+    "b": {
+     "from": "bz"
+    }
+   }
+  },
+  {
+   "id": "sxa",
+   "type": "flatten",
+   "inputs": {
+    "list": {
+     "from": "sx.a"
+    }
+   }
+  },
+  {
+   "id": "sxb",
+   "type": "flatten",
+   "inputs": {
+    "list": {
+     "from": "sx.b"
+    }
+   }
+  },
+  {
+   "id": "sxc",
+   "type": "flatten",
+   "inputs": {
+    "list": {
+     "from": "sx2.b"
+    }
+   }
+  },
+  {
+   "id": "sap",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "sxa"
+    },
+    "y": {
+     "from": "sxb"
+    },
+    "z": {
+     "from": "sxc"
+    }
+   }
+  },
+  {
+   "id": "spl",
+   "type": "plane",
+   "inputs": {
+    "origin": {
+     "from": "sap"
+    },
+    "normal": {
+     "from": "nv"
+    },
+    "x_axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "saddles",
+   "type": "place",
+   "label": "Saddles",
+   "inputs": {
+    "shape": {
+     "from": "saddle"
+    },
+    "planes": {
+     "from": "spl"
+    }
+   }
+  },
+  {
+   "id": "left",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * -24",
+    "x": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "scor",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "left"
+    },
+    "y": 659.15,
+    "z": 290
+   }
+  },
+  {
+   "id": "scp",
+   "type": "plane",
+   "inputs": {
+    "origin": {
+     "from": "scor"
+    },
+    "normal": [
+     0,
+     -1,
+     0
+    ],
+    "x_axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cols",
+   "type": "formula",
+   "inputs": {
+    "formula": "floor(x * 48 / 58) + 2",
+    "x": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "hex",
+   "type": "hex_grid",
+   "label": "Places for the holes",
+   "inputs": {
+    "plane": {
+     "from": "scp"
+    },
+    "columns": {
+     "from": "cols"
+    },
+    "rows": 36,
+    "size": 58
+   }
+  },
+  {
+   "id": "hxp",
+   "type": "point_parts",
+   "inputs": {
+    "point": {
+     "from": "hex.centres"
+    }
+   }
+  },
+  {
+   "id": "post",
+   "type": "formula",
+   "label": "Free of the posts",
+   "inputs": {
+    "formula": "if(abs(x - a * 16 * (round(x / (a * 16) + 0.5) - 0.5)) > 50 and z > 350 and z < 2010, 1, 0)",
+    "x": {
+     "from": "hxp.x"
+    },
+    "z": {
+     "from": "hxp.z"
+    },
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "hxf",
+   "type": "filter",
+   "inputs": {
+    "list": {
+     "from": "hex.centres"
+    },
+    "keep": {
+     "from": "post"
+    }
+   }
+  },
+  {
+   "id": "hx",
+   "type": "point_parts",
+   "inputs": {
+    "point": {
+     "from": "hxf"
+    }
+   }
+  },
+  {
+   "id": "hill1",
+   "type": "formula",
+   "inputs": {
+    "formula": "clamp(1 - (900 + 210 * sin(x * 0.11 + 20) - z) / 330, 0, 1) * (z < 900 + 210 * sin(x * 0.11 + 20))",
+    "x": {
+     "from": "hx.x"
+    },
+    "z": {
+     "from": "hx.z"
+    }
+   }
+  },
+  {
+   "id": "hill2",
+   "type": "formula",
+   "inputs": {
+    "formula": "clamp(1 - (1290 + 170 * sin(x * 0.17 + 200) - z) / 260, 0, 1) * (z < 1290 + 170 * sin(x * 0.17 + 200)) * 0.75",
+    "x": {
+     "from": "hx.x"
+    },
+    "z": {
+     "from": "hx.z"
+    }
+   }
+  },
+  {
+   "id": "disc",
+   "type": "formula",
+   "label": "Sun",
+   "inputs": {
+    "formula": "clamp((330 - hypot(x - a, z - 1600)) / 60, 0, 1)",
+    "x": {
+     "from": "hx.x"
+    },
+    "z": {
+     "from": "hx.z"
+    },
+    "a": {
+     "from": "sun"
+    }
+   }
+  },
+  {
+   "id": "hr",
+   "type": "formula",
+   "label": "Size of each hole",
+   "inputs": {
+    "formula": "5 + (a - 5) * max(x, y, z)",
+    "x": {
+     "from": "hill1"
+    },
+    "y": {
+     "from": "hill2"
+    },
+    "z": {
+     "from": "disc"
+    },
+    "a": {
+     "from": "hole"
+    }
+   }
+  },
+  {
+   "id": "hpl",
+   "type": "plane",
+   "inputs": {
+    "origin": {
+     "from": "hxf"
+    },
+    "normal": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "hci",
+   "type": "circle",
+   "label": "Holes",
+   "inputs": {
+    "plane": {
+     "from": "hpl"
+    },
+    "radius": {
+     "from": "hr"
+    },
+    "segments": 24
+   }
+  },
+  {
+   "id": "pw",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 16 - 8",
+    "x": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "px",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 16 * x",
+    "x": [
+     -1,
+     0,
+     1
+    ],
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "pc",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "px"
+    },
+    "y": 659.15,
+    "z": 1180
+   }
+  },
+  {
+   "id": "pcp",
+   "type": "plane",
+   "inputs": {
+    "origin": {
+     "from": "pc"
+    },
+    "normal": [
+     0,
+     -1,
+     0
+    ],
+    "x_axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pr",
+   "type": "rectangle",
+   "inputs": {
+    "plane": {
+     "from": "pcp"
+    },
+    "width": {
+     "from": "pw"
+    },
+    "height": 1740,
+    "corner_radius": 20
+   }
+  },
+  {
+   "id": "bpx",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 16 * (x - 1.5) + y",
+    "x": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "y": [
+     -34,
+     -34,
+     -34,
+     34,
+     34,
+     34,
+     -34,
+     -34,
+     -34,
+     34,
+     34,
+     34,
+     -34,
+     -34,
+     -34,
+     34,
+     34,
+     34,
+     -34,
+     -34,
+     -34,
+     34,
+     34,
+     34
+    ],
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "bp",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bpx"
+    },
+    "y": 659.15,
+    "z": [
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880
+    ]
+   }
+  },
+  {
+   "id": "bpl",
+   "type": "plane",
+   "inputs": {
+    "origin": {
+     "from": "bp"
+    },
+    "normal": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "bh",
+   "type": "circle",
+   "inputs": {
+    "plane": {
+     "from": "bpl"
+    },
+    "radius": 4.5,
+    "segments": 32
+   }
+  },
+  {
+   "id": "in0",
+   "type": "formula",
+   "inputs": {
+    "formula": "abs(x - a * 16 * -1) < a * 8",
+    "x": {
+     "from": [
+      "bpx",
+      "hx.x"
+     ]
+    },
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "sh0",
+   "type": "filter",
+   "label": "Holes of screen 1",
+   "inputs": {
+    "list": {
+     "from": [
+      "bh",
+      "hci"
+     ]
+    },
+    "keep": {
+     "from": "in0"
+    }
+   }
+  },
+  {
+   "id": "in1",
+   "type": "formula",
+   "inputs": {
+    "formula": "abs(x - a * 16 * 0) < a * 8",
+    "x": {
+     "from": [
+      "bpx",
+      "hx.x"
+     ]
+    },
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "sh1",
+   "type": "filter",
+   "label": "Holes of screen 2",
+   "inputs": {
+    "list": {
+     "from": [
+      "bh",
+      "hci"
+     ]
+    },
+    "keep": {
+     "from": "in1"
+    }
+   }
+  },
+  {
+   "id": "in2",
+   "type": "formula",
+   "inputs": {
+    "formula": "abs(x - a * 16 * 1) < a * 8",
+    "x": {
+     "from": [
+      "bpx",
+      "hx.x"
+     ]
+    },
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "sh2",
+   "type": "filter",
+   "label": "Holes of screen 3",
+   "inputs": {
+    "list": {
+     "from": [
+      "bh",
+      "hci"
+     ]
+    },
+    "keep": {
+     "from": "in2"
+    }
+   }
+  },
+  {
+   "id": "shg",
+   "type": "stack_lists",
+   "inputs": {
+    "a": {
+     "from": "sh0"
+    },
+    "b": {
+     "from": "sh1"
+    },
+    "c": {
+     "from": "sh2"
+    }
+   }
+  },
+  {
+   "id": "screen",
+   "type": "perforate",
+   "label": "Three laser-cut screens",
+   "inputs": {
+    "boundary": {
+     "from": "pr"
+    },
+    "holes": {
+     "from": "shg"
+    },
+    "thickness": 3
+   }
+  },
+  {
+   "id": "cbox",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     18.575,
+     -24
+    ],
+    "width": 104,
+    "depth": 35.15,
+    "height": 48
+   }
+  },
+  {
+   "id": "cr",
+   "type": "round_edges",
+   "inputs": {
+    "mesh": {
+     "from": "cbox"
+    },
+    "radius": 6,
+    "segments": 4
+   }
+  },
+  {
+   "id": "ctu",
+   "type": "cylinder",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     -60
+    ],
+    "radius": 24.2,
+    "height": 120,
+    "sides": 48
+   }
+  },
+  {
+   "id": "cc",
+   "type": "solid_subtract",
+   "inputs": {
+    "geometry": {
+     "from": "cr"
+    },
+    "cutters": {
+     "from": "ctu"
+    }
+   }
+  },
+  {
+   "id": "cdp",
+   "type": "plane",
+   "inputs": {
+    "origin": [
+     [
+      -34,
+      60,
+      0
+     ],
+     [
+      34,
+      60,
+      0
+     ]
+    ],
+    "normal": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "clamp",
+   "type": "drill",
+   "label": "Half a clamp",
+   "inputs": {
+    "geometry": {
+     "from": "cc"
+    },
+    "planes": {
+     "from": "cdp"
+    },
+    "diameter": 8.6
+   }
+  },
+  {
+   "id": "kx",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 16 * (x - 1.5)",
+    "x": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3
+    ],
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "kp",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "kx"
+    },
+    "y": 620,
+    "z": [
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880
+    ]
+   }
+  },
+  {
+   "id": "k1",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "clamp"
+    },
+    "planes": {
+     "from": "kp"
+    }
+   }
+  },
+  {
+   "id": "k2",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "clamp"
+    },
+    "planes": {
+     "from": "kp"
+    },
+    "turn": 180
+   }
+  },
+  {
+   "id": "bolts",
+   "type": "fastener",
+   "label": "Bolts through screen and clamps",
+   "inputs": {
+    "planes": {
+     "from": "bpl2"
+    },
+    "size": "M8",
+    "head": "button",
+    "grip": 75.3,
+    "washers": "nut"
+   }
+  },
+  {
+   "id": "bp2",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "bpx"
+    },
+    "y": 659.15,
+    "z": [
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880,
+     480,
+     1180,
+     1880
+    ]
+   }
+  },
+  {
+   "id": "bpl2",
+   "type": "plane",
+   "inputs": {
+    "origin": {
+     "from": "bp2"
+    },
+    "normal": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pb",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      -190,
+      -400,
+      0
+     ],
+     [
+      190,
+      -400,
+      0
+     ],
+     [
+      190,
+      400,
+      0
+     ],
+     [
+      -190,
+      400,
+      0
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "ps0",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      -190,
+      -400,
+      0
+     ],
+     [
+      190,
+      -400,
+      0
+     ],
+     [
+      235,
+      -445,
+      430
+     ],
+     [
+      -235,
+      -445,
+      430
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "ps1",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      190,
+      -400,
+      0
+     ],
+     [
+      190,
+      400,
+      0
+     ],
+     [
+      235,
+      445,
+      430
+     ],
+     [
+      235,
+      -445,
+      430
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "ps2",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      190,
+      400,
+      0
+     ],
+     [
+      -190,
+      400,
+      0
+     ],
+     [
+      -235,
+      445,
+      430
+     ],
+     [
+      235,
+      445,
+      430
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "ps3",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      -190,
+      400,
+      0
+     ],
+     [
+      -190,
+      -400,
+      0
+     ],
+     [
+      -235,
+      -445,
+      430
+     ],
+     [
+      -235,
+      445,
+      430
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "pl0",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      -235,
+      -445,
+      430
+     ],
+     [
+      235,
+      -445,
+      430
+     ],
+     [
+      205,
+      -415,
+      430
+     ],
+     [
+      -205,
+      -415,
+      430
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "pl1",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      235,
+      -445,
+      430
+     ],
+     [
+      235,
+      445,
+      430
+     ],
+     [
+      205,
+      415,
+      430
+     ],
+     [
+      205,
+      -415,
+      430
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "pl2",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      235,
+      445,
+      430
+     ],
+     [
+      -235,
+      445,
+      430
+     ],
+     [
+      -205,
+      415,
+      430
+     ],
+     [
+      205,
+      415,
+      430
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "pl3",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      -235,
+      445,
+      430
+     ],
+     [
+      -235,
+      -445,
+      430
+     ],
+     [
+      -205,
+      -415,
+      430
+     ],
+     [
+      -205,
+      415,
+      430
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "pf",
+   "type": "flat_face",
+   "label": "Sides of a planter",
+   "inputs": {
+    "curves": {
+     "from": [
+      "pb",
+      "ps0",
+      "ps1",
+      "ps2",
+      "ps3",
+      "pl0",
+      "pl1",
+      "pl2",
+      "pl3"
+     ]
+    }
+   }
+  },
+  {
+   "id": "pla",
+   "type": "sheet_metal",
+   "label": "Planter: folded from one sheet",
+   "inputs": {
+    "faces": {
+     "from": "pf.faces"
+    },
+    "thickness": 2,
+    "radius": 3
+   }
+  },
+  {
+   "id": "plx",
+   "type": "formula",
+   "inputs": {
+    "formula": "(a * 24 + 370) * x",
+    "x": [
+     -1,
+     1
+    ],
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "plp",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "plx"
+    },
+    "y": 130,
+    "z": 6
+   }
+  },
+  {
+   "id": "planters",
+   "type": "place",
+   "label": "Two planters",
+   "inputs": {
+    "shape": {
+     "from": "pla.part"
+    },
+    "planes": {
+     "from": "plp"
+    }
+   }
+  },
+  {
+   "id": "flats",
+   "type": "place",
+   "label": "Their flat sheets",
+   "inputs": {
+    "shape": {
+     "from": "pla.flat"
+    },
+    "planes": {
+     "from": "plp"
+    }
+   }
+  },
+  {
+   "id": "soil",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     340
+    ],
+    "width": 430,
+    "depth": 850,
+    "height": 30
+   }
+  },
+  {
+   "id": "soils",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "soil"
+    },
+    "planes": {
+     "from": "plp"
+    }
+   }
+  },
+  {
+   "id": "bla",
+   "type": "plane",
+   "label": "Where each leaf grows",
+   "inputs": {
+    "origin": [
+     [
+      37,
+      174,
+      365
+     ],
+     [
+      127,
+      -339,
+      365
+     ],
+     [
+      120,
+      -278,
+      365
+     ],
+     [
+      22,
+      -351,
+      365
+     ],
+     [
+      80,
+      -245,
+      365
+     ],
+     [
+      -112,
+      -359,
+      365
+     ],
+     [
+      145,
+      268,
+      365
+     ],
+     [
+      53,
+      -213,
+      365
+     ],
+     [
+      118,
+      -145,
+      365
+     ],
+     [
+      -130,
+      -143,
+      365
+     ],
+     [
+      -49,
+      -137,
+      365
+     ],
+     [
+      -6,
+      147,
+      365
+     ],
+     [
+      75,
+      248,
+      365
+     ],
+     [
+      24,
+      -353,
+      365
+     ],
+     [
+      -91,
+      184,
+      365
+     ],
+     [
+      -44,
+      18,
+      365
+     ],
+     [
+      89,
+      259,
+      365
+     ],
+     [
+      -48,
+      80,
+      365
+     ],
+     [
+      14,
+      -135,
+      365
+     ],
+     [
+      -105,
+      136,
+      365
+     ],
+     [
+      146,
+      24,
+      365
+     ],
+     [
+      98,
+      -32,
+      365
+     ],
+     [
+      -140,
+      -5,
+      365
+     ],
+     [
+      135,
+      94,
+      365
+     ],
+     [
+      -105,
+      248,
+      365
+     ],
+     [
+      106,
+      343,
+      365
+     ],
+     [
+      -6,
+      -150,
+      365
+     ],
+     [
+      147,
+      331,
+      365
+     ],
+     [
+      -123,
+      -164,
+      365
+     ],
+     [
+      86,
+      198,
+      365
+     ],
+     [
+      -41,
+      147,
+      365
+     ],
+     [
+      57,
+      -148,
+      365
+     ],
+     [
+      -147,
+      34,
+      365
+     ],
+     [
+      95,
+      106,
+      365
+     ],
+     [
+      71,
+      236,
+      365
+     ],
+     [
+      57,
+      343,
+      365
+     ],
+     [
+      -100,
+      242,
+      365
+     ],
+     [
+      66,
+      166,
+      365
+     ],
+     [
+      50,
+      -57,
+      365
+     ],
+     [
+      66,
+      -340,
+      365
+     ],
+     [
+      -84,
+      134,
+      365
+     ],
+     [
+      -82,
+      -321,
+      365
+     ],
+     [
+      -92,
+      -334,
+      365
+     ],
+     [
+      27,
+      -189,
+      365
+     ],
+     [
+      -66,
+      -65,
+      365
+     ],
+     [
+      -139,
+      82,
+      365
+     ],
+     [
+      24,
+      330,
+      365
+     ],
+     [
+      43,
+      -94,
+      365
+     ],
+     [
+      137,
+      337,
+      365
+     ],
+     [
+      -150,
+      -282,
+      365
+     ],
+     [
+      39,
+      282,
+      365
+     ],
+     [
+      -63,
+      340,
+      365
+     ],
+     [
+      29,
+      -173,
+      365
+     ],
+     [
+      -54,
+      349,
+      365
+     ],
+     [
+      -113,
+      88,
+      365
+     ],
+     [
+      98,
+      -350,
+      365
+     ],
+     [
+      85,
+      -183,
+      365
+     ],
+     [
+      -62,
+      78,
+      365
+     ],
+     [
+      73,
+      -275,
+      365
+     ],
+     [
+      -49,
+      -146,
+      365
+     ],
+     [
+      74,
+      65,
+      365
+     ],
+     [
+      125,
+      279,
+      365
+     ],
+     [
+      -22,
+      54,
+      365
+     ],
+     [
+      124,
+      -82,
+      365
+     ],
+     [
+      -61,
+      238,
+      365
+     ],
+     [
+      -20,
+      -154,
+      365
+     ],
+     [
+      -6,
+      35,
+      365
+     ],
+     [
+      26,
+      225,
+      365
+     ],
+     [
+      88,
+      118,
+      365
+     ],
+     [
+      150,
+      145,
+      365
+     ],
+     [
+      44,
+      326,
+      365
+     ],
+     [
+      125,
+      -252,
+      365
+     ],
+     [
+      37,
+      -329,
+      365
+     ],
+     [
+      -133,
+      54,
+      365
+     ],
+     [
+      -20,
+      -134,
+      365
+     ],
+     [
+      -38,
+      -320,
+      365
+     ],
+     [
+      2,
+      296,
+      365
+     ],
+     [
+      16,
+      -177,
+      365
+     ],
+     [
+      -80,
+      -93,
+      365
+     ],
+     [
+      47,
+      -299,
+      365
+     ],
+     [
+      28,
+      -188,
+      365
+     ],
+     [
+      89,
+      -339,
+      365
+     ],
+     [
+      136,
+      130,
+      365
+     ],
+     [
+      50,
+      231,
+      365
+     ],
+     [
+      -79,
+      -120,
+      365
+     ],
+     [
+      -109,
+      238,
+      365
+     ],
+     [
+      105,
+      13,
+      365
+     ],
+     [
+      -31,
+      -290,
+      365
+     ],
+     [
+      117,
+      -14,
+      365
+     ],
+     [
+      117,
+      86,
+      365
+     ],
+     [
+      -104,
+      -245,
+      365
+     ],
+     [
+      -104,
+      -177,
+      365
+     ],
+     [
+      -79,
+      -13,
+      365
+     ],
+     [
+      131,
+      135,
+      365
+     ],
+     [
+      -115,
+      121,
+      365
+     ],
+     [
+      -101,
+      -215,
+      365
+     ],
+     [
+      -30,
+      341,
+      365
+     ],
+     [
+      -65,
+      167,
+      365
+     ],
+     [
+      52,
+      317,
+      365
+     ],
+     [
+      -148,
+      -316,
+      365
+     ],
+     [
+      15,
+      353,
+      365
+     ],
+     [
+      -129,
+      287,
+      365
+     ],
+     [
+      -77,
+      -324,
+      365
+     ],
+     [
+      -28,
+      -140,
+      365
+     ],
+     [
+      -96,
+      6,
+      365
+     ],
+     [
+      -56,
+      -282,
+      365
+     ],
+     [
+      107,
+      -206,
+      365
+     ],
+     [
+      21,
+      -89,
+      365
+     ],
+     [
+      -58,
+      -37,
+      365
+     ],
+     [
+      -56,
+      -297,
+      365
+     ]
+    ],
+    "normal": [
+     [
+      0.194,
+      0.353,
+      1
+     ],
+     [
+      0.289,
+      -0.217,
+      1
+     ],
+     [
+      0.275,
+      -0.401,
+      1
+     ],
+     [
+      -0.049,
+      -0.469,
+      1
+     ],
+     [
+      0.297,
+      -0.402,
+      1
+     ],
+     [
+      -0.133,
+      -0.503,
+      1
+     ],
+     [
+      0.269,
+      0.464,
+      1
+     ],
+     [
+      0.286,
+      -0.168,
+      1
+     ],
+     [
+      0.231,
+      -0.281,
+      1
+     ],
+     [
+      -0.273,
+      -0.338,
+      1
+     ],
+     [
+      -0.001,
+      -0.159,
+      1
+     ],
+     [
+      -0.173,
+      0.335,
+      1
+     ],
+     [
+      0.005,
+      0.379,
+      1
+     ],
+     [
+      -0.107,
+      -0.508,
+      1
+     ],
+     [
+      -0.062,
+      0.364,
+      1
+     ],
+     [
+      -0.005,
+      -0.121,
+      1
+     ],
+     [
+      0.045,
+      0.448,
+      1
+     ],
+     [
+      0.037,
+      0.031,
+      1
+     ],
+     [
+      -0.034,
+      -0.266,
+      1
+     ],
+     [
+      -0.072,
+      0.029,
+      1
+     ],
+     [
+      0.314,
+      -0.068,
+      1
+     ],
+     [
+      0.205,
+      -0.195,
+      1
+     ],
+     [
+      -0.212,
+      -0.138,
+      1
+     ],
+     [
+      0.425,
+      -0.037,
+      1
+     ],
+     [
+      -0.324,
+      0.259,
+      1
+     ],
+     [
+      0.235,
+      0.377,
+      1
+     ],
+     [
+      -0.05,
+      -0.294,
+      1
+     ],
+     [
+      0.395,
+      0.368,
+      1
+     ],
+     [
+      -0.192,
+      -0.05,
+      1
+     ],
+     [
+      0.274,
+      0.279,
+      1
+     ],
+     [
+      -0.176,
+      0.158,
+      1
+     ],
+     [
+      0.297,
+      -0.111,
+      1
+     ],
+     [
+      -0.439,
+      0.099,
+      1
+     ],
+     [
+      0.333,
+      0.063,
+      1
+     ],
+     [
+      0.116,
+      0.386,
+      1
+     ],
+     [
+      0.299,
+      0.387,
+      1
+     ],
+     [
+      -0.081,
+      0.261,
+      1
+     ],
+     [
+      0.039,
+      0.285,
+      1
+     ],
+     [
+      0.163,
+      0.036,
+      1
+     ],
+     [
+      0.035,
+      -0.399,
+      1
+     ],
+     [
+      -0.154,
+      -0.016,
+      1
+     ],
+     [
+      -0.327,
+      -0.422,
+      1
+     ],
+     [
+      -0.232,
+      -0.415,
+      1
+     ],
+     [
+      0.21,
+      -0.389,
+      1
+     ],
+     [
+      -0.297,
+      0.047,
+      1
+     ],
+     [
+      -0.477,
+      0.107,
+      1
+     ],
+     [
+      0.172,
+      0.338,
+      1
+     ],
+     [
+      -0.027,
+      -0.07,
+      1
+     ],
+     [
+      0.366,
+      0.321,
+      1
+     ],
+     [
+      -0.333,
+      -0.272,
+      1
+     ],
+     [
+      0.048,
+      0.288,
+      1
+     ],
+     [
+      -0.192,
+      0.544,
+      1
+     ],
+     [
+      0.242,
+      -0.193,
+      1
+     ],
+     [
+      -0.132,
+      0.311,
+      1
+     ],
+     [
+      -0.29,
+      0.023,
+      1
+     ],
+     [
+      0.245,
+      -0.471,
+      1
+     ],
+     [
+      0.118,
+      -0.328,
+      1
+     ],
+     [
+      -0.157,
+      0.139,
+      1
+     ],
+     [
+      0.268,
+      -0.377,
+      1
+     ],
+     [
+      -0.106,
+      -0.175,
+      1
+     ],
+     [
+      0.008,
+      -0.016,
+      1
+     ],
+     [
+      0.314,
+      0.136,
+      1
+     ],
+     [
+      0.023,
+      0.108,
+      1
+     ],
+     [
+      0.255,
+      0.035,
+      1
+     ],
+     [
+      -0.302,
+      0.385,
+      1
+     ],
+     [
+      0.053,
+      -0.023,
+      1
+     ],
+     [
+      -0.016,
+      -0.022,
+      1
+     ],
+     [
+      -0.094,
+      0.152,
+      1
+     ],
+     [
+      0.038,
+      0.211,
+      1
+     ],
+     [
+      0.194,
+      0.284,
+      1
+     ],
+     [
+      0.181,
+      0.23,
+      1
+     ],
+     [
+      0.338,
+      -0.311,
+      1
+     ],
+     [
+      -0.054,
+      -0.409,
+      1
+     ],
+     [
+      -0.229,
+      0.196,
+      1
+     ],
+     [
+      -0.013,
+      -0.152,
+      1
+     ],
+     [
+      -0.019,
+      -0.481,
+      1
+     ],
+     [
+      0.024,
+      0.372,
+      1
+     ],
+     [
+      0.127,
+      -0.191,
+      1
+     ],
+     [
+      -0.104,
+      -0.218,
+      1
+     ],
+     [
+      0.171,
+      -0.479,
+      1
+     ],
+     [
+      0.203,
+      -0.216,
+      1
+     ],
+     [
+      0.293,
+      -0.537,
+      1
+     ],
+     [
+      0.223,
+      0.007,
+      1
+     ],
+     [
+      -0.012,
+      0.301,
+      1
+     ],
+     [
+      -0.148,
+      -0.188,
+      1
+     ],
+     [
+      -0.206,
+      0.375,
+      1
+     ],
+     [
+      0.284,
+      0.04,
+      1
+     ],
+     [
+      -0.243,
+      -0.43,
+      1
+     ],
+     [
+      0.372,
+      -0.195,
+      1
+     ],
+     [
+      0.253,
+      0.083,
+      1
+     ],
+     [
+      -0.292,
+      -0.314,
+      1
+     ],
+     [
+      -0.329,
+      -0.319,
+      1
+     ],
+     [
+      -0.358,
+      0.138,
+      1
+     ],
+     [
+      0.375,
+      0.14,
+      1
+     ],
+     [
+      -0.348,
+      0.198,
+      1
+     ],
+     [
+      -0.412,
+      -0.336,
+      1
+     ],
+     [
+      -0.12,
+      0.311,
+      1
+     ],
+     [
+      -0.076,
+      0.065,
+      1
+     ],
+     [
+      0.176,
+      0.327,
+      1
+     ],
+     [
+      -0.252,
+      -0.384,
+      1
+     ],
+     [
+      0.041,
+      0.338,
+      1
+     ],
+     [
+      -0.309,
+      0.476,
+      1
+     ],
+     [
+      -0.22,
+      -0.518,
+      1
+     ],
+     [
+      -0.228,
+      -0.322,
+      1
+     ],
+     [
+      -0.264,
+      0.018,
+      1
+     ],
+     [
+      -0.118,
+      -0.162,
+      1
+     ],
+     [
+      0.081,
+      -0.214,
+      1
+     ],
+     [
+      0.096,
+      -0.017,
+      1
+     ],
+     [
+      -0.02,
+      -0.14,
+      1
+     ],
+     [
+      -0.036,
+      -0.215,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "leaf",
+   "type": "cone",
+   "inputs": {
+    "radius": 9,
+    "top_radius": 0,
+    "height": 620,
+    "sides": 5
+   }
+  },
+  {
+   "id": "leafs",
+   "type": "soften",
+   "inputs": {
+    "mesh": {
+     "from": "leaf"
+    },
+    "angle": 180
+   }
+  },
+  {
+   "id": "grass",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "leafs"
+    },
+    "planes": {
+     "from": "bla"
+    },
+    "scale": [
+     0.99,
+     0.94,
+     0.88,
+     1.1,
+     0.92,
+     0.68,
+     0.87,
+     1.13,
+     0.64,
+     0.96,
+     0.74,
+     0.56,
+     0.77,
+     1.12,
+     0.76,
+     1.0,
+     0.6,
+     1.1,
+     0.6,
+     0.58,
+     0.91,
+     1.1,
+     0.99,
+     0.81,
+     1.15,
+     0.99,
+     0.78,
+     0.75,
+     0.77,
+     1.01,
+     1.01,
+     0.9,
+     0.83,
+     0.94,
+     1.07,
+     0.87,
+     0.96,
+     0.9,
+     0.93,
+     0.94,
+     0.83,
+     0.66,
+     0.92,
+     0.79,
+     0.77,
+     0.75,
+     1.04,
+     0.89,
+     1.09,
+     0.63,
+     0.69,
+     1.1,
+     0.8,
+     0.84,
+     1.02,
+     1.11,
+     1.14,
+     0.91,
+     0.87,
+     0.77,
+     0.82,
+     1.02,
+     0.84,
+     0.67,
+     0.97,
+     0.64,
+     0.64,
+     1.04,
+     1.14,
+     0.68,
+     0.73,
+     0.65,
+     0.59,
+     0.63,
+     1.11,
+     0.93,
+     0.71,
+     0.63,
+     0.98,
+     0.62,
+     0.74,
+     0.64,
+     1.13,
+     0.76,
+     0.78,
+     0.81,
+     0.99,
+     0.57,
+     0.83,
+     0.61,
+     1.08,
+     0.72,
+     0.77,
+     1.12,
+     0.99,
+     0.6,
+     0.83,
+     0.69,
+     1.14,
+     0.58,
+     0.61,
+     0.58,
+     0.7,
+     1.13,
+     0.6,
+     0.91,
+     0.84,
+     1.1,
+     0.62,
+     0.74
+    ]
+   }
+  },
+  {
+   "id": "grass2",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "grass"
+    },
+    "planes": {
+     "from": "plp"
+    }
+   }
+  },
+  {
+   "id": "lz",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": 0,
+    "z": [
+     0,
+     34,
+     85,
+     140,
+     192,
+     226,
+     244
+    ]
+   }
+  },
+  {
+   "id": "lr",
+   "type": "formula",
+   "inputs": {
+    "formula": "x",
+    "x": [
+     56,
+     92,
+     114,
+     112,
+     86,
+     52,
+     28
+    ]
+   }
+  },
+  {
+   "id": "li",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.8",
+    "x": {
+     "from": "lr"
+    }
+   }
+  },
+  {
+   "id": "lt",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * a",
+    "x": [
+     0,
+     0.12,
+     0.3,
+     0.5,
+     0.7,
+     0.86,
+     1
+    ],
+    "a": {
+     "from": "swirl"
+    }
+   }
+  },
+  {
+   "id": "lc",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.09",
+    "x": {
+     "from": "lr"
+    }
+   }
+  },
+  {
+   "id": "st",
+   "type": "star",
+   "label": "Outlines of a lamp",
+   "inputs": {
+    "plane": {
+     "from": "lz"
+    },
+    "outer": {
+     "from": "lr"
+    },
+    "inner": {
+     "from": "li"
+    },
+    "points": 11,
+    "rotation": {
+     "from": "lt"
+    },
+    "corner_radius": {
+     "from": "lc"
+    }
+   }
+  },
+  {
+   "id": "lsu",
+   "type": "loft_surface",
+   "inputs": {
+    "curves": {
+     "from": "st"
+    }
+   }
+  },
+  {
+   "id": "shade",
+   "type": "thicken",
+   "label": "Lamp shade",
+   "inputs": {
+    "geometry": {
+     "from": "lsu"
+    },
+    "thickness": 2.4,
+    "side": "outside"
+   }
+  },
+  {
+   "id": "ly",
+   "type": "formula",
+   "inputs": {
+    "formula": "400 - 1370 * 0.25"
+   }
+  },
+  {
+   "id": "lx",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 16 * x",
+    "x": [
+     -1,
+     0,
+     1
+    ],
+    "a": {
+     "from": "pitch"
+    }
+   }
+  },
+  {
+   "id": "lzz",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - 520",
+    "x": {
+     "from": "high"
+    }
+   }
+  },
+  {
+   "id": "lp",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "lx"
+    },
+    "y": {
+     "from": "ly"
+    },
+    "z": {
+     "from": "lzz"
+    }
+   }
+  },
+  {
+   "id": "shades",
+   "type": "soften",
+   "inputs": {
+    "mesh": {
+     "from": "shade"
+    },
+    "angle": 180
+   }
+  },
+  {
+   "id": "lamps",
+   "type": "place",
+   "label": "Three lamps",
+   "inputs": {
+    "shape": {
+     "from": "shades"
+    },
+    "planes": {
+     "from": "lp"
+    }
+   }
+  },
+  {
+   "id": "lh",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 242",
+    "x": {
+     "from": "lzz"
+    }
+   }
+  },
+  {
+   "id": "c1",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "lx"
+    },
+    "y": {
+     "from": "ly"
+    },
+    "z": {
+     "from": "lh"
+    }
+   }
+  },
+  {
+   "id": "ch",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + (620 - y) / 1620 * b + 34",
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "y": {
+     "from": "ly"
+    }
+   }
+  },
+  {
+   "id": "c2",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "lx"
+    },
+    "y": {
+     "from": "ly"
+    },
+    "z": {
+     "from": "ch"
+    }
+   }
+  },
+  {
+   "id": "cab",
+   "type": "line",
+   "inputs": {
+    "from": {
+     "from": "c1"
+    },
+    "to": {
+     "from": "c2"
+    }
+   }
+  },
+  {
+   "id": "cable",
+   "type": "pipe",
+   "inputs": {
+    "curve": {
+     "from": "cab"
+    },
+    "radius": 3,
+    "sides": 8
+   }
+  },
+  {
+   "id": "bz2",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 105",
+    "x": {
+     "from": "lzz"
+    }
+   }
+  },
+  {
+   "id": "bulbp",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "lx"
+    },
+    "y": {
+     "from": "ly"
+    },
+    "z": {
+     "from": "bz2"
+    }
+   }
+  },
+  {
+   "id": "bulb",
+   "type": "sphere",
+   "inputs": {
+    "centre": {
+     "from": "bulbp"
+    },
+    "radius": 36
+   }
+  },
+  {
+   "id": "floor",
+   "type": "cylinder",
+   "label": "Terrace",
+   "inputs": {
+    "plane": [
+     0,
+     -120,
+     -80
+    ],
+    "radius": 2750,
+    "height": 80,
+    "sides": 128
+   }
+  },
+  {
+   "id": "m1",
+   "type": "material",
+   "inputs": {
+    "name": "Powder coated steel",
+    "colour": "#23323a",
+    "kind": "satin"
+   }
+  },
+  {
+   "id": "m2",
+   "type": "material",
+   "inputs": {
+    "name": "Weathering steel",
+    "colour": "#a4552d",
+    "kind": "matt"
+   }
+  },
+  {
+   "id": "m3",
+   "type": "material",
+   "inputs": {
+    "name": "Printed orange",
+    "colour": "#ff6b35",
+    "kind": "satin"
+   }
+  },
+  {
+   "id": "m4",
+   "type": "material",
+   "inputs": {
+    "name": "Lamp shade",
+    "colour": "#fff0cf",
+    "kind": "light",
+    "glow": 6000,
+    "light": "#ffdfa6"
+   }
+  },
+  {
+   "id": "m5",
+   "type": "material",
+   "inputs": {
+    "name": "Bulb",
+    "colour": "#fff6dc",
+    "kind": "light",
+    "glow": 30000
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "arches"
+     ]
+    },
+    "name": "Arches",
+    "material": {
+     "from": "m1"
+    }
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "feet4"
+     ]
+    },
+    "name": "Foot plates",
+    "material": {
+     "from": "m1"
+    }
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "brk4"
+     ]
+    },
+    "name": "Brackets",
+    "material": {
+     "from": "m1"
+    }
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "rails"
+     ]
+    },
+    "name": "Rails",
+    "material": "#8d9499"
+   }
+  },
+  {
+   "id": "o5",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "ribs"
+     ]
+    },
+    "name": "Bench ribs",
+    "material": "#dcb67e"
+   }
+  },
+  {
+   "id": "o6",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "bat"
+     ]
+    },
+    "name": "Battens",
+    "material": "#b9824f"
+   }
+  },
+  {
+   "id": "o7",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "saddles"
+     ]
+    },
+    "name": "Saddles",
+    "material": {
+     "from": "m3"
+    }
+   }
+  },
+  {
+   "id": "o8",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "screen"
+     ]
+    },
+    "name": "Screens",
+    "material": {
+     "from": "m2"
+    }
+   }
+  },
+  {
+   "id": "o9",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "k1",
+      "k2"
+     ]
+    },
+    "name": "Clamps",
+    "material": {
+     "from": "m3"
+    }
+   }
+  },
+  {
+   "id": "o10",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "bolts.all"
+     ]
+    },
+    "name": "Bolts",
+    "material": "#c3c8cb"
+   }
+  },
+  {
+   "id": "o11",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "planters"
+     ]
+    },
+    "name": "Planters",
+    "material": {
+     "from": "m2"
+    }
+   }
+  },
+  {
+   "id": "o12",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "soils"
+     ]
+    },
+    "name": "Soil",
+    "material": "#3d2d22"
+   }
+  },
+  {
+   "id": "o13",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "grass2"
+     ]
+    },
+    "name": "Grass",
+    "material": "#7f9a4b"
+   }
+  },
+  {
+   "id": "o14",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "lamps"
+     ]
+    },
+    "name": "Lamps",
+    "material": {
+     "from": "m4"
+    }
+   }
+  },
+  {
+   "id": "o15",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "cable"
+     ]
+    },
+    "name": "Cables",
+    "material": "#222222"
+   }
+  },
+  {
+   "id": "o16",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "bulb"
+     ]
+    },
+    "name": "Bulbs",
+    "material": {
+     "from": "m5"
+    }
+   }
+  },
+  {
+   "id": "o17",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "floor"
+     ]
+    },
+    "name": "Terrace",
+    "material": "#cfc8bb"
+   }
+  },
+  {
+   "id": "h1",
+   "type": "how_made",
+   "label": "Arches: tube bender",
+   "inputs": {
+    "parts": {
+     "from": [
+      "arches"
+     ]
+    },
+    "way": "saw to length",
+    "name": "Arch",
+    "material": "Steel tube"
+   }
+  },
+  {
+   "id": "h2",
+   "type": "how_made",
+   "label": "Rails: sawn",
+   "inputs": {
+    "parts": {
+     "from": [
+      "rails"
+     ]
+    },
+    "way": "saw to length",
+    "name": "Rail",
+    "material": "Steel tube"
+   }
+  },
+  {
+   "id": "h3",
+   "type": "how_made",
+   "label": "Battens: sawn",
+   "inputs": {
+    "parts": {
+     "from": [
+      "bat"
+     ]
+    },
+    "way": "saw to length",
+    "name": "Batten",
+    "material": "Larch",
+    "stock": 5100
+   }
+  },
+  {
+   "id": "h4",
+   "type": "how_made",
+   "label": "Screens: laser",
+   "inputs": {
+    "parts": {
+     "from": [
+      "screen"
+     ]
+    },
+    "way": "cut from sheet",
+    "name": "Screen",
+    "material": "Weathering steel",
+    "width": 2500,
+    "height": 1250,
+    "gap": 8
+   }
+  },
+  {
+   "id": "h5",
+   "type": "how_made",
+   "label": "Plates: laser",
+   "inputs": {
+    "parts": {
+     "from": [
+      "feet4",
+      "brk4"
+     ]
+    },
+    "way": "cut from sheet",
+    "name": "Plate",
+    "material": "Steel",
+    "width": 1500,
+    "height": 1000,
+    "gap": 8
+   }
+  },
+  {
+   "id": "h6",
+   "type": "how_made",
+   "label": "Planters: press brake",
+   "inputs": {
+    "parts": {
+     "from": [
+      "flats"
+     ]
+    },
+    "way": "cut from sheet",
+    "name": "Planter",
+    "material": "Weathering steel",
+    "width": 4000,
+    "height": 2000,
+    "gap": 10
+   }
+  },
+  {
+   "id": "h7",
+   "type": "how_made",
+   "label": "Ribs: CNC router",
+   "inputs": {
+    "parts": {
+     "from": [
+      "ribs"
+     ]
+    },
+    "way": "CNC router",
+    "name": "Rib",
+    "material": "Birch plywood",
+    "width": 2500,
+    "height": 1250,
+    "gap": 14,
+    "bit": 8
+   }
+  },
+  {
+   "id": "h8",
+   "type": "how_made",
+   "label": "Saddles and clamps: 3D print",
+   "inputs": {
+    "parts": {
+     "from": [
+      "saddles",
+      "k1",
+      "k2"
+     ]
+    },
+    "way": "3D print",
+    "name": "Grip",
+    "material": "PETG"
+   }
+  },
+  {
+   "id": "h9",
+   "type": "how_made",
+   "label": "Lamps: 3D print",
+   "inputs": {
+    "parts": {
+     "from": [
+      "lamps"
+     ]
+    },
+    "way": "3D print",
+    "name": "Lamp",
+    "material": "PLA"
+   }
+  },
+  {
+   "id": "h10",
+   "type": "how_made",
+   "label": "Bolts: bought",
+   "inputs": {
+    "parts": {
+     "from": [
+      "bolts.bolts"
+     ]
+    },
+    "way": "made another way",
+    "name": "Bolt M8 x 90",
+    "material": "Stainless steel"
+   }
+  },
+  {
+   "id": "h11",
+   "type": "how_made",
+   "label": "Nuts: bought",
+   "inputs": {
+    "parts": {
+     "from": [
+      "bolts.nuts"
+     ]
+    },
+    "way": "made another way",
+    "name": "Nut M8",
+    "material": "Stainless steel"
+   }
+  },
+  {
+   "id": "h12",
+   "type": "how_made",
+   "label": "Washers: bought",
+   "inputs": {
+    "parts": {
+     "from": [
+      "bolts.washers"
+     ]
+    },
+    "way": "made another way",
+    "name": "Washer M8",
+    "material": "Stainless steel"
+   }
+  },
+  {
+   "id": "draw",
+   "type": "part_drawings",
+   "label": "Part drawings",
+   "inputs": {
+    "made": {
+     "from": [
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "h7",
+      "h8",
+      "h9",
+      "h10",
+      "h11",
+      "h12"
+     ]
+    }
+   }
+  },
+  {
+   "id": "set",
+   "type": "drawing_set",
+   "label": "Drawings",
+   "inputs": {
+    "title": "Sun shelter",
+    "project": "Cricket examples",
+    "parts": {
+     "from": "draw.drawings"
+    },
+    "per_page": "4",
+    "table": {
+     "from": "draw.table"
+    }
+   }
+  },
+  {
+   "id": "save",
+   "type": "export",
+   "label": "Export",
+   "inputs": {
+    "made": {
+     "from": [
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "h7",
+      "h8",
+      "h9",
+      "h10",
+      "h11",
+      "h12"
+     ]
+    },
+    "drawings": {
+     "from": "set.drawing"
+    },
+    "name": "Sun shelter",
+    "step": true,
+    "stickers": true
+   }
+  }
+ ],
+ "states": [
+  {
+   "name": "Calm",
+   "values": {
+    "wave": {
+     "value": 40
+    },
+    "over": {
+     "value": 100
+    },
+    "swirl": {
+     "value": 0
+    },
+    "rise": {
+     "value": 60
+    }
+   }
+  },
+  {
+   "name": "Wild",
+   "values": {
+    "wave": {
+     "value": 210
+    },
+    "over": {
+     "value": 560
+    },
+    "swirl": {
+     "value": 130
+    },
+    "rise": {
+     "value": 330
+    },
+    "sun": {
+     "value": -1200
+    }
+   }
+  }
+ ]
+}

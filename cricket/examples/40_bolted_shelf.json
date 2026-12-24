@@ -1,0 +1,778 @@
+{
+ "name": "Bolted shelf",
+ "doc": "A shelf of timber and bolts with everything needed to make it: a parts list, the number on every piece, and how to saw the timber with the least waste. Change a size and the lists follow.",
+ "nodes": [
+  {
+   "id": "w",
+   "type": "slider",
+   "label": "Width",
+   "publish": true,
+   "inputs": {
+    "value": 1800,
+    "min": 900,
+    "max": 3000,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "d",
+   "type": "slider",
+   "label": "Depth",
+   "publish": true,
+   "inputs": {
+    "value": 500,
+    "min": 300,
+    "max": 800,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "h",
+   "type": "slider",
+   "label": "Height",
+   "publish": true,
+   "inputs": {
+    "value": 2000,
+    "min": 1200,
+    "max": 3000,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "n",
+   "type": "slider",
+   "label": "Shelves",
+   "publish": true,
+   "inputs": {
+    "value": 4,
+    "min": 2,
+    "max": 7,
+    "step": 1
+   }
+  },
+  {
+   "id": "size",
+   "type": "choice",
+   "label": "Bolts",
+   "publish": true,
+   "inputs": {
+    "options": [
+     "M8",
+     "M10",
+     "M12"
+    ],
+    "value": "M10"
+   }
+  },
+  {
+   "id": "stock",
+   "type": "slider",
+   "label": "Length of timber to buy",
+   "publish": true,
+   "inputs": {
+    "value": 4800,
+    "min": 3000,
+    "max": 6000,
+    "step": 100,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "step",
+   "type": "formula",
+   "inputs": {
+    "formula": "(x - 450) / (y - 1)",
+    "x": "@h",
+    "y": "@n"
+   }
+  },
+  {
+   "id": "z",
+   "type": "series",
+   "label": "Top of each bearer",
+   "inputs": {
+    "start": 200,
+    "step": "@step",
+    "count": "@n"
+   }
+  },
+  {
+   "id": "ux",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * (a - 45)",
+    "x": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "a": "@w"
+   }
+  },
+  {
+   "id": "uy",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * (a - 95)",
+    "x": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "a": "@d"
+   }
+  },
+  {
+   "id": "up",
+   "type": "point",
+   "inputs": {
+    "x": "@ux",
+    "y": "@uy",
+    "z": 0
+   }
+  },
+  {
+   "id": "upright",
+   "type": "box",
+   "label": "Upright",
+   "inputs": {
+    "width": 45,
+    "depth": 95,
+    "height": "@h",
+    "centred": false
+   }
+  },
+  {
+   "id": "uprights",
+   "type": "place",
+   "inputs": {
+    "shape": "@upright",
+    "planes": "@up"
+   }
+  },
+  {
+   "id": "bx",
+   "type": "formula",
+   "inputs": {
+    "formula": "45 + x * (a - 135)",
+    "x": [
+     0,
+     1
+    ],
+    "a": "@w"
+   }
+  },
+  {
+   "id": "levels",
+   "type": "cross",
+   "inputs": {
+    "a": "@bx",
+    "b": "@z"
+   }
+  },
+  {
+   "id": "lx",
+   "type": "flatten",
+   "inputs": {
+    "list": "@levels.a"
+   }
+  },
+  {
+   "id": "lz",
+   "type": "flatten",
+   "inputs": {
+    "list": "@levels.b"
+   }
+  },
+  {
+   "id": "bz",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - 95",
+    "x": "@lz"
+   }
+  },
+  {
+   "id": "bp",
+   "type": "point",
+   "inputs": {
+    "x": "@lx",
+    "y": 0,
+    "z": "@bz"
+   }
+  },
+  {
+   "id": "bearer",
+   "type": "box",
+   "label": "Bearer",
+   "inputs": {
+    "width": 45,
+    "depth": "@d",
+    "height": 95,
+    "centred": false
+   }
+  },
+  {
+   "id": "bearers",
+   "type": "place",
+   "inputs": {
+    "shape": "@bearer",
+    "planes": "@bp"
+   }
+  },
+  {
+   "id": "rz",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * (a - 95)",
+    "x": [
+     0,
+     1
+    ],
+    "a": "@h"
+   }
+  },
+  {
+   "id": "rp",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": "@d",
+    "z": "@rz"
+   }
+  },
+  {
+   "id": "rail",
+   "type": "box",
+   "label": "Back rail",
+   "inputs": {
+    "width": "@w",
+    "depth": 45,
+    "height": 95,
+    "centred": false
+   }
+  },
+  {
+   "id": "rails",
+   "type": "place",
+   "inputs": {
+    "shape": "@rail",
+    "planes": "@rp"
+   }
+  },
+  {
+   "id": "bw",
+   "type": "formula",
+   "inputs": {
+    "formula": "(x - 10) / 3",
+    "x": "@d"
+   }
+  },
+  {
+   "id": "bl",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - 94",
+    "x": "@w"
+   }
+  },
+  {
+   "id": "by",
+   "type": "formula",
+   "inputs": {
+    "formula": "y * (x + 5)",
+    "x": "@bw",
+    "y": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "rows",
+   "type": "cross",
+   "inputs": {
+    "a": "@by",
+    "b": "@z"
+   }
+  },
+  {
+   "id": "ry",
+   "type": "flatten",
+   "inputs": {
+    "list": "@rows.a"
+   }
+  },
+  {
+   "id": "rzz",
+   "type": "flatten",
+   "inputs": {
+    "list": "@rows.b"
+   }
+  },
+  {
+   "id": "sp",
+   "type": "point",
+   "inputs": {
+    "x": 47,
+    "y": "@ry",
+    "z": "@rzz"
+   }
+  },
+  {
+   "id": "board",
+   "type": "box",
+   "label": "Board",
+   "inputs": {
+    "width": "@bl",
+    "depth": "@bw",
+    "height": 27,
+    "centred": false
+   }
+  },
+  {
+   "id": "boards",
+   "type": "place",
+   "inputs": {
+    "shape": "@board",
+    "planes": "@sp"
+   }
+  },
+  {
+   "id": "k",
+   "type": "series",
+   "inputs": {
+    "start": 0,
+    "step": 1,
+    "count": 8
+   }
+  },
+  {
+   "id": "joints",
+   "type": "cross",
+   "inputs": {
+    "a": "@k",
+    "b": "@z"
+   }
+  },
+  {
+   "id": "jk",
+   "type": "flatten",
+   "inputs": {
+    "list": "@joints.a"
+   }
+  },
+  {
+   "id": "jz",
+   "type": "flatten",
+   "inputs": {
+    "list": "@joints.b"
+   }
+  },
+  {
+   "id": "jx",
+   "type": "formula",
+   "inputs": {
+    "formula": "floor(x / 4) * a",
+    "x": "@jk",
+    "a": "@w"
+   }
+  },
+  {
+   "id": "jy",
+   "type": "formula",
+   "inputs": {
+    "formula": "47.5 + (floor(x / 2) % 2) * (a - 95)",
+    "x": "@jk",
+    "a": "@d"
+   }
+  },
+  {
+   "id": "jh",
+   "type": "formula",
+   "inputs": {
+    "formula": "y - 70 + 45 * (x % 2)",
+    "x": "@jk",
+    "y": "@jz"
+   }
+  },
+  {
+   "id": "jn",
+   "type": "formula",
+   "inputs": {
+    "formula": "floor(x / 4) * 2 - 1",
+    "x": "@jk"
+   }
+  },
+  {
+   "id": "jp",
+   "type": "point",
+   "inputs": {
+    "x": "@jx",
+    "y": "@jy",
+    "z": "@jh"
+   }
+  },
+  {
+   "id": "jv",
+   "type": "vector",
+   "inputs": {
+    "x": "@jn",
+    "y": 0,
+    "z": 0
+   }
+  },
+  {
+   "id": "jf",
+   "type": "plane",
+   "label": "Bolt heads at the sides",
+   "inputs": {
+    "origin": "@jp",
+    "normal": "@jv"
+   }
+  },
+  {
+   "id": "side_bolts",
+   "type": "fastener",
+   "label": "Side bolts",
+   "inputs": {
+    "planes": "@jf",
+    "size": "@size",
+    "head": "hex",
+    "grip": 90
+   }
+  },
+  {
+   "id": "qx",
+   "type": "formula",
+   "inputs": {
+    "formula": "22.5 + x * (a - 45)",
+    "x": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "a": "@w"
+   }
+  },
+  {
+   "id": "qz",
+   "type": "formula",
+   "inputs": {
+    "formula": "y + x * (a - 95)",
+    "x": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "y": [
+     25,
+     25,
+     70,
+     70,
+     25,
+     25,
+     70,
+     70
+    ],
+    "a": "@h"
+   }
+  },
+  {
+   "id": "qy",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 45",
+    "x": "@d"
+   }
+  },
+  {
+   "id": "qp",
+   "type": "point",
+   "inputs": {
+    "x": "@qx",
+    "y": "@qy",
+    "z": "@qz"
+   }
+  },
+  {
+   "id": "qf",
+   "type": "plane",
+   "label": "Bolt heads at the back",
+   "inputs": {
+    "origin": "@qp",
+    "normal": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "back_bolts",
+   "type": "fastener",
+   "label": "Back bolts",
+   "inputs": {
+    "planes": "@qf",
+    "size": "@size",
+    "head": "hex",
+    "grip": 140
+   }
+  },
+  {
+   "id": "sx",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 450",
+    "x": "@w"
+   }
+  },
+  {
+   "id": "so",
+   "type": "point",
+   "inputs": {
+    "x": "@sx",
+    "y": "@d",
+    "z": "@h"
+   }
+  },
+  {
+   "id": "sheet",
+   "type": "plane",
+   "label": "Drawing sheet",
+   "inputs": {
+    "origin": "@so",
+    "normal": [
+     0,
+     -1,
+     0
+    ],
+    "x_axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "list",
+   "type": "parts_list",
+   "label": "Parts list",
+   "inputs": {
+    "parts": [
+     "@uprights",
+     "@bearers",
+     "@rails",
+     "@boards",
+     "@side_bolts.all",
+     "@back_bolts.all"
+    ],
+    "names": [
+     "Upright",
+     "Bearer",
+     "Back rail",
+     "Board",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "materials": [
+     "Spruce",
+     "Spruce",
+     "Spruce",
+     "Spruce",
+     "Steel",
+     "Steel",
+     "Steel",
+     "Steel"
+    ],
+    "density": [
+     450,
+     450,
+     450,
+     450,
+     7850,
+     7850,
+     7850,
+     7850
+    ],
+    "decimals": 0,
+    "title": "Bolted shelf",
+    "plane": "@sheet",
+    "text_height": 36
+   }
+  },
+  {
+   "id": "sh",
+   "type": "point",
+   "inputs": {
+    "x": "@sx",
+    "y": "@d",
+    "z": 850
+   }
+  },
+  {
+   "id": "low",
+   "type": "plane",
+   "inputs": {
+    "origin": "@sh",
+    "normal": [
+     0,
+     -1,
+     0
+    ],
+    "x_axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "nb",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 2",
+    "x": "@n"
+   }
+  },
+  {
+   "id": "many",
+   "type": "merge",
+   "inputs": {
+    "a": 4,
+    "b": "@nb",
+    "c": 2
+   }
+  },
+  {
+   "id": "cuts",
+   "type": "cut_list",
+   "label": "Cut list",
+   "inputs": {
+    "lengths": [
+     "@h",
+     "@d",
+     "@w"
+    ],
+    "counts": "@many",
+    "names": [
+     "1",
+     "2",
+     "3"
+    ],
+    "stock": "@stock",
+    "saw": 4,
+    "plane": "@low",
+    "bar_height": 110,
+    "scale": 0.42
+   }
+  },
+  {
+   "id": "read",
+   "type": "panel",
+   "label": "Parts list",
+   "inputs": {
+    "value": "@list.text"
+   }
+  },
+  {
+   "id": "read2",
+   "type": "panel",
+   "label": "How to saw",
+   "inputs": {
+    "value": "@cuts.text"
+   }
+  },
+  {
+   "id": "tags",
+   "type": "label",
+   "label": "Part numbers",
+   "inputs": {
+    "planes": "@wood.label_planes",
+    "text": "@wood.numbers",
+    "height": 48
+   }
+  },
+  {
+   "id": "wood",
+   "type": "parts_list",
+   "label": "Numbers on the timber",
+   "inputs": {
+    "parts": [
+     "@uprights",
+     "@bearers",
+     "@rails",
+     "@boards"
+    ]
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@uprights",
+     "@bearers",
+     "@rails"
+    ],
+    "name": "Frame",
+    "material": "#c99a5b"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@boards",
+    "name": "Boards",
+    "material": "#e6cf9f"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@side_bolts.all",
+     "@back_bolts.all"
+    ],
+    "name": "Bolts",
+    "material": "#8d969e"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@list.lines",
+     "@list.rules",
+     "@cuts.pieces",
+     "@cuts.offcuts",
+     "@cuts.lines",
+     "@tags"
+    ],
+    "name": "Drawing",
+    "material": "#1f2a36"
+   }
+  }
+ ]
+}

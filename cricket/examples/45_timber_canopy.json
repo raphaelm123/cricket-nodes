@@ -1,0 +1,1856 @@
+{
+ "cricket": 1,
+ "name": "Timber canopy",
+ "doc": "A twisted roof of straight beams on four braced posts, held together with wooden joints only. One node cuts them all: half laps where beams cross, pegged mortises and tenons where posts and braces arrive. Because the roof twists, every joint has its own angle. Slide Pull apart to look inside the joints. Export saves saw lists and drawings of every timber. Not checked for strength or wind.",
+ "nodes": [
+  {
+   "id": "size",
+   "type": "slider",
+   "label": "Size of the roof",
+   "publish": true,
+   "inputs": {
+    "value": 4200,
+    "min": 3000,
+    "max": 5400,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "high",
+   "type": "slider",
+   "label": "Height in the middle",
+   "publish": true,
+   "inputs": {
+    "value": 2650,
+    "min": 2300,
+    "max": 3200,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "rise",
+   "type": "slider",
+   "label": "Twist of the roof",
+   "publish": true,
+   "inputs": {
+    "value": 420,
+    "min": 0,
+    "max": 700,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "many",
+   "type": "slider",
+   "label": "Beams each way",
+   "publish": true,
+   "inputs": {
+    "value": 6,
+    "min": 4,
+    "max": 8,
+    "step": 2
+   }
+  },
+  {
+   "id": "wide",
+   "type": "slider",
+   "label": "Width of the beams",
+   "publish": true,
+   "inputs": {
+    "value": 80,
+    "min": 60,
+    "max": 120,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "tall",
+   "type": "slider",
+   "label": "Height of the beams",
+   "publish": true,
+   "inputs": {
+    "value": 180,
+    "min": 140,
+    "max": 240,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "post",
+   "type": "slider",
+   "label": "Posts",
+   "publish": true,
+   "inputs": {
+    "value": 150,
+    "min": 120,
+    "max": 200,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "drop",
+   "type": "slider",
+   "label": "Length of the braces",
+   "publish": true,
+   "inputs": {
+    "value": 760,
+    "min": 550,
+    "max": 950,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "through",
+   "type": "slider",
+   "label": "Depth of the tenons",
+   "publish": true,
+   "inputs": {
+    "value": 0.45,
+    "min": 0.3,
+    "max": 0.48,
+    "step": 0.01
+   }
+  },
+  {
+   "id": "pegn",
+   "type": "slider",
+   "label": "Pegs in each joint",
+   "publish": true,
+   "inputs": {
+    "value": 1,
+    "min": 0,
+    "max": 2,
+    "step": 1
+   }
+  },
+  {
+   "id": "apart",
+   "type": "slider",
+   "label": "Pull apart",
+   "publish": true,
+   "inputs": {
+    "value": 0,
+    "min": 0,
+    "max": 900,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "slats",
+   "type": "toggle",
+   "label": "Roof boards",
+   "publish": true,
+   "inputs": {
+    "value": true
+   }
+  },
+  {
+   "id": "half",
+   "type": "formula",
+   "label": "Half the size",
+   "inputs": {
+    "formula": "x / 2",
+    "x": {
+     "from": "size"
+    }
+   }
+  },
+  {
+   "id": "in_",
+   "type": "formula",
+   "label": "Outer beams, from the middle",
+   "inputs": {
+    "formula": "x - 440",
+    "x": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "last",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - 1",
+    "x": {
+     "from": "many"
+    }
+   }
+  },
+  {
+   "id": "k",
+   "type": "series",
+   "label": "Beam numbers",
+   "inputs": {
+    "start": 0,
+    "step": 1,
+    "count": {
+     "from": "many"
+    }
+   }
+  },
+  {
+   "id": "at",
+   "type": "formula",
+   "label": "Places of the beams",
+   "inputs": {
+    "formula": "(x / a * 2 - 1) * b",
+    "x": {
+     "from": "k"
+    },
+    "a": {
+     "from": "last"
+    },
+    "b": {
+     "from": "in_"
+    }
+   }
+  },
+  {
+   "id": "neg",
+   "type": "formula",
+   "inputs": {
+    "formula": "-x",
+    "x": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "uz0",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "neg"
+    },
+    "y": {
+     "from": "at"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "uz1",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "half"
+    },
+    "y": {
+     "from": "at"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "u0",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "neg"
+    },
+    "y": {
+     "from": "at"
+    },
+    "z": {
+     "from": "uz0"
+    }
+   }
+  },
+  {
+   "id": "u1",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "half"
+    },
+    "y": {
+     "from": "at"
+    },
+    "z": {
+     "from": "uz1"
+    }
+   }
+  },
+  {
+   "id": "ul",
+   "type": "line",
+   "label": "Beams along",
+   "inputs": {
+    "from": {
+     "from": "u0"
+    },
+    "to": {
+     "from": "u1"
+    }
+   }
+  },
+  {
+   "id": "vz0",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "at"
+    },
+    "y": {
+     "from": "neg"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "vz1",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "at"
+    },
+    "y": {
+     "from": "half"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "v0",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "at"
+    },
+    "y": {
+     "from": "neg"
+    },
+    "z": {
+     "from": "vz0"
+    }
+   }
+  },
+  {
+   "id": "v1",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "at"
+    },
+    "y": {
+     "from": "half"
+    },
+    "z": {
+     "from": "vz1"
+    }
+   }
+  },
+  {
+   "id": "vl",
+   "type": "line",
+   "label": "Beams across",
+   "inputs": {
+    "from": {
+     "from": "v0"
+    },
+    "to": {
+     "from": "v1"
+    }
+   }
+  },
+  {
+   "id": "gap",
+   "type": "formula",
+   "label": "Between two beams",
+   "inputs": {
+    "formula": "2 * x / a",
+    "x": {
+     "from": "in_"
+    },
+    "a": {
+     "from": "last"
+    }
+   }
+  },
+  {
+   "id": "py",
+   "type": "formula",
+   "label": "From the middle",
+   "inputs": {
+    "formula": "x - a",
+    "x": {
+     "from": "in_"
+    },
+    "a": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "px",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a / 2",
+    "x": {
+     "from": "py"
+    },
+    "a": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "qx",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * y",
+    "x": {
+     "from": "px"
+    },
+    "y": [
+     1,
+     -1,
+     1,
+     -1
+    ]
+   }
+  },
+  {
+   "id": "qy",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * y",
+    "x": {
+     "from": "py"
+    },
+    "y": [
+     1,
+     1,
+     -1,
+     -1
+    ]
+   }
+  },
+  {
+   "id": "qz",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "qx"
+    },
+    "y": {
+     "from": "qy"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "p0",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "qx"
+    },
+    "y": {
+     "from": "qy"
+    },
+    "z": 60
+   }
+  },
+  {
+   "id": "p1",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "qx"
+    },
+    "y": {
+     "from": "qy"
+    },
+    "z": {
+     "from": "qz"
+    }
+   }
+  },
+  {
+   "id": "pl_",
+   "type": "line",
+   "label": "Posts",
+   "inputs": {
+    "from": {
+     "from": "p0"
+    },
+    "to": {
+     "from": "p1"
+    }
+   }
+  },
+  {
+   "id": "arm",
+   "type": "formula",
+   "label": "Reach of the braces along the beam",
+   "inputs": {
+    "formula": "x * 1",
+    "x": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "b1x",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a * 1",
+    "x": {
+     "from": "qx"
+    },
+    "a": {
+     "from": "arm"
+    }
+   }
+  },
+  {
+   "id": "b1y",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a * 0",
+    "x": {
+     "from": "qy"
+    },
+    "a": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "b1z",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "b1x"
+    },
+    "y": {
+     "from": "b1y"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "b1t",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "b1x"
+    },
+    "y": {
+     "from": "b1y"
+    },
+    "z": {
+     "from": "b1z"
+    }
+   }
+  },
+  {
+   "id": "b1l",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - a - b * 0",
+    "x": {
+     "from": "qz"
+    },
+    "a": {
+     "from": "drop"
+    },
+    "b": {
+     "from": "post"
+    }
+   }
+  },
+  {
+   "id": "b1b",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "qx"
+    },
+    "y": {
+     "from": "qy"
+    },
+    "z": {
+     "from": "b1l"
+    }
+   }
+  },
+  {
+   "id": "b1",
+   "type": "line",
+   "inputs": {
+    "from": {
+     "from": "b1b"
+    },
+    "to": {
+     "from": "b1t"
+    }
+   }
+  },
+  {
+   "id": "b2x",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a * -1",
+    "x": {
+     "from": "qx"
+    },
+    "a": {
+     "from": "arm"
+    }
+   }
+  },
+  {
+   "id": "b2y",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a * 0",
+    "x": {
+     "from": "qy"
+    },
+    "a": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "b2z",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "b2x"
+    },
+    "y": {
+     "from": "b2y"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "b2t",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "b2x"
+    },
+    "y": {
+     "from": "b2y"
+    },
+    "z": {
+     "from": "b2z"
+    }
+   }
+  },
+  {
+   "id": "b2l",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - a - b * 0",
+    "x": {
+     "from": "qz"
+    },
+    "a": {
+     "from": "drop"
+    },
+    "b": {
+     "from": "post"
+    }
+   }
+  },
+  {
+   "id": "b2b",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "qx"
+    },
+    "y": {
+     "from": "qy"
+    },
+    "z": {
+     "from": "b2l"
+    }
+   }
+  },
+  {
+   "id": "b2",
+   "type": "line",
+   "inputs": {
+    "from": {
+     "from": "b2b"
+    },
+    "to": {
+     "from": "b2t"
+    }
+   }
+  },
+  {
+   "id": "b3x",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a * 0",
+    "x": {
+     "from": "qx"
+    },
+    "a": {
+     "from": "arm"
+    }
+   }
+  },
+  {
+   "id": "b3y",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a * 1",
+    "x": {
+     "from": "qy"
+    },
+    "a": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "b3z",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "b3x"
+    },
+    "y": {
+     "from": "b3y"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "b3t",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "b3x"
+    },
+    "y": {
+     "from": "b3y"
+    },
+    "z": {
+     "from": "b3z"
+    }
+   }
+  },
+  {
+   "id": "b3l",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - a - b * 1.6",
+    "x": {
+     "from": "qz"
+    },
+    "a": {
+     "from": "drop"
+    },
+    "b": {
+     "from": "post"
+    }
+   }
+  },
+  {
+   "id": "b3b",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "qx"
+    },
+    "y": {
+     "from": "qy"
+    },
+    "z": {
+     "from": "b3l"
+    }
+   }
+  },
+  {
+   "id": "b3",
+   "type": "line",
+   "inputs": {
+    "from": {
+     "from": "b3b"
+    },
+    "to": {
+     "from": "b3t"
+    }
+   }
+  },
+  {
+   "id": "b4x",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a * 0",
+    "x": {
+     "from": "qx"
+    },
+    "a": {
+     "from": "arm"
+    }
+   }
+  },
+  {
+   "id": "b4y",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a * -1",
+    "x": {
+     "from": "qy"
+    },
+    "a": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "b4z",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "b4x"
+    },
+    "y": {
+     "from": "b4y"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "b4t",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "b4x"
+    },
+    "y": {
+     "from": "b4y"
+    },
+    "z": {
+     "from": "b4z"
+    }
+   }
+  },
+  {
+   "id": "b4l",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - a - b * 1.6",
+    "x": {
+     "from": "qz"
+    },
+    "a": {
+     "from": "drop"
+    },
+    "b": {
+     "from": "post"
+    }
+   }
+  },
+  {
+   "id": "b4b",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "qx"
+    },
+    "y": {
+     "from": "qy"
+    },
+    "z": {
+     "from": "b4l"
+    }
+   }
+  },
+  {
+   "id": "b4",
+   "type": "line",
+   "inputs": {
+    "from": {
+     "from": "b4b"
+    },
+    "to": {
+     "from": "b4t"
+    }
+   }
+  },
+  {
+   "id": "bl",
+   "type": "merge",
+   "label": "Braces",
+   "inputs": {
+    "a": {
+     "from": "b1"
+    },
+    "b": {
+     "from": "b2"
+    },
+    "c": {
+     "from": "b3"
+    },
+    "d": {
+     "from": "b4"
+    }
+   }
+  },
+  {
+   "id": "all",
+   "type": "merge",
+   "label": "All middle lines",
+   "inputs": {
+    "a": {
+     "from": "ul"
+    },
+    "b": {
+     "from": "vl"
+    },
+    "c": {
+     "from": "pl_"
+    },
+    "d": {
+     "from": "bl"
+    }
+   }
+  },
+  {
+   "id": "n2",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 2",
+    "x": {
+     "from": "many"
+    }
+   }
+  },
+  {
+   "id": "bw",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.75",
+    "x": {
+     "from": "wide"
+    }
+   }
+  },
+  {
+   "id": "bh",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.6",
+    "x": {
+     "from": "post"
+    }
+   }
+  },
+  {
+   "id": "wsa",
+   "type": "repeat",
+   "inputs": {
+    "list": {
+     "from": [
+      "wide"
+     ]
+    },
+    "count": {
+     "from": "n2"
+    }
+   }
+  },
+  {
+   "id": "wsb",
+   "type": "repeat",
+   "inputs": {
+    "list": {
+     "from": [
+      "post"
+     ]
+    },
+    "count": 4
+   }
+  },
+  {
+   "id": "wsc",
+   "type": "repeat",
+   "inputs": {
+    "list": {
+     "from": [
+      "bw"
+     ]
+    },
+    "count": 16
+   }
+  },
+  {
+   "id": "ws",
+   "type": "merge",
+   "inputs": {
+    "a": {
+     "from": "wsa"
+    },
+    "b": {
+     "from": "wsb"
+    },
+    "c": {
+     "from": "wsc"
+    }
+   }
+  },
+  {
+   "id": "hsa",
+   "type": "repeat",
+   "inputs": {
+    "list": {
+     "from": [
+      "tall"
+     ]
+    },
+    "count": {
+     "from": "n2"
+    }
+   }
+  },
+  {
+   "id": "hsb",
+   "type": "repeat",
+   "inputs": {
+    "list": {
+     "from": [
+      "post"
+     ]
+    },
+    "count": 4
+   }
+  },
+  {
+   "id": "hsc",
+   "type": "repeat",
+   "inputs": {
+    "list": {
+     "from": [
+      "bh"
+     ]
+    },
+    "count": 16
+   }
+  },
+  {
+   "id": "hs",
+   "type": "merge",
+   "inputs": {
+    "a": {
+     "from": "hsa"
+    },
+    "b": {
+     "from": "hsb"
+    },
+    "c": {
+     "from": "hsc"
+    }
+   }
+  },
+  {
+   "id": "wood",
+   "type": "timber_joints",
+   "label": "Timbers with their joints",
+   "inputs": {
+    "lines": {
+     "from": "all"
+    },
+    "width": {
+     "from": "ws"
+    },
+    "height": {
+     "from": "hs"
+    },
+    "depth": {
+     "from": "through"
+    },
+    "pegs": {
+     "from": "pegn"
+    },
+    "peg_size": 16,
+    "shoulder": 8,
+    "gap": 0.3
+   }
+  },
+  {
+   "id": "t_u",
+   "type": "sublist",
+   "inputs": {
+    "list": {
+     "from": "wood.timbers"
+    },
+    "start": 0,
+    "count": {
+     "from": "many"
+    }
+   }
+  },
+  {
+   "id": "t_v",
+   "type": "sublist",
+   "inputs": {
+    "list": {
+     "from": "wood.timbers"
+    },
+    "start": {
+     "from": "many"
+    },
+    "count": {
+     "from": "many"
+    }
+   }
+  },
+  {
+   "id": "t_p",
+   "type": "sublist",
+   "inputs": {
+    "list": {
+     "from": "wood.timbers"
+    },
+    "start": {
+     "from": "n2"
+    },
+    "count": 4
+   }
+  },
+  {
+   "id": "n3",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 4",
+    "x": {
+     "from": "n2"
+    }
+   }
+  },
+  {
+   "id": "t_b",
+   "type": "sublist",
+   "inputs": {
+    "list": {
+     "from": "wood.timbers"
+    },
+    "start": {
+     "from": "n3"
+    },
+    "count": 16
+   }
+  },
+  {
+   "id": "up1",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 1",
+    "x": {
+     "from": "apart"
+    }
+   }
+  },
+  {
+   "id": "up2",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 1.6",
+    "x": {
+     "from": "apart"
+    }
+   }
+  },
+  {
+   "id": "up3",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.45",
+    "x": {
+     "from": "apart"
+    }
+   }
+  },
+  {
+   "id": "up4",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 2.2",
+    "x": {
+     "from": "apart"
+    }
+   }
+  },
+  {
+   "id": "m_u",
+   "type": "move",
+   "inputs": {
+    "geometry": {
+     "from": "t_u.list"
+    },
+    "by": {
+     "from": "up1"
+    }
+   }
+  },
+  {
+   "id": "m_v",
+   "type": "move",
+   "inputs": {
+    "geometry": {
+     "from": "t_v.list"
+    },
+    "by": {
+     "from": "up2"
+    }
+   }
+  },
+  {
+   "id": "m_b",
+   "type": "move",
+   "inputs": {
+    "geometry": {
+     "from": "t_b.list"
+    },
+    "by": {
+     "from": "up3"
+    }
+   }
+  },
+  {
+   "id": "whole",
+   "type": "formula",
+   "label": "Pegs only when it is together",
+   "inputs": {
+    "formula": "x < 1",
+    "x": {
+     "from": "apart"
+    }
+   }
+  },
+  {
+   "id": "sk",
+   "type": "range",
+   "inputs": {
+    "start": -1,
+    "end": 1,
+    "count": 31
+   }
+  },
+  {
+   "id": "sy",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * a",
+    "x": {
+     "from": "sk"
+    },
+    "a": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "sz0",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "neg"
+    },
+    "y": {
+     "from": "sy"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "sz1",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + b * x * y / c ^ 2",
+    "x": {
+     "from": "half"
+    },
+    "y": {
+     "from": "sy"
+    },
+    "a": {
+     "from": "high"
+    },
+    "b": {
+     "from": "rise"
+    },
+    "c": {
+     "from": "half"
+    }
+   }
+  },
+  {
+   "id": "lift",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / 2 + 13 + a",
+    "x": {
+     "from": "tall"
+    },
+    "a": {
+     "from": "up4"
+    }
+   }
+  },
+  {
+   "id": "sa",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a",
+    "x": {
+     "from": "sz0"
+    },
+    "a": {
+     "from": "lift"
+    }
+   }
+  },
+  {
+   "id": "sb",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + a",
+    "x": {
+     "from": "sz1"
+    },
+    "a": {
+     "from": "lift"
+    }
+   }
+  },
+  {
+   "id": "s0",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "neg"
+    },
+    "y": {
+     "from": "sy"
+    },
+    "z": {
+     "from": "sa"
+    }
+   }
+  },
+  {
+   "id": "s1",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "half"
+    },
+    "y": {
+     "from": "sy"
+    },
+    "z": {
+     "from": "sb"
+    }
+   }
+  },
+  {
+   "id": "sw",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / 31 - 14",
+    "x": {
+     "from": "size"
+    }
+   }
+  },
+  {
+   "id": "board",
+   "type": "beam",
+   "label": "Roof boards",
+   "inputs": {
+    "from": {
+     "from": "s0"
+    },
+    "to": {
+     "from": "s1"
+    },
+    "width": {
+     "from": "sw"
+    },
+    "height": 22
+   }
+  },
+  {
+   "id": "foot",
+   "type": "cylinder",
+   "label": "Stone feet",
+   "inputs": {
+    "plane": {
+     "from": "fp"
+    },
+    "radius": {
+     "from": "fr"
+    },
+    "height": 60,
+    "sides": 64
+   }
+  },
+  {
+   "id": "fp",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "qx"
+    },
+    "y": {
+     "from": "qy"
+    },
+    "z": 0
+   }
+  },
+  {
+   "id": "fr",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.95",
+    "x": {
+     "from": "post"
+    }
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "label": "Beams along",
+   "inputs": {
+    "geometry": {
+     "from": "m_u"
+    },
+    "name": "Beams along",
+    "material": "#c99a5b"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "label": "Beams across",
+   "inputs": {
+    "geometry": {
+     "from": "m_v"
+    },
+    "name": "Beams across",
+    "material": "#b9824a"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "label": "Posts",
+   "inputs": {
+    "geometry": {
+     "from": "t_p.list"
+    },
+    "name": "Posts",
+    "material": "#8f5f36"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "label": "Braces",
+   "inputs": {
+    "geometry": {
+     "from": "m_b"
+    },
+    "name": "Braces",
+    "material": "#a8713e"
+   }
+  },
+  {
+   "id": "o5",
+   "type": "output",
+   "label": "Pegs",
+   "inputs": {
+    "geometry": {
+     "from": "wood.pegs"
+    },
+    "name": "Pegs",
+    "material": "#4a2f1d",
+    "enabled": {
+     "from": "whole"
+    }
+   }
+  },
+  {
+   "id": "o6",
+   "type": "output",
+   "label": "Roof boards",
+   "inputs": {
+    "geometry": {
+     "from": "board"
+    },
+    "name": "Roof boards",
+    "material": "#d9b27c",
+    "enabled": {
+     "from": "slats"
+    }
+   }
+  },
+  {
+   "id": "o7",
+   "type": "output",
+   "label": "Stone feet",
+   "inputs": {
+    "geometry": {
+     "from": "foot"
+    },
+    "name": "Stone feet",
+    "material": "#9a9d9c"
+   }
+  },
+  {
+   "id": "h_u",
+   "type": "how_made",
+   "label": "Beams along: sawn",
+   "inputs": {
+    "parts": {
+     "from": [
+      "t_u.list"
+     ]
+    },
+    "way": "saw to length",
+    "name": "Beam A",
+    "material": "Larch, glued",
+    "stock": 6000
+   }
+  },
+  {
+   "id": "h_v",
+   "type": "how_made",
+   "label": "Beams across: sawn",
+   "inputs": {
+    "parts": {
+     "from": [
+      "t_v.list"
+     ]
+    },
+    "way": "saw to length",
+    "name": "Beam B",
+    "material": "Larch, glued",
+    "stock": 6000
+   }
+  },
+  {
+   "id": "h_p",
+   "type": "how_made",
+   "label": "Posts: sawn",
+   "inputs": {
+    "parts": {
+     "from": [
+      "t_p.list"
+     ]
+    },
+    "way": "saw to length",
+    "name": "Post",
+    "material": "Oak",
+    "stock": 6000
+   }
+  },
+  {
+   "id": "h_b",
+   "type": "how_made",
+   "label": "Braces: sawn",
+   "inputs": {
+    "parts": {
+     "from": [
+      "t_b.list"
+     ]
+    },
+    "way": "saw to length",
+    "name": "Brace",
+    "material": "Oak",
+    "stock": 6000
+   }
+  },
+  {
+   "id": "h_g",
+   "type": "how_made",
+   "label": "Pegs: sawn",
+   "inputs": {
+    "parts": {
+     "from": [
+      "wood.pegs"
+     ]
+    },
+    "way": "saw to length",
+    "name": "Peg",
+    "material": "Oak dowel",
+    "stock": 1000
+   }
+  },
+  {
+   "id": "h_o",
+   "type": "how_made",
+   "label": "Roof boards: sawn",
+   "inputs": {
+    "parts": {
+     "from": [
+      "board"
+     ]
+    },
+    "way": "saw to length",
+    "name": "Roof board",
+    "material": "Larch",
+    "stock": 6000
+   }
+  },
+  {
+   "id": "h_f",
+   "type": "how_made",
+   "label": "Feet: bought or cast",
+   "inputs": {
+    "parts": {
+     "from": [
+      "foot"
+     ]
+    },
+    "way": "made another way",
+    "name": "Foot",
+    "material": "Concrete",
+    "stock": 6000
+   }
+  },
+  {
+   "id": "hd",
+   "type": "dimension",
+   "label": "Height in the middle",
+   "inputs": {
+    "from": [
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "to": {
+     "from": "hp"
+    },
+    "direction": "height (z)",
+    "view": "side"
+   }
+  },
+  {
+   "id": "hp",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": 0,
+    "z": {
+     "from": "high"
+    }
+   }
+  },
+  {
+   "id": "draw",
+   "type": "part_drawings",
+   "label": "Part drawings",
+   "inputs": {
+    "made": {
+     "from": [
+      "h_u",
+      "h_v",
+      "h_p",
+      "h_b",
+      "h_g",
+      "h_o",
+      "h_f"
+     ]
+    }
+   }
+  },
+  {
+   "id": "set",
+   "type": "drawing_set",
+   "label": "Drawings",
+   "inputs": {
+    "title": "Timber canopy",
+    "project": "Cricket examples",
+    "parts": {
+     "from": "draw.drawings"
+    },
+    "per_page": "3",
+    "table": {
+     "from": "draw.table"
+    },
+    "dimensions": {
+     "from": [
+      "hd"
+     ]
+    }
+   }
+  },
+  {
+   "id": "save",
+   "type": "export",
+   "label": "Export",
+   "inputs": {
+    "made": {
+     "from": [
+      "h_u",
+      "h_v",
+      "h_p",
+      "h_b",
+      "h_g",
+      "h_o",
+      "h_f"
+     ]
+    },
+    "drawings": {
+     "from": "set"
+    },
+    "name": "Timber canopy"
+   }
+  }
+ ],
+ "states": [
+  {
+   "name": "Joints pulled apart",
+   "values": {
+    "apart": {
+     "value": 420
+    },
+    "slats": {
+     "value": false
+    }
+   }
+  },
+  {
+   "name": "Flat and calm",
+   "values": {
+    "rise": {
+     "value": 0
+    },
+    "apart": {
+     "value": 0
+    },
+    "slats": {
+     "value": true
+    }
+   }
+  },
+  {
+   "name": "Strong twist",
+   "values": {
+    "rise": {
+     "value": 650
+    },
+    "apart": {
+     "value": 0
+    },
+    "slats": {
+     "value": true
+    }
+   }
+  }
+ ]
+}

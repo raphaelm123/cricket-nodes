@@ -1,0 +1,23 @@
+{ "cricket": 1, "name": "Twisting tower", "doc": "Floor slabs that turn as they rise, inside a glass skin with a diagonal grid.",
+  "nodes": [
+    { "id": "floors", "type": "slider", "label": "Floors", "publish": true, "inputs": { "value": 32, "min": 4, "max": 80 } },
+    { "id": "height", "type": "slider", "label": "Floor height", "publish": true, "inputs": { "value": 3600, "min": 2600, "max": 5000, "step": 50, "unit": "mm" } },
+    { "id": "turn", "type": "slider", "label": "Turn", "publish": true, "inputs": { "value": 110, "min": 0, "max": 360, "unit": "deg" } },
+    { "id": "square", "type": "slider", "label": "Squareness", "inputs": { "value": 3.4, "min": 2, "max": 8, "step": 0.1 } },
+    { "id": "levels", "type": "series", "label": "Levels", "inputs": { "count": "@floors", "step": "@height" } },
+    { "id": "along", "type": "range", "label": "Up the tower", "inputs": { "count": "@floors" } },
+    { "id": "swell", "type": "curve_map", "label": "Width of each floor", "inputs": { "x": "@along", "points": [[0, 0.72], [0.3, 0.95], [0.72, 0.36], [1, 0.62]], "low": 7000, "high": 21000 } },
+    { "id": "spin", "type": "formula", "label": "Turn of each floor", "inputs": { "formula": "x * a", "x": "@along", "a": "@turn" } },
+    { "id": "at", "type": "point", "label": "Floor centres", "inputs": { "z": "@levels" } },
+    { "id": "outline", "type": "superellipse", "label": "Floor outline", "inputs": { "plane": "@at", "radius_x": "@swell", "radius_y": "@swell", "power": "@square", "segments": 48 } },
+    { "id": "turned", "type": "rotate", "label": "Turned outline", "inputs": { "geometry": "@outline", "angle": "@spin", "centre": "@at" } },
+    { "id": "slabs", "type": "slab", "label": "Floor slabs", "inputs": { "curve": "@turned", "thickness": 350 } },
+    { "id": "inner", "type": "offset_curve", "label": "Glass line", "inputs": { "curve": "@turned", "distance": -600 } },
+    { "id": "skin", "type": "loft_surface", "label": "Skin", "inputs": { "curves": "@inner.curve" } },
+    { "id": "grid", "type": "diagrid", "label": "Diagonal grid", "inputs": { "surface": "@skin", "u": 24, "v": "@floors" } },
+    { "id": "struts", "type": "strut_network", "label": "Struts", "inputs": { "lines": "@grid.lines", "radii": 90, "sides": 6 } },
+    { "id": "stone", "type": "colour", "label": "Slab colour", "inputs": { "value": "#d9d2c3" } },
+    { "id": "out1", "type": "output", "label": "Slabs", "inputs": { "geometry": "@slabs", "name": "Floor slabs", "material": "@stone" } },
+    { "id": "out2", "type": "output", "label": "Grid", "inputs": { "geometry": "@struts", "name": "Diagonal grid", "material": "#3b4a52" } }
+  ],
+  "groups": [ { "title": "Floors", "nodes": ["at", "outline", "turned", "slabs"], "color": "#5b8c5a" }, { "title": "Skin and structure", "nodes": ["inner", "skin", "grid", "struts"], "color": "#4a86b8" } ] }

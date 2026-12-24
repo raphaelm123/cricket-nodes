@@ -1,0 +1,118 @@
+﻿Sun shelter
+===========
+
+235 pieces, 69 different parts. All sizes are in mm.
+
+What is in this folder
+  3D print/64 Grip A (52x).stl
+  3D print/65 Grip B (24x).stl
+  3D print/66 Lamp (3x).stl
+  3D print/All parts.3mf
+  Bending/1 Arch.csv
+  Bending/15 Planter.csv
+  CNC router/18 mm Birch plywood sheet 1.dxf
+  CNC router/18 mm Birch plywood sheet 2.dxf
+  CNC router/18 mm Birch plywood sheet 3.dxf
+  CNC router/18 mm Birch plywood sheet 4.dxf
+  CNC router/18 mm Birch plywood sheet 5.dxf
+  CNC router/18 mm Birch plywood sheet 6.dxf
+  CNC router/18 mm Birch plywood sheet 7.dxf
+  CNC router/18 mm Birch plywood sheet 8.dxf
+  Cutting/2 mm Weathering steel.dxf
+  Cutting/3 mm Weathering steel sheet 1.dxf
+  Cutting/3 mm Weathering steel sheet 2.dxf
+  Cutting/3 mm Weathering steel sheet 3.dxf
+  Cutting/8 mm Steel.dxf
+  Drawings.pdf
+  Parts list.csv
+  STEP/1 Arch (4x).step
+  STEP/10 Screen A.step
+  STEP/11 Screen B.step
+  STEP/12 Screen C.step
+  STEP/13 Plate A (8x).step
+  STEP/14 Plate B (4x).step
+  STEP/15 Planter (2x).step
+  STEP/16 Rib A.step
+  STEP/17 Rib B.step
+  STEP/18 Rib C.step
+  STEP/19 Rib D.step
+  STEP/2 Rail (2x).step
+  STEP/20 Rib E.step
+  STEP/21 Rib F.step
+  STEP/22 Rib G.step
+  STEP/23 Rib H.step
+  STEP/24 Rib I.step
+  STEP/25 Rib J.step
+  STEP/26 Rib K.step
+  STEP/27 Rib L.step
+  STEP/28 Rib M.step
+  STEP/29 Rib N.step
+  STEP/3 Batten A (2x).step
+  STEP/30 Rib O.step
+  STEP/31 Rib P.step
+  STEP/32 Rib Q.step
+  STEP/33 Rib R.step
+  STEP/34 Rib S.step
+  STEP/35 Rib T.step
+  STEP/36 Rib U.step
+  STEP/37 Rib V.step
+  STEP/38 Rib W.step
+  STEP/39 Rib X.step
+  STEP/4 Batten B (2x).step
+  STEP/40 Rib Y.step
+  STEP/41 Rib Z.step
+  STEP/42 Rib AA.step
+  STEP/43 Rib AB.step
+  STEP/44 Rib AC.step
+  STEP/45 Rib AD.step
+  STEP/46 Rib AE.step
+  STEP/47 Rib AF.step
+  STEP/48 Rib AG.step
+  STEP/49 Rib AH.step
+  STEP/5 Batten C (2x).step
+  STEP/50 Rib AI.step
+  STEP/51 Rib AJ.step
+  STEP/52 Rib AK.step
+  STEP/53 Rib AL.step
+  STEP/54 Rib AM.step
+  STEP/55 Rib AN.step
+  STEP/56 Rib AO.step
+  STEP/57 Rib AP.step
+  STEP/58 Rib AQ.step
+  STEP/59 Rib AR.step
+  STEP/6 Batten D (2x).step
+  STEP/60 Rib AS.step
+  STEP/61 Rib AT.step
+  STEP/62 Rib AU.step
+  STEP/63 Rib AV.step
+  STEP/64 Grip A (52x).step
+  STEP/65 Grip B (24x).step
+  STEP/66 Lamp (3x).step
+  STEP/67 Bolt M8 x 90 (24x).step
+  STEP/68 Nut M8 (24x).step
+  STEP/69 Washer M8 (24x).step
+  STEP/7 Batten E (2x).step
+  STEP/8 Batten F (2x).step
+  STEP/9 Batten G.step
+  Saw list/45 x 28 mm Larch.csv
+  Saw list/Round 33.7 mm Steel tube.csv
+  Saw list/Round 48.3 x 3 mm Steel tube.csv
+  Stickers/Stickers 1.svg
+  Stickers/Stickers 10.svg
+  Stickers/Stickers 2.svg
+  Stickers/Stickers 3.svg
+  Stickers/Stickers 4.svg
+  Stickers/Stickers 5.svg
+  Stickers/Stickers 6.svg
+  Stickers/Stickers 7.svg
+  Stickers/Stickers 8.svg
+  Stickers/Stickers 9.svg
+
+Cutting files: CUT (red) is cut, ENGRAVE (blue) is only marked, SHEET (grey) is the edge of the sheet and must not be cut.
+Bent tubes: saw to the straight length in the saw list. For each step in the table, feed the tube on, turn it round its own length and bend it. Lengths are along the middle of the tube, without what the metal stretches: bend one to test.
+Bent parts: BEND_UP and BEND_DOWN are the middle of each bend and must not be cut. The tables in Bending give the order, angle and direction, seen from above the sheet as it is drawn. Lengths are worked out for the inside radius in the table: ask the workshop which radius and K-factor their tools give.
+The outlines have the true size: the machine must correct for the width of its cut.
+CNC router files: each layer says what to do. DRILL_8MM drills right through, DRILL_8MM_DEEP_12MM stops at 12 mm, POCKET_9MM clears a hollow 9 mm deep (outlines inside it stay standing), INSIDE and OUTSIDE cut right through, on that side of the line. The lines have the true size: let the machine correct for the bit. ENGRAVE is only marked, SHEET is not cut.
+Inside corners have room for a bit of 8 mm.
+STEP: solids for CAD programs. Holes, balls, bends in tubes and turned shapes are truly round. Other free shapes keep small flat faces.
+Stickers: print at 100% on A4 label paper of 70 x 37 mm. The square code holds the number, name, size and material.

@@ -1,0 +1,636 @@
+{
+ "cricket": 1,
+ "name": "Garden on a hill",
+ "doc": "Trees scattered on a hillside, a path and its kerbs laid on the ground, and a stone terrace on a part of it.",
+ "nodes": [
+  {
+   "id": "w",
+   "type": "slider",
+   "label": "Width",
+   "publish": true,
+   "inputs": {
+    "value": 30000,
+    "min": 15000,
+    "max": 80000,
+    "step": 1000,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "hill",
+   "type": "slider",
+   "label": "Height of the hills",
+   "publish": true,
+   "inputs": {
+    "value": 3200,
+    "min": 0,
+    "max": 9000,
+    "step": 100,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "trees",
+   "type": "slider",
+   "label": "Trees",
+   "publish": true,
+   "inputs": {
+    "value": 110,
+    "min": 5,
+    "max": 600,
+    "step": 5
+   }
+  },
+  {
+   "id": "gap",
+   "type": "slider",
+   "label": "Distance between trees",
+   "publish": true,
+   "inputs": {
+    "value": 1500,
+    "min": 500,
+    "max": 6000,
+    "step": 100,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "seed",
+   "type": "slider",
+   "label": "Variation",
+   "publish": true,
+   "inputs": {
+    "value": 3,
+    "min": 1,
+    "max": 99
+   }
+  },
+  {
+   "id": "land",
+   "type": "surface_from_function",
+   "label": "Ground",
+   "inputs": {
+    "formula": "a*(sin(u*300+40)*cos(v*260-30)+0.35*sin(u*700+v*500))",
+    "width": "@w",
+    "depth": "@w",
+    "nx": 40,
+    "ny": 40,
+    "a": "@hill"
+   }
+  },
+  {
+   "id": "soil",
+   "type": "thicken",
+   "inputs": {
+    "geometry": "@land.surface",
+    "thickness": 700,
+    "side": "inside"
+   }
+  },
+  {
+   "id": "path_x0",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 0.002",
+    "a": "@w"
+   }
+  },
+  {
+   "id": "path_y0",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 0.35",
+    "a": "@w"
+   }
+  },
+  {
+   "id": "path_x1",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 0.998",
+    "a": "@w"
+   }
+  },
+  {
+   "id": "path_y1",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 0.583",
+    "a": "@w"
+   }
+  },
+  {
+   "id": "path_amp",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 0.14",
+    "a": "@w"
+   }
+  },
+  {
+   "id": "path_from",
+   "type": "point",
+   "inputs": {
+    "x": "@path_x0",
+    "y": "@path_y0",
+    "z": 0
+   }
+  },
+  {
+   "id": "path_to",
+   "type": "point",
+   "inputs": {
+    "x": "@path_x1",
+    "y": "@path_y1",
+    "z": 0
+   }
+  },
+  {
+   "id": "path",
+   "type": "wave",
+   "inputs": {
+    "from": "@path_from",
+    "to": "@path_to",
+    "amplitude": "@path_amp",
+    "waves": 1.1,
+    "direction": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "spots",
+   "type": "scatter_on",
+   "label": "Tree places",
+   "inputs": {
+    "geometry": "@land.surface",
+    "count": "@trees",
+    "spacing": "@gap",
+    "seed": "@seed",
+    "align": "upright",
+    "random_turn": true
+   }
+  },
+  {
+   "id": "cnt",
+   "type": "length",
+   "inputs": {
+    "list": "@keep.kept"
+   }
+  },
+  {
+   "id": "sz",
+   "type": "random",
+   "inputs": {
+    "count": "@cnt",
+    "low": 0.7,
+    "high": 1.5,
+    "seed": "@seed"
+   }
+  },
+  {
+   "id": "trunk",
+   "type": "cone",
+   "inputs": {
+    "radius": 130,
+    "top_radius": 60,
+    "height": 1700,
+    "sides": 10
+   }
+  },
+  {
+   "id": "crown",
+   "type": "geodesic_sphere",
+   "inputs": {
+    "centre": [
+     0,
+     0,
+     2100
+    ],
+    "radius": 950,
+    "detail": 5
+   }
+  },
+  {
+   "id": "rough",
+   "type": "displace",
+   "inputs": {
+    "geometry": "@crown",
+    "amount": 230,
+    "scale": 700
+   }
+  },
+  {
+   "id": "t1",
+   "type": "place",
+   "inputs": {
+    "shape": "@trunk",
+    "planes": "@keep.kept",
+    "scale": "@sz"
+   }
+  },
+  {
+   "id": "leafy",
+   "type": "soften",
+   "inputs": {
+    "mesh": "@rough",
+    "angle": 180
+   }
+  },
+  {
+   "id": "t2",
+   "type": "place",
+   "inputs": {
+    "shape": "@leafy",
+    "planes": "@keep.kept",
+    "scale": "@sz"
+   }
+  },
+  {
+   "id": "p_line",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      95,
+      0,
+      0
+     ],
+     [
+      120,
+      0,
+      450
+     ],
+     [
+      150,
+      0,
+      900
+     ],
+     [
+      125,
+      0,
+      1050
+     ],
+     [
+      165,
+      0,
+      1300
+     ],
+     [
+      150,
+      0,
+      1400
+     ],
+     [
+      95,
+      0,
+      1460
+     ],
+     [
+      50,
+      0,
+      1490
+     ],
+     [
+      48,
+      0,
+      1560
+     ],
+     [
+      0,
+      0,
+      1560
+     ]
+    ]
+   }
+  },
+  {
+   "id": "p_body",
+   "type": "revolve",
+   "inputs": {
+    "profile": "@p_line",
+    "sides": 20
+   }
+  },
+  {
+   "id": "p_head",
+   "type": "sphere",
+   "inputs": {
+    "centre": [
+     0,
+     0,
+     1640
+    ],
+    "radius": 105,
+    "sides": 16
+   }
+  },
+  {
+   "id": "p_all",
+   "type": "merge",
+   "inputs": {
+    "a": "@p_body",
+    "b": "@p_head"
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@soil",
+    "name": "Ground",
+    "material": "#a9b77e"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": "@t1",
+    "name": "Trunks",
+    "material": "#6b4f3a"
+   }
+  },
+  {
+   "id": "o5",
+   "type": "output",
+   "inputs": {
+    "geometry": "@pp",
+    "name": "People",
+    "material": "#c0492f"
+   }
+  },
+  {
+   "id": "prof",
+   "type": "rectangle",
+   "inputs": {
+    "width": 1800,
+    "height": 120
+   }
+  },
+  {
+   "id": "ribbon",
+   "type": "sweep",
+   "label": "Path, drawn flat",
+   "inputs": {
+    "profile": "@prof",
+    "path": "@path"
+   }
+  },
+  {
+   "id": "road",
+   "type": "map_to_surface",
+   "label": "Path laid on the ground",
+   "inputs": {
+    "geometry": "@ribbon",
+    "surface": "@land.surface",
+    "width": "@w",
+    "depth": "@w",
+    "corner": [
+     0,
+     0,
+     -60
+    ]
+   }
+  },
+  {
+   "id": "e1",
+   "type": "offset_curve",
+   "inputs": {
+    "curve": "@path",
+    "distance": [
+     -1000,
+     1000
+    ]
+   }
+  },
+  {
+   "id": "kerb",
+   "type": "drop_onto",
+   "label": "Kerbs dropped on the ground",
+   "inputs": {
+    "geometry": "@up",
+    "onto": "@land.surface"
+   }
+  },
+  {
+   "id": "up",
+   "type": "move",
+   "inputs": {
+    "geometry": "@e1",
+    "by": [
+     0,
+     0,
+     20000
+    ]
+   }
+  },
+  {
+   "id": "kerbs",
+   "type": "pipe",
+   "inputs": {
+    "curve": "@kerb.geometry",
+    "radius": 90,
+    "sides": 8,
+    "ends": "round"
+   }
+  },
+  {
+   "id": "plaza",
+   "type": "surface_patch",
+   "label": "Part for the terrace",
+   "inputs": {
+    "surface": "@land.surface",
+    "u_from": 0.56,
+    "u_to": 0.86,
+    "v_from": 0.12,
+    "v_to": 0.36
+   }
+  },
+  {
+   "id": "slab",
+   "type": "rectangle",
+   "inputs": {
+    "width": 100,
+    "height": 100
+   }
+  },
+  {
+   "id": "stone",
+   "type": "extrude",
+   "inputs": {
+    "curve": "@slab",
+    "height": 16,
+    "taper": 25
+   }
+  },
+  {
+   "id": "tiles",
+   "type": "morph_to_surface",
+   "label": "Terrace stones",
+   "inputs": {
+    "module": "@stone",
+    "surface": "@plaza",
+    "u": 12,
+    "v": 10,
+    "height": 260
+   }
+  },
+  {
+   "id": "kerb_list",
+   "type": "flatten",
+   "inputs": {
+    "list": "@kerb.geometry"
+   }
+  },
+  {
+   "id": "near",
+   "type": "curve_attractor",
+   "inputs": {
+    "point": "@spots.points",
+    "curves": "@kerb_list",
+    "radius": 2600
+   }
+  },
+  {
+   "id": "suv",
+   "type": "point_parts",
+   "inputs": {
+    "point": "@spots.uv"
+   }
+  },
+  {
+   "id": "free",
+   "type": "formula",
+   "inputs": {
+    "formula": "if(a > 1700 and not(x > 0.51 and x < 0.91 and y > 0.07 and y < 0.41), 1, 0)",
+    "x": "@suv.x",
+    "y": "@suv.y",
+    "a": "@near.distance"
+   }
+  },
+  {
+   "id": "keep",
+   "type": "filter",
+   "inputs": {
+    "list": "@spots.planes",
+    "keep": "@free"
+   }
+  },
+  {
+   "id": "t3",
+   "type": "colour_by",
+   "inputs": {
+    "geometry": "@t2",
+    "values": "@sz",
+    "palette": "custom",
+    "colours": [
+     "#2f5d3a",
+     "#5f8f4a",
+     "#a8b85c"
+    ],
+    "steps": 10
+   }
+  },
+  {
+   "id": "half",
+   "type": "divide_curve",
+   "inputs": {
+    "curve": "@path",
+    "count": 8
+   }
+  },
+  {
+   "id": "mid9",
+   "type": "sublist",
+   "inputs": {
+    "list": "@half.points",
+    "start": 1,
+    "count": 7
+   }
+  },
+  {
+   "id": "hi",
+   "type": "move",
+   "inputs": {
+    "geometry": "@mid9",
+    "by": [
+     0,
+     0,
+     20000
+    ]
+   }
+  },
+  {
+   "id": "pd",
+   "type": "drop_onto",
+   "label": "People on the ground",
+   "inputs": {
+    "geometry": "@hi",
+    "onto": "@land.surface"
+   }
+  },
+  {
+   "id": "lift",
+   "type": "move",
+   "inputs": {
+    "geometry": "@pd.geometry",
+    "by": [
+     0,
+     0,
+     60
+    ]
+   }
+  },
+  {
+   "id": "pp",
+   "type": "place",
+   "inputs": {
+    "shape": "@p_all",
+    "planes": "@lift"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@road",
+    "name": "Path",
+    "material": "#eadfc6"
+   }
+  },
+  {
+   "id": "o6",
+   "type": "output",
+   "inputs": {
+    "geometry": "@kerbs",
+    "name": "Kerbs",
+    "material": "#8d8577"
+   }
+  },
+  {
+   "id": "o7",
+   "type": "output",
+   "inputs": {
+    "geometry": "@tiles.meshes",
+    "name": "Terrace",
+    "material": "#d9c3a3"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "inputs": {
+    "geometry": "@t3.geometry",
+    "name": "Crowns"
+   }
+  }
+ ]
+}

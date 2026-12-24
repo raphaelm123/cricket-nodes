@@ -1,0 +1,710 @@
+{
+  "name": "Silo with the least steel",
+  "doc": "Three silos that must each hold a given amount, with as little sheet steel as possible. They start as slim towers. Start a search from the Goal node: it finds a wide silo whose wall, roof and funnel are about equally high, with 40% less steel.",
+  "nodes": [
+    {
+      "id": "across",
+      "type": "slider",
+      "label": "Width",
+      "publish": true,
+      "inputs": {
+        "value": 2400,
+        "min": 2000,
+        "max": 9000,
+        "step": 100,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "wall",
+      "type": "slider",
+      "label": "Wall height",
+      "publish": true,
+      "inputs": {
+        "value": 21000,
+        "min": 500,
+        "max": 24000,
+        "step": 100,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "roof",
+      "type": "slider",
+      "label": "Roof height",
+      "publish": true,
+      "inputs": {
+        "value": 5500,
+        "min": 200,
+        "max": 6000,
+        "step": 100,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "funnel",
+      "type": "slider",
+      "label": "Funnel depth",
+      "publish": true,
+      "inputs": {
+        "value": 1200,
+        "min": 200,
+        "max": 6000,
+        "step": 100,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "needed",
+      "type": "slider",
+      "label": "Must hold (cubic metres)",
+      "publish": true,
+      "inputs": {
+        "value": 100,
+        "min": 20,
+        "max": 200,
+        "step": 5
+      }
+    },
+    {
+      "id": "silos",
+      "type": "slider",
+      "label": "Silos",
+      "publish": true,
+      "inputs": {
+        "value": 3,
+        "min": 1,
+        "max": 6,
+        "step": 1
+      }
+    },
+    {
+      "id": "r",
+      "type": "formula",
+      "inputs": {
+        "formula": "x/2",
+        "x": "@across"
+      }
+    },
+    {
+      "id": "z0",
+      "type": "formula",
+      "inputs": {
+        "formula": "x + 1500",
+        "x": "@funnel"
+      }
+    },
+    {
+      "id": "z1",
+      "type": "formula",
+      "inputs": {
+        "formula": "x + y",
+        "x": "@z0",
+        "y": "@wall"
+      }
+    },
+    {
+      "id": "z2",
+      "type": "formula",
+      "inputs": {
+        "formula": "x + y",
+        "x": "@z1",
+        "y": "@roof"
+      }
+    },
+    {
+      "id": "p0",
+      "type": "point",
+      "inputs": {
+        "x": 0,
+        "z": 1500
+      }
+    },
+    {
+      "id": "p1",
+      "type": "point",
+      "inputs": {
+        "x": "@r",
+        "z": "@z0"
+      }
+    },
+    {
+      "id": "p2",
+      "type": "point",
+      "inputs": {
+        "x": "@r",
+        "z": "@z1"
+      }
+    },
+    {
+      "id": "p3",
+      "type": "point",
+      "inputs": {
+        "x": 0,
+        "z": "@z2"
+      }
+    },
+    {
+      "id": "outline",
+      "type": "polyline",
+      "inputs": {
+        "points": [
+          "@p0",
+          "@p1",
+          "@p2",
+          "@p3"
+        ]
+      }
+    },
+    {
+      "id": "body",
+      "type": "revolve",
+      "label": "Steel sheet",
+      "inputs": {
+        "profile": "@outline",
+        "sides": 60
+      }
+    },
+    {
+      "id": "size",
+      "type": "mesh_info",
+      "inputs": {
+        "mesh": "@body"
+      }
+    },
+    {
+      "id": "sheet",
+      "type": "formula",
+      "inputs": {
+        "formula": "x / 1000000",
+        "x": "@size.area"
+      },
+      "label": "Sheet, square metres"
+    },
+    {
+      "id": "holds",
+      "type": "formula",
+      "inputs": {
+        "formula": "x / 1000000000",
+        "x": "@size.volume"
+      },
+      "label": "Holds, cubic metres"
+    },
+    {
+      "id": "enough",
+      "type": "compare",
+      "label": "Holds enough?",
+      "inputs": {
+        "a": "@holds",
+        "b": "@needed",
+        "op": ">="
+      }
+    },
+    {
+      "id": "goal",
+      "type": "goal",
+      "label": "Least sheet",
+      "inputs": {
+        "value": "@sheet",
+        "aim": "smallest",
+        "must": "@enough"
+      }
+    },
+    {
+      "id": "ro",
+      "type": "formula",
+      "inputs": {
+        "formula": "x + 12",
+        "x": "@r"
+      }
+    },
+    {
+      "id": "rt",
+      "type": "formula",
+      "inputs": {
+        "formula": "x * 0.12",
+        "x": "@r"
+      }
+    },
+    {
+      "id": "zt",
+      "type": "formula",
+      "inputs": {
+        "formula": "x - 0.12*y + 14",
+        "x": "@z2",
+        "y": "@roof"
+      }
+    },
+    {
+      "id": "zf",
+      "type": "formula",
+      "inputs": {
+        "formula": "1500 + 0.12*x - 14",
+        "x": "@funnel"
+      }
+    },
+    {
+      "id": "s0",
+      "type": "point",
+      "inputs": {
+        "x": "@rt",
+        "z": "@zf"
+      }
+    },
+    {
+      "id": "s1",
+      "type": "point",
+      "inputs": {
+        "x": "@ro",
+        "z": "@z0"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "point",
+      "inputs": {
+        "x": "@ro",
+        "z": "@z1"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "point",
+      "inputs": {
+        "x": "@rt",
+        "z": "@zt"
+      }
+    },
+    {
+      "id": "seam",
+      "type": "polyline",
+      "inputs": {
+        "points": [
+          "@s0",
+          "@s1",
+          "@s2",
+          "@s3"
+        ]
+      }
+    },
+    {
+      "id": "rib",
+      "type": "pipe",
+      "inputs": {
+        "curve": "@seam",
+        "radius": 22,
+        "sides": 6
+      }
+    },
+    {
+      "id": "ribs",
+      "type": "formula",
+      "inputs": {
+        "formula": "round(x*pi/480/6)*6",
+        "x": "@across"
+      }
+    },
+    {
+      "id": "all_ribs",
+      "type": "array_polar",
+      "inputs": {
+        "geometry": "@rib",
+        "count": "@ribs"
+      }
+    },
+    {
+      "id": "bands",
+      "type": "formula",
+      "inputs": {
+        "formula": "max(2, round(x/1300)+1)",
+        "x": "@wall"
+      }
+    },
+    {
+      "id": "levels",
+      "type": "range",
+      "inputs": {
+        "start": "@z0",
+        "end": "@z1",
+        "count": "@bands"
+      }
+    },
+    {
+      "id": "c",
+      "type": "point",
+      "inputs": {
+        "z": "@levels"
+      }
+    },
+    {
+      "id": "hoop",
+      "type": "torus",
+      "inputs": {
+        "radius": "@ro",
+        "tube_radius": 38,
+        "segments": 60,
+        "sides": 6
+      }
+    },
+    {
+      "id": "hoops",
+      "type": "place",
+      "inputs": {
+        "shape": "@hoop",
+        "planes": "@c"
+      }
+    },
+    {
+      "id": "rl",
+      "type": "formula",
+      "inputs": {
+        "formula": "x + 110",
+        "x": "@r"
+      }
+    },
+    {
+      "id": "high",
+      "type": "formula",
+      "inputs": {
+        "formula": "x + min(y, 900)",
+        "x": "@z0",
+        "y": "@wall"
+      }
+    },
+    {
+      "id": "ring",
+      "type": "circle",
+      "inputs": {
+        "radius": "@rl",
+        "segments": 72
+      }
+    },
+    {
+      "id": "feet",
+      "type": "divide_curve",
+      "inputs": {
+        "curve": "@ring",
+        "count": 6
+      }
+    },
+    {
+      "id": "heads",
+      "type": "move",
+      "inputs": {
+        "geometry": "@feet.points",
+        "by": "@high"
+      }
+    },
+    {
+      "id": "middle",
+      "type": "line",
+      "inputs": {
+        "from": "@feet.points",
+        "to": "@heads"
+      }
+    },
+    {
+      "id": "legs",
+      "type": "pipe",
+      "inputs": {
+        "curve": "@middle",
+        "radius": 85,
+        "sides": 16
+      }
+    },
+    {
+      "id": "ends",
+      "type": "array_polar",
+      "inputs": {
+        "geometry": "@brace",
+        "count": 6
+      }
+    },
+    {
+      "id": "b0",
+      "type": "point",
+      "inputs": {
+        "x": "@rl",
+        "z": 250
+      }
+    },
+    {
+      "id": "bx",
+      "type": "formula",
+      "inputs": {
+        "formula": "x/2",
+        "x": "@rl"
+      }
+    },
+    {
+      "id": "by",
+      "type": "formula",
+      "inputs": {
+        "formula": "x*sqrt(3)/2",
+        "x": "@rl"
+      }
+    },
+    {
+      "id": "bz",
+      "type": "formula",
+      "inputs": {
+        "formula": "x - 150",
+        "x": "@z0"
+      }
+    },
+    {
+      "id": "b1",
+      "type": "point",
+      "inputs": {
+        "x": "@bx",
+        "y": "@by",
+        "z": "@bz"
+      }
+    },
+    {
+      "id": "b2",
+      "type": "point",
+      "inputs": {
+        "x": "@rl",
+        "z": "@bz"
+      }
+    },
+    {
+      "id": "b3",
+      "type": "point",
+      "inputs": {
+        "x": "@bx",
+        "y": "@by",
+        "z": 250
+      }
+    },
+    {
+      "id": "rod1",
+      "type": "line",
+      "inputs": {
+        "from": "@b0",
+        "to": "@b1"
+      }
+    },
+    {
+      "id": "rod2",
+      "type": "line",
+      "inputs": {
+        "from": "@b2",
+        "to": "@b3"
+      }
+    },
+    {
+      "id": "brace",
+      "type": "pipe",
+      "inputs": {
+        "curve": [
+          "@rod1",
+          "@rod2"
+        ],
+        "radius": 24,
+        "sides": 8
+      }
+    },
+    {
+      "id": "pz",
+      "type": "point",
+      "inputs": {
+        "z": "@z0"
+      }
+    },
+    {
+      "id": "girder",
+      "type": "torus",
+      "inputs": {
+        "plane": "@pz",
+        "radius": "@rl",
+        "tube_radius": 95,
+        "segments": 72,
+        "sides": 10
+      }
+    },
+    {
+      "id": "spout",
+      "type": "cylinder",
+      "inputs": {
+        "plane": [
+          0,
+          0,
+          1150
+        ],
+        "radius": 230,
+        "height": 620,
+        "sides": 32
+      }
+    },
+    {
+      "id": "cz",
+      "type": "formula",
+      "inputs": {
+        "formula": "x - 0.12*y - 60",
+        "x": "@z2",
+        "y": "@roof"
+      }
+    },
+    {
+      "id": "pc",
+      "type": "point",
+      "inputs": {
+        "z": "@cz"
+      }
+    },
+    {
+      "id": "capr",
+      "type": "formula",
+      "inputs": {
+        "formula": "max(260, x*0.17)",
+        "x": "@r"
+      }
+    },
+    {
+      "id": "cap",
+      "type": "cylinder",
+      "inputs": {
+        "plane": "@pc",
+        "radius": "@capr",
+        "height": "@caph",
+        "sides": 40
+      }
+    },
+    {
+      "id": "caph",
+      "type": "formula",
+      "inputs": {
+        "formula": "max(420, 0.12*x + 180)",
+        "x": "@roof"
+      }
+    },
+    {
+      "id": "plinth",
+      "type": "cylinder",
+      "inputs": {
+        "plane": [
+          0,
+          0,
+          -250
+        ],
+        "radius": "@base",
+        "height": 250,
+        "sides": 72
+      }
+    },
+    {
+      "id": "base",
+      "type": "formula",
+      "inputs": {
+        "formula": "x + 700",
+        "x": "@r"
+      }
+    },
+    {
+      "id": "gap",
+      "type": "formula",
+      "inputs": {
+        "formula": "x + 2000",
+        "x": "@across"
+      }
+    },
+    {
+      "id": "xs",
+      "type": "series",
+      "inputs": {
+        "step": "@gap",
+        "count": "@silos"
+      }
+    },
+    {
+      "id": "spots",
+      "type": "point",
+      "inputs": {
+        "x": "@xs"
+      }
+    },
+    {
+      "id": "row_skin",
+      "type": "place",
+      "inputs": {
+        "shape": [
+          "@body"
+        ],
+        "planes": "@spots"
+      }
+    },
+    {
+      "id": "out_skin",
+      "type": "output",
+      "inputs": {
+        "geometry": "@row_skin",
+        "name": "Sheet",
+        "material": "#d5dade"
+      }
+    },
+    {
+      "id": "row_bands_",
+      "type": "place",
+      "inputs": {
+        "shape": [
+          "@all_ribs",
+          "@hoops"
+        ],
+        "planes": "@spots"
+      }
+    },
+    {
+      "id": "out_bands_",
+      "type": "output",
+      "inputs": {
+        "geometry": "@row_bands_",
+        "name": "Seams and bands",
+        "material": "#8f9ba3"
+      }
+    },
+    {
+      "id": "row_frame",
+      "type": "place",
+      "inputs": {
+        "shape": [
+          "@legs",
+          "@ends",
+          "@girder",
+          "@spout",
+          "@cap"
+        ],
+        "planes": "@spots"
+      }
+    },
+    {
+      "id": "out_frame",
+      "type": "output",
+      "inputs": {
+        "geometry": "@row_frame",
+        "name": "Frame",
+        "material": "#d9632a"
+      }
+    },
+    {
+      "id": "row_floor",
+      "type": "place",
+      "inputs": {
+        "shape": [
+          "@plinth"
+        ],
+        "planes": "@spots"
+      }
+    },
+    {
+      "id": "out_floor",
+      "type": "output",
+      "inputs": {
+        "geometry": "@row_floor",
+        "name": "Foundation",
+        "material": "#b5b1a8"
+      }
+    }
+  ]
+}

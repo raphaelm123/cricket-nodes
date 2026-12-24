@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.skp binary
+*.layout binary
+*.stl binary
+*.3mf binary
+*.dxf -text
+*.csv -text
+*.rbz binary

@@ -1,0 +1,23 @@
+{"cricket": 1, "name": "Folded shell", "doc": "A pleated shell that follows a doubly curved hill and still comes out of one flat sheet. Fold runs from the flat sheet (0 %) to the shell (100 %). The panels are solid boards with room at the hinges; the cutting sheet with its fold lines lies beside it.", "nodes": [
+{"id": "fold", "type": "slider", "label": "Fold", "publish": true, "inputs": {"value": 100, "min": 10, "max": 100, "step": 1, "unit": "%"}},
+{"id": "rise", "type": "slider", "label": "Height of the hill", "publish": true, "inputs": {"value": 1500, "min": 0, "max": 1900, "step": 50, "unit": "mm"}},
+{"id": "columns", "type": "slider", "label": "Panels across", "publish": true, "inputs": {"value": 8, "min": 4, "max": 10, "step": 2}},
+{"id": "rows", "type": "slider", "label": "Panels along", "publish": true, "inputs": {"value": 6, "min": 4, "max": 8, "step": 1}},
+{"id": "depth", "type": "slider", "label": "Depth of the folds", "publish": true, "inputs": {"value": 50, "min": 35, "max": 70, "step": 5, "unit": "%"}},
+{"id": "thick", "type": "slider", "label": "Panel thickness", "publish": true, "inputs": {"value": 24, "min": 6, "max": 40, "step": 2, "unit": "mm"}},
+{"id": "colours", "type": "choice", "label": "Colours", "publish": true, "inputs": {"options": ["ocean", "forest", "sunset", "terracotta", "timber"], "value": "ocean"}},
+{"id": "hill", "type": "surface_from_function", "label": "Hill", "inputs": {"formula": "a * sin(v * 180) * (0.55 + 0.45 * sin(u * 180))", "width": 6000, "depth": 5000, "nx": 12, "ny": 12, "a": "@rise"}},
+{"id": "fit", "type": "fold_onto", "label": "Fit the pattern to the hill", "inputs": {"surface": "@hill.surface", "columns": "@columns", "rows": "@rows", "depth": "@depth", "folds_flat": true}},
+{"id": "now", "type": "formula", "label": "Fold so far", "inputs": {"formula": "x * a / 100", "x": "@fold", "a": "@fit.amount"}},
+{"id": "folded", "type": "fold", "label": "Fold", "inputs": {"pattern": "@fit.pattern", "amount": "@now"}},
+{"id": "boards", "type": "fold_thick", "label": "Panels", "inputs": {"pattern": "@folded.mesh", "thickness": "@thick", "position": "middle", "gap": 6}},
+{"id": "faces", "type": "mesh_faces", "label": "Middle of each panel", "inputs": {"mesh": "@folded.mesh"}},
+{"id": "high", "type": "point_parts", "label": "How high", "inputs": {"point": "@faces.centres"}},
+{"id": "tint", "type": "colour_by", "label": "Colour by height", "inputs": {"geometry": "@boards.panels", "values": "@high.z", "palette": "@colours"}},
+{"id": "beside", "type": "move", "label": "Sheet beside it", "inputs": {"geometry": "@fit.pattern", "by": [8500, 0, 0]}},
+{"id": "cut", "type": "fold_lines", "label": "Lines to cut and fold", "inputs": {"pattern": "@beside", "dash": 60, "gap": 40}},
+{"id": "out_boards", "type": "output", "inputs": {"geometry": "@tint.geometry", "name": "Panels"}},
+{"id": "out_sheet", "type": "output", "inputs": {"geometry": "@cut.outline", "name": "Sheet outline", "material": "#22313f"}},
+{"id": "out_mountain", "type": "output", "inputs": {"geometry": "@cut.mountain", "name": "Mountain folds", "material": "#c0392b"}},
+{"id": "out_valley", "type": "output", "inputs": {"geometry": "@cut.valley", "name": "Valley folds", "material": "#1f6fb2"}}
+]}

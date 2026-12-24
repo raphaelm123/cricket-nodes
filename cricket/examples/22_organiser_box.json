@@ -1,0 +1,245 @@
+{
+ "name": "Finger-jointed organiser",
+ "doc": "An organiser that a laser cuts from thin plywood. Its plates hook into each other with fingers, and the dividers slide into each other. The parts lie numbered by name on a sheet beside it, and the Cutting file node saves them as DXF or SVG, moved by the cut width so that they fit.",
+ "nodes": [
+  {
+   "id": "wide",
+   "type": "slider",
+   "label": "Width",
+   "publish": true,
+   "inputs": {
+    "value": 320,
+    "min": 160,
+    "max": 500,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "deep",
+   "type": "slider",
+   "label": "Depth",
+   "publish": true,
+   "inputs": {
+    "value": 220,
+    "min": 120,
+    "max": 400,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "high",
+   "type": "slider",
+   "label": "Height",
+   "publish": true,
+   "inputs": {
+    "value": 90,
+    "min": 40,
+    "max": 180,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "thick",
+   "type": "slider",
+   "label": "Sheet thickness",
+   "publish": true,
+   "inputs": {
+    "value": 4,
+    "min": 2,
+    "max": 12,
+    "step": 0.1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "across",
+   "type": "slider",
+   "label": "Dividers across",
+   "publish": true,
+   "inputs": {
+    "value": 3,
+    "min": 0,
+    "max": 6,
+    "step": 1
+   }
+  },
+  {
+   "id": "along",
+   "type": "slider",
+   "label": "Dividers along",
+   "publish": true,
+   "inputs": {
+    "value": 1,
+    "min": 0,
+    "max": 4,
+    "step": 1
+   }
+  },
+  {
+   "id": "kerf",
+   "type": "slider",
+   "label": "Cut width of the laser",
+   "publish": true,
+   "inputs": {
+    "value": 0.2,
+    "min": 0,
+    "max": 3,
+    "step": 0.05,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "apart",
+   "type": "slider",
+   "label": "Pull apart",
+   "publish": true,
+   "inputs": {
+    "value": 35,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "box",
+   "type": "finger_box",
+   "inputs": {
+    "width": "@wide",
+    "depth": "@deep",
+    "height": "@high",
+    "thickness": "@thick",
+    "finger": 16,
+    "clearance": 0.1,
+    "across": "@across",
+    "along": "@along",
+    "apart": "@apart"
+   },
+   "label": "Organiser"
+  },
+  {
+   "id": "sheet_x",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / 2 + 60 + y",
+    "x": "@wide",
+    "y": "@apart"
+   }
+  },
+  {
+   "id": "sheet_y",
+   "type": "formula",
+   "inputs": {
+    "formula": "0 - x / 2",
+    "x": "@deep"
+   }
+  },
+  {
+   "id": "corner",
+   "type": "point",
+   "inputs": {
+    "x": "@sheet_x",
+    "y": "@sheet_y"
+   }
+  },
+  {
+   "id": "nest",
+   "type": "nest",
+   "inputs": {
+    "parts": "@box.outlines",
+    "holes": "@box.holes",
+    "width": 900,
+    "height": 460,
+    "gap": 5,
+    "margin": 8,
+    "plane": "@corner",
+    "sheet_gap": 60
+   },
+   "label": "Parts on the sheet"
+  },
+  {
+   "id": "flat",
+   "type": "slab",
+   "inputs": {
+    "curve": "@nest.parts",
+    "holes": "@nest.holes",
+    "thickness": "@thick",
+    "place": "above"
+   }
+  },
+  {
+   "id": "names",
+   "type": "label",
+   "inputs": {
+    "planes": "@nest.label_planes",
+    "text": "@box.names",
+    "height": 10
+   }
+  },
+  {
+   "id": "above",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 0.3",
+    "x": "@thick"
+   }
+  },
+  {
+   "id": "ink",
+   "type": "move",
+   "inputs": {
+    "geometry": "@names.lines",
+    "by": "@above"
+   }
+  },
+  {
+   "id": "save",
+   "type": "cut_file",
+   "inputs": {
+    "cut": "@nest.parts",
+    "holes": "@nest.holes",
+    "engrave": "@names.lines",
+    "sheets": "@nest.sheets",
+    "kerf": "@kerf"
+   },
+   "label": "Organiser"
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@box.plates",
+    "name": "Organiser",
+    "material": "#d9b27c"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@flat",
+    "name": "Parts on the sheet",
+    "material": "#e8cfa4"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": "@ink",
+    "name": "Engraving"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "inputs": {
+    "geometry": "@nest.sheets",
+    "name": "Sheets"
+   }
+  }
+ ]
+}

@@ -1,0 +1,516 @@
+{
+  "name": "Canopy that shows its forces (beta)",
+  "doc": "A truss roof on four branching columns, under its own weight and snow. Pale bars hardly work, yellow half, red are full, purple are too weak. Show as draws it straight, bent by the load, or in the shape in which it would buckle first: thin columns under a high roof sway, thin roof tubes bend out one by one. Beta: for comparing ideas, not for structural design. The Summary of Analyse frame says it in words.",
+  "nodes": [
+    {
+      "id": "length",
+      "type": "slider",
+      "label": "Length",
+      "publish": true,
+      "inputs": {
+        "value": 18000,
+        "min": 9000,
+        "max": 30000,
+        "step": 500,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "width",
+      "type": "slider",
+      "label": "Width",
+      "publish": true,
+      "inputs": {
+        "value": 12000,
+        "min": 6000,
+        "max": 20000,
+        "step": 500,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "height",
+      "type": "slider",
+      "label": "Height",
+      "publish": true,
+      "inputs": {
+        "value": 5000,
+        "min": 3500,
+        "max": 8000,
+        "step": 100,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "rise",
+      "type": "slider",
+      "label": "Curve of the roof",
+      "publish": true,
+      "inputs": {
+        "value": 1400,
+        "min": -800,
+        "max": 3000,
+        "step": 100,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "snow",
+      "type": "slider",
+      "label": "Snow (kN per m2)",
+      "publish": true,
+      "inputs": {
+        "value": 2.5,
+        "min": 0,
+        "max": 5,
+        "step": 0.25
+      }
+    },
+    {
+      "id": "tube",
+      "type": "slider",
+      "label": "Roof tubes",
+      "publish": true,
+      "inputs": {
+        "value": 60,
+        "min": 34,
+        "max": 140,
+        "step": 2,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "stem",
+      "type": "slider",
+      "label": "Column tubes",
+      "publish": true,
+      "inputs": {
+        "value": 200,
+        "min": 90,
+        "max": 300,
+        "step": 10,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "shape",
+      "type": "choice",
+      "label": "Show as",
+      "publish": true,
+      "inputs": {
+        "options": [
+          "straight",
+          "bent by the load",
+          "buckled"
+        ],
+        "value": "straight"
+      }
+    },
+    {
+      "id": "skin",
+      "type": "surface_from_function",
+      "label": "Roof surface",
+      "inputs": {
+        "formula": "c + a * sin(180*u) * sin(180*v)",
+        "width": "@length",
+        "depth": "@width",
+        "nx": 10,
+        "ny": 7,
+        "a": "@rise",
+        "c": "@height"
+      }
+    },
+    {
+      "id": "roof",
+      "type": "space_frame",
+      "label": "Truss roof",
+      "inputs": {
+        "surface": "@skin.surface",
+        "u": 10,
+        "v": 7,
+        "depth": 800
+      }
+    },
+    {
+      "id": "foot_x",
+      "type": "formula",
+      "inputs": {
+        "formula": "x * a",
+        "x": [
+          0.3,
+          0.3,
+          0.7,
+          0.7
+        ],
+        "a": "@length"
+      }
+    },
+    {
+      "id": "foot_y",
+      "type": "formula",
+      "inputs": {
+        "formula": "x * a / 7",
+        "x": [
+          2,
+          5,
+          2,
+          5
+        ],
+        "a": "@width"
+      }
+    },
+    {
+      "id": "fork_h",
+      "type": "formula",
+      "inputs": {
+        "formula": "x * 0.4",
+        "x": "@height"
+      }
+    },
+    {
+      "id": "feet",
+      "type": "point",
+      "label": "Feet",
+      "inputs": {
+        "x": "@foot_x",
+        "y": "@foot_y",
+        "z": 0
+      }
+    },
+    {
+      "id": "forks",
+      "type": "point",
+      "label": "Forks",
+      "inputs": {
+        "x": "@foot_x",
+        "y": "@foot_y",
+        "z": "@fork_h"
+      }
+    },
+    {
+      "id": "stems",
+      "type": "line",
+      "label": "Columns",
+      "inputs": {
+        "from": "@feet",
+        "to": "@forks"
+      }
+    },
+    {
+      "id": "fork_each",
+      "type": "item",
+      "inputs": {
+        "list": "@forks",
+        "index": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "tops",
+      "type": "item",
+      "label": "Branch tops",
+      "inputs": {
+        "list": "@roof.points",
+        "index": [
+          100,
+          101,
+          110,
+          111,
+          130,
+          131,
+          140,
+          141,
+          104,
+          105,
+          114,
+          115,
+          134,
+          135,
+          144,
+          145
+        ]
+      }
+    },
+    {
+      "id": "branches",
+      "type": "line",
+      "label": "Branches",
+      "inputs": {
+        "from": "@fork_each",
+        "to": "@tops"
+      }
+    },
+    {
+      "id": "panes",
+      "type": "surface_to_mesh",
+      "inputs": {
+        "surface": "@skin.surface"
+      }
+    },
+    {
+      "id": "load",
+      "type": "area_load",
+      "label": "Snow",
+      "inputs": {
+        "meshes": [
+          "@panes"
+        ],
+        "load": "@snow",
+        "kind": "snow"
+      }
+    },
+    {
+      "id": "thin",
+      "type": "section",
+      "label": "Roof tube",
+      "inputs": {
+        "shape": "round tube",
+        "width": "@tube",
+        "thickness": 3
+      }
+    },
+    {
+      "id": "thick",
+      "type": "section",
+      "label": "Column tube",
+      "inputs": {
+        "shape": "round tube",
+        "width": "@stem",
+        "thickness": 8
+      }
+    },
+    {
+      "id": "roof_lines",
+      "type": "merge",
+      "inputs": {
+        "a": [
+          "@roof.top",
+          "@roof.bottom",
+          "@roof.webs"
+        ]
+      }
+    },
+    {
+      "id": "many",
+      "type": "length",
+      "inputs": {
+        "list": "@roof_lines"
+      }
+    },
+    {
+      "id": "thins",
+      "type": "repeat",
+      "inputs": {
+        "list": "@thin.section",
+        "count": "@many"
+      }
+    },
+    {
+      "id": "thicks",
+      "type": "repeat",
+      "inputs": {
+        "list": "@thick.section",
+        "count": 20
+      }
+    },
+    {
+      "id": "is_bent",
+      "type": "formula",
+      "inputs": {
+        "formula": "if(x > 1.5, 0, x)",
+        "x": "@shape.index"
+      }
+    },
+    {
+      "id": "is_buckled",
+      "type": "formula",
+      "inputs": {
+        "formula": "if(x > 1.5, 1, 0)",
+        "x": "@shape.index"
+      }
+    },
+    {
+      "id": "frame",
+      "type": "analyse_frame",
+      "label": "Analyse frame",
+      "inputs": {
+        "lines": [
+          "@roof_lines",
+          "@stems",
+          "@branches"
+        ],
+        "sections": [
+          "@thins",
+          "@thicks"
+        ],
+        "supports": "@feet",
+        "support_type": [
+          "fixed"
+        ],
+        "load_points": "@load.points",
+        "forces": "@load.forces",
+        "draw_bent": "@is_bent",
+        "draw_buckled": "@is_buckled"
+      },
+      "note": "The output Summary tells the result in words: read it first. Buckling factor tells how many times this load the frame carries before it buckles: above 10 is comfortable. Beta: for comparing ideas, not for structural design."
+    },
+    {
+      "id": "key_x",
+      "type": "formula",
+      "inputs": {
+        "formula": "x * 700 + if(x > 9, 1400, 700)",
+        "x": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "id": "key_at",
+      "type": "point",
+      "label": "Colour key",
+      "inputs": {
+        "x": "@key_x",
+        "y": -2200,
+        "z": 0
+      }
+    },
+    {
+      "id": "tile",
+      "type": "box",
+      "inputs": {
+        "width": 660,
+        "depth": 500,
+        "height": 40
+      }
+    },
+    {
+      "id": "key",
+      "type": "place",
+      "inputs": {
+        "shape": "@tile",
+        "planes": "@key_at",
+        "colours": [
+          "#cfd8dc",
+          "#a9cfc4",
+          "#86c79b",
+          "#b9d069",
+          "#f0cf4c",
+          "#f3b13f",
+          "#ef8f35",
+          "#e56a2e",
+          "#d9442b",
+          "#b91f27",
+          "#5b1a6e"
+        ]
+      }
+    },
+    {
+      "id": "key_text_at",
+      "type": "point",
+      "inputs": {
+        "x": [
+          700,
+          3850,
+          7350,
+          8400
+        ],
+        "y": -3000,
+        "z": 0
+      }
+    },
+    {
+      "id": "key_text",
+      "type": "label",
+      "label": "Key text",
+      "inputs": {
+        "planes": "@key_text_at",
+        "text": [
+          "0%",
+          "50%",
+          "100%",
+          "over"
+        ],
+        "height": 260
+      }
+    },
+    {
+      "id": "shoe",
+      "type": "cone",
+      "inputs": {
+        "radius": 420,
+        "top_radius": 200,
+        "height": 260,
+        "sides": 4
+      }
+    },
+    {
+      "id": "shoes",
+      "type": "place",
+      "label": "Supports",
+      "inputs": {
+        "shape": "@shoe",
+        "planes": "@frame.held"
+      }
+    },
+    {
+      "id": "o1",
+      "type": "output",
+      "inputs": {
+        "geometry": "@frame.bars",
+        "name": "Bars, coloured by use"
+      }
+    },
+    {
+      "id": "o3",
+      "type": "output",
+      "inputs": {
+        "geometry": "@key",
+        "name": "Colour key"
+      }
+    },
+    {
+      "id": "o4",
+      "type": "output",
+      "inputs": {
+        "geometry": "@key_text.lines",
+        "name": "Colour key text",
+        "material": "#37474f"
+      }
+    },
+    {
+      "id": "o2",
+      "type": "output",
+      "inputs": {
+        "geometry": "@shoes",
+        "name": "Supports",
+        "material": "#37474f"
+      }
+    }
+  ]
+}

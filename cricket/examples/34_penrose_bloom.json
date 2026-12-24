@@ -1,0 +1,24 @@
+{"cricket": 1, "name": "Penrose bloom", "doc": "A stone garden of a tiling that never repeats: only two shapes of block, rising and falling in rings round a five-pointed star.", "nodes": [
+{"id": "kind", "type": "choice", "label": "Tiles", "publish": true, "inputs": {"options": ["penrose rhombs", "penrose kites and darts", "dodecagons, hexagons and squares", "hexagons in triangles", "hexagons, squares and triangles"], "value": "penrose rhombs"}},
+{"id": "radius", "type": "slider", "label": "Radius", "publish": true, "inputs": {"value": 4000, "min": 1500, "max": 7000, "step": 100, "unit": "mm"}},
+{"id": "side", "type": "slider", "label": "Side of a tile", "publish": true, "inputs": {"value": 420, "min": 300, "max": 900, "step": 10, "unit": "mm"}},
+{"id": "joint", "type": "slider", "label": "Joint", "publish": true, "inputs": {"value": 16, "min": 0, "max": 80, "step": 2, "unit": "mm"}},
+{"id": "waves", "type": "slider", "label": "Rings", "publish": true, "inputs": {"value": 1.5, "min": 0, "max": 5, "step": 0.1}},
+{"id": "high", "type": "slider", "label": "Height", "publish": true, "inputs": {"value": 1300, "min": 100, "max": 3000, "step": 50, "unit": "mm"}},
+{"id": "palette", "type": "choice", "label": "Colours", "publish": true, "inputs": {"options": ["sunset", "terracotta", "ocean", "forest", "viridis", "magma"], "value": "sunset"}},
+
+{"id": "rim", "type": "circle", "inputs": {"radius": "@radius"}},
+{"id": "tiles", "type": "tiling", "inputs": {"kind": "@kind", "size": "@side", "area": "@rim", "edges": "whole"}},
+{"id": "half", "type": "formula", "inputs": {"formula": "x / 2", "x": "@joint"}},
+{"id": "cells", "type": "offset_cells", "inputs": {"cell": "@tiles.tiles", "inset": "@half", "roundness": 0}},
+{"id": "mid", "type": "curve_info", "inputs": {"curve": "@tiles.tiles"}},
+{"id": "far", "type": "distance", "inputs": {"a": "@mid.centre", "b": [0, 0, 0]}},
+{"id": "t", "type": "formula", "inputs": {"formula": "(0.5 + 0.5 * cos(360 * a * x / y)) * (1 - 0.55 * x / y)", "x": "@far", "y": "@radius", "a": "@waves"}},
+{"id": "h", "type": "formula", "inputs": {"formula": "80 + x * y", "x": "@t", "y": "@high"}},
+{"id": "blocks", "type": "extrude", "inputs": {"curve": "@cells", "height": "@h"}},
+{"id": "colour", "type": "colour_by", "inputs": {"geometry": "@blocks", "values": "@t", "palette": "@palette", "steps": 14}},
+{"id": "bed_r", "type": "formula", "inputs": {"formula": "x + 260", "x": "@radius"}},
+{"id": "bed", "type": "cylinder", "inputs": {"radius": "@bed_r", "height": -120, "sides": 96}},
+{"id": "o1", "type": "output", "inputs": {"geometry": "@colour.geometry", "name": "Blocks"}},
+{"id": "o2", "type": "output", "inputs": {"geometry": "@bed", "name": "Bed", "material": "#2f3437"}}
+]}

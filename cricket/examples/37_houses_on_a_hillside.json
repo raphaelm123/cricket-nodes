@@ -1,0 +1,665 @@
+{
+ "cricket": 1,
+ "name": "Road up the hillside",
+ "doc": "A road winds up a hill past four houses. Each house stands on a flat pad that needs no earth from elsewhere, the road follows the land gently, and the banks run back into the hill. Trees grow where nothing is built.",
+ "nodes": [
+  {
+   "id": "size",
+   "type": "slider",
+   "label": "Size of the land",
+   "publish": true,
+   "inputs": {
+    "value": 90000,
+    "min": 75000,
+    "max": 160000,
+    "step": 5000,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "high",
+   "type": "slider",
+   "label": "Height of the hills",
+   "publish": true,
+   "inputs": {
+    "value": 17000,
+    "min": 2000,
+    "max": 35000,
+    "step": 500,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "seed",
+   "type": "slider",
+   "label": "Landscape",
+   "publish": true,
+   "inputs": {
+    "value": 5,
+    "min": 1,
+    "max": 99
+   }
+  },
+  {
+   "id": "valleys",
+   "type": "slider",
+   "label": "Valleys",
+   "publish": true,
+   "inputs": {
+    "value": 0.55,
+    "min": 0,
+    "max": 1,
+    "step": 0.05
+   }
+  },
+  {
+   "id": "road_w",
+   "type": "slider",
+   "label": "Road width",
+   "publish": true,
+   "inputs": {
+    "value": 4500,
+    "min": 2000,
+    "max": 9000,
+    "step": 250,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "bank",
+   "type": "slider",
+   "label": "Steepness of the banks",
+   "publish": true,
+   "inputs": {
+    "value": 36,
+    "min": 15,
+    "max": 60,
+    "unit": "deg"
+   }
+  },
+  {
+   "id": "trees",
+   "type": "slider",
+   "label": "Trees",
+   "publish": true,
+   "inputs": {
+    "value": 420,
+    "min": 10,
+    "max": 1500,
+    "step": 10
+   }
+  },
+  {
+   "id": "by_slope",
+   "type": "toggle",
+   "label": "Colour by slope",
+   "publish": true,
+   "inputs": {
+    "value": false
+   }
+  },
+  {
+   "id": "hill",
+   "type": "hills",
+   "label": "Land as it was",
+   "inputs": {
+    "width": "@size",
+    "depth": "@size",
+    "height": "@high",
+    "size": 48000,
+    "roughness": 0.3,
+    "valleys": "@valleys",
+    "cells": 60,
+    "seed": "@seed"
+   }
+  },
+  {
+   "id": "rx",
+   "type": "formula",
+   "inputs": {
+    "formula": "a*x",
+    "a": "@size",
+    "x": [
+     0.0,
+     0.18,
+     0.36,
+     0.47,
+     0.4,
+     0.28,
+     0.3,
+     0.45,
+     0.62,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  {
+   "id": "ry",
+   "type": "formula",
+   "inputs": {
+    "formula": "a*y",
+    "a": "@size",
+    "y": [
+     0.3,
+     0.24,
+     0.3,
+     0.42,
+     0.55,
+     0.63,
+     0.76,
+     0.82,
+     0.78,
+     0.84,
+     0.8
+    ]
+   }
+  },
+  {
+   "id": "rp",
+   "type": "point",
+   "inputs": {
+    "x": "@rx",
+    "y": "@ry",
+    "z": 0
+   }
+  },
+  {
+   "id": "road",
+   "type": "curve_through",
+   "label": "Road, drawn flat",
+   "inputs": {
+    "points": "@rp"
+   }
+  },
+  {
+   "id": "px",
+   "type": "formula",
+   "inputs": {
+    "formula": "a*x",
+    "a": "@size",
+    "x": [
+     0.6,
+     0.4,
+     0.86,
+     0.225
+    ]
+   }
+  },
+  {
+   "id": "py",
+   "type": "formula",
+   "inputs": {
+    "formula": "a*y",
+    "a": "@size",
+    "y": [
+     0.6,
+     0.115,
+     0.585,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "pc",
+   "type": "point",
+   "label": "Middle of each pad",
+   "inputs": {
+    "x": "@px",
+    "y": "@py",
+    "z": 0
+   }
+  },
+  {
+   "id": "pads",
+   "type": "rectangle",
+   "label": "Pads, drawn flat",
+   "inputs": {
+    "plane": "@pc",
+    "width": [
+     19000,
+     16000,
+     15000,
+     14000
+    ],
+    "height": [
+     15000,
+     13000,
+     13000,
+     12000
+    ],
+    "centred": true
+   }
+  },
+  {
+   "id": "meet",
+   "type": "curve_attractor",
+   "inputs": {
+    "point": "@pc",
+    "curves": [
+     "@road"
+    ],
+    "radius": 50000
+   }
+  },
+  {
+   "id": "drives",
+   "type": "line",
+   "label": "Drives to the houses",
+   "inputs": {
+    "from": "@pc",
+    "to": "@meet.closest"
+   }
+  },
+  {
+   "id": "shape",
+   "type": "shape_ground",
+   "label": "Pads and road",
+   "inputs": {
+    "ground": "@hill",
+    "pads": "@pads",
+    "roads": [
+     "@road",
+     "@drives"
+    ],
+    "road_width": "@road_w",
+    "side_slope": "@bank",
+    "steepest": 14
+   }
+  },
+  {
+   "id": "block",
+   "type": "terrain_block",
+   "inputs": {
+    "ground": "@shape.terrain",
+    "thickness": 4000
+   }
+  },
+  {
+   "id": "an",
+   "type": "terrain_analysis",
+   "inputs": {
+    "ground": "@block.mesh"
+   }
+  },
+  {
+   "id": "steep",
+   "type": "formula",
+   "inputs": {
+    "formula": "if(x > 89.9, 0, x)",
+    "x": "@an.slope"
+   }
+  },
+  {
+   "id": "col",
+   "type": "colour_faces",
+   "inputs": {
+    "mesh": "@block.mesh",
+    "values": "@steep",
+    "low": 0,
+    "high": 50,
+    "steps": 8,
+    "palette": "custom",
+    "colours": [
+     "#a9c178",
+     "#e2c66b",
+     "#b5533c"
+    ]
+   }
+  },
+  {
+   "id": "land",
+   "type": "switch",
+   "inputs": {
+    "condition": "@by_slope",
+    "yes": "@col.meshes",
+    "no": "@block.mesh"
+   }
+  },
+  {
+   "id": "o_land",
+   "type": "output",
+   "inputs": {
+    "geometry": "@land",
+    "name": "Land",
+    "material": "#9db872"
+   }
+  },
+  {
+   "id": "roadt",
+   "type": "thicken",
+   "inputs": {
+    "geometry": "@shape.roads",
+    "thickness": 90
+   }
+  },
+  {
+   "id": "o_road",
+   "type": "output",
+   "inputs": {
+    "geometry": "@roadt",
+    "name": "Road",
+    "material": "#6a6d72"
+   }
+  },
+  {
+   "id": "padt",
+   "type": "thicken",
+   "inputs": {
+    "geometry": "@shape.pads",
+    "thickness": 60
+   }
+  },
+  {
+   "id": "o_pad",
+   "type": "output",
+   "inputs": {
+    "geometry": "@padt",
+    "name": "Pads",
+    "material": "#dccfb4"
+   }
+  },
+  {
+   "id": "lay",
+   "type": "terrain_layers",
+   "label": "Contour lines",
+   "inputs": {
+    "ground": "@shape.land",
+    "interval": 1000,
+    "make_plates": false
+   }
+  },
+  {
+   "id": "lines",
+   "type": "move",
+   "inputs": {
+    "geometry": "@lay.lines",
+    "by": [
+     0,
+     0,
+     40
+    ]
+   }
+  },
+  {
+   "id": "o_lines",
+   "type": "output",
+   "inputs": {
+    "geometry": "@lines",
+    "name": "Contour lines",
+    "material": "#5f7040"
+   }
+  },
+  {
+   "id": "plots",
+   "type": "move",
+   "label": "Plots on the pads",
+   "inputs": {
+    "geometry": "@pads",
+    "by": "@shape.pad_heights"
+   }
+  },
+  {
+   "id": "home",
+   "type": "buildings_on_plots",
+   "label": "Houses",
+   "inputs": {
+    "plot": "@plots",
+    "kind": "house",
+    "fewest": 2,
+    "most": 2,
+    "setback": 2500,
+    "depth": [
+     12000,
+     10000,
+     9500,
+     9000
+    ],
+    "floor_height": 2900,
+    "bay": 2600
+   }
+  },
+  {
+   "id": "o_house",
+   "type": "output",
+   "inputs": {
+    "geometry": "@home.houses",
+    "name": "Houses",
+    "material": "#f4eee2"
+   }
+  },
+  {
+   "id": "o_roof",
+   "type": "output",
+   "inputs": {
+    "geometry": "@home.roofs",
+    "name": "Roofs",
+    "material": "#a34a34"
+   }
+  },
+  {
+   "id": "o_win",
+   "type": "output",
+   "inputs": {
+    "geometry": "@home.windows",
+    "name": "Windows",
+    "material": "#33495a"
+   }
+  },
+  {
+   "id": "spots",
+   "type": "scatter_on",
+   "label": "Tree places",
+   "inputs": {
+    "geometry": "@shape.land",
+    "count": "@trees",
+    "spacing": 1900,
+    "seed": "@seed",
+    "align": "upright",
+    "random_turn": true
+   }
+  },
+  {
+   "id": "clump",
+   "type": "noise",
+   "label": "Woods and clearings",
+   "inputs": {
+    "point": "@spots.points",
+    "scale": 26000,
+    "seed": "@seed",
+    "octaves": 1
+   }
+  },
+  {
+   "id": "wood",
+   "type": "formula",
+   "inputs": {
+    "formula": "if(x > -0.08, 1, 0)",
+    "x": "@clump"
+   }
+  },
+  {
+   "id": "keep",
+   "type": "filter",
+   "inputs": {
+    "list": "@spots.planes",
+    "keep": "@wood"
+   }
+  },
+  {
+   "id": "cnt",
+   "type": "length",
+   "inputs": {
+    "list": "@keep.kept"
+   }
+  },
+  {
+   "id": "sz",
+   "type": "random",
+   "inputs": {
+    "count": "@cnt",
+    "low": 0.7,
+    "high": 1.45,
+    "seed": "@seed"
+   }
+  },
+  {
+   "id": "tint",
+   "type": "random",
+   "inputs": {
+    "count": "@cnt",
+    "low": 0,
+    "high": 1,
+    "seed": 7
+   }
+  },
+  {
+   "id": "kind",
+   "type": "random",
+   "inputs": {
+    "count": "@cnt",
+    "low": 0,
+    "high": 2,
+    "seed": 11,
+    "whole": true
+   }
+  },
+  {
+   "id": "trunk",
+   "type": "cone",
+   "inputs": {
+    "radius": 170,
+    "top_radius": 90,
+    "height": 1700,
+    "sides": 8
+   }
+  },
+  {
+   "id": "c1",
+   "type": "cone",
+   "inputs": {
+    "plane": [
+     [
+      0,
+      0,
+      1100
+     ],
+     [
+      0,
+      0,
+      2300
+     ],
+     [
+      0,
+      0,
+      3500
+     ]
+    ],
+    "radius": [
+     1450,
+     1150,
+     800
+    ],
+    "height": [
+     2100,
+     1900,
+     1900
+    ],
+    "sides": 11
+   }
+  },
+  {
+   "id": "fir",
+   "type": "join_meshes",
+   "inputs": {
+    "meshes": "@c1"
+   }
+  },
+  {
+   "id": "ball",
+   "type": "geodesic_sphere",
+   "inputs": {
+    "centre": [
+     0,
+     0,
+     2900
+    ],
+    "radius": 1500,
+    "detail": 3
+   }
+  },
+  {
+   "id": "crown",
+   "type": "displace",
+   "inputs": {
+    "geometry": "@ball",
+    "amount": 520,
+    "scale": 1300
+   }
+  },
+  {
+   "id": "leafy",
+   "type": "soften",
+   "inputs": {
+    "mesh": "@crown",
+    "angle": 180
+   }
+  },
+  {
+   "id": "green",
+   "type": "gradient",
+   "inputs": {
+    "t": "@tint",
+    "palette": "custom",
+    "colours": [
+     "#2f5a3c",
+     "#4f7d43",
+     "#86a24c"
+    ],
+    "steps": 7
+   }
+  },
+  {
+   "id": "t1",
+   "type": "place",
+   "inputs": {
+    "shape": "@trunk",
+    "planes": "@keep.kept",
+    "scale": "@sz"
+   }
+  },
+  {
+   "id": "t2",
+   "type": "place_choice",
+   "label": "Tree crowns",
+   "inputs": {
+    "shapes": [
+     "@fir",
+     "@leafy"
+    ],
+    "index": "@kind",
+    "planes": "@keep.kept",
+    "scale": "@sz",
+    "colours": "@green"
+   }
+  },
+  {
+   "id": "o_t1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@t1",
+    "name": "Trunks",
+    "material": "#6b4f3a"
+   }
+  },
+  {
+   "id": "o_t2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@t2",
+    "name": "Trees",
+    "material": "#4f7d43"
+   }
+  }
+ ]
+}

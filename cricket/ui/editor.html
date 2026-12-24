@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket</title>
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header id="bar" role="toolbar" aria-label="Recipe"></header>
+<main id="main">
+  <aside id="library" aria-label="Nodes"></aside>
+  <div id="stage" tabindex="0" role="application" aria-label="Canvas. Type to add a node, press question mark for help">
+    <div id="world">
+      <div id="groups"></div>
+      <svg id="wires" width="1" height="1" aria-hidden="true"></svg>
+      <div id="nodes"></div>
+      <svg id="over" width="1" height="1" aria-hidden="true"></svg>
+    </div>
+    <div id="marquee" hidden></div>
+    <div id="hint" hidden></div>
+    <p id="empty" hidden><b>Double-click, or just start typing</b><span>Try a name such as “circle”, a number such as “2400”, or drag a node in from the left.</span></p>
+    <div id="corner"></div>
+  </div>
+  <aside id="inspector" aria-label="Details"></aside>
+  <section id="start" aria-label="Start" hidden></section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+<div id="live" class="hush" aria-live="polite"></div>
+<script src="util.js"></script>
+<script src="icons.js"></script>
+<script src="model.js"></script>
+<script src="host.js"></script>
+<script src="layout.js"></script>
+<script src="widgets.js"></script>
+<script src="canvas.js"></script>
+<script src="palette.js"></script>
+<script src="panels.js"></script>
+<script src="search.js"></script>
+<script src="paper.js"></script>
+<script src="script.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

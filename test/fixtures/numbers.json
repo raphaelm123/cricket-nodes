@@ -1,0 +1,13 @@
+{ "cricket": 1, "name": "Numbers and shapes", "doc": "Controls, a drawn curve and a formula. Only uses maths and controls.",
+  "nodes": [
+    { "id": "count", "type": "slider", "label": "Number of steps", "publish": true, "inputs": { "value": 24, "min": 2, "max": 60 } },
+    { "id": "height", "type": "slider", "label": "Height", "publish": true, "inputs": { "value": 2400, "min": 500, "max": 6000, "step": 10, "unit": "mm" } },
+    { "id": "style", "type": "choice", "label": "Style", "inputs": { "options": ["Plain", "Twisted", "Flared"], "value": "Twisted" } },
+    { "id": "rail", "type": "toggle", "label": "Show rail" },
+    { "id": "wood", "type": "colour", "label": "Timber" },
+    { "id": "along", "type": "range", "label": "Along", "inputs": { "count": "@count" } },
+    { "id": "swell", "type": "curve_map", "label": "Swell", "inputs": { "x": "@along", "points": [[0, 0.2], [0.35, 0.9], [0.7, 0.3], [1, 0.7]], "low": 200, "high": 900 } },
+    { "id": "wide", "type": "formula", "label": "Width", "inputs": { "formula": "x * 2 + a / 10", "x": "@swell", "a": "@height" } },
+    { "id": "total", "type": "sum", "inputs": { "values": "@wide" } }
+  ],
+  "groups": [{ "title": "Shape", "nodes": ["along", "swell", "wide"], "color": "#4a86b8" }] }

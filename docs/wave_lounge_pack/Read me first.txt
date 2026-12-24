@@ -1,0 +1,32 @@
+﻿Wave lounge
+===========
+
+159 pieces, 39 different parts. All sizes are in mm.
+
+What is in this folder
+  3D print/37 Part A (110x).stl
+  3D print/38 Part B (8x).stl
+  3D print/All parts.3mf
+  Cutting/18 mm Birch plywood sheet 1.dxf
+  Cutting/18 mm Birch plywood sheet 10.dxf
+  Cutting/18 mm Birch plywood sheet 11.dxf
+  Cutting/18 mm Birch plywood sheet 12.dxf
+  Cutting/18 mm Birch plywood sheet 13.dxf
+  Cutting/18 mm Birch plywood sheet 14.dxf
+  Cutting/18 mm Birch plywood sheet 15.dxf
+  Cutting/18 mm Birch plywood sheet 16.dxf
+  Cutting/18 mm Birch plywood sheet 17.dxf
+  Cutting/18 mm Birch plywood sheet 2.dxf
+  Cutting/18 mm Birch plywood sheet 3.dxf
+  Cutting/18 mm Birch plywood sheet 4.dxf
+  Cutting/18 mm Birch plywood sheet 5.dxf
+  Cutting/18 mm Birch plywood sheet 6.dxf
+  Cutting/18 mm Birch plywood sheet 7.dxf
+  Cutting/18 mm Birch plywood sheet 8.dxf
+  Cutting/18 mm Birch plywood sheet 9.dxf
+  Drawings.pdf
+  Parts list.csv
+  Saw list/Round 42.4 mm Steel tube 42.4 x 2.6.csv
+
+Cutting files: CUT (red) is cut, ENGRAVE (blue) is only marked, SHEET (grey) is the edge of the sheet and must not be cut.
+The outlines have the true size: the machine must correct for the width of its cut.

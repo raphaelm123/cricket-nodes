@@ -1,0 +1,1394 @@
+{
+ "cricket": 1,
+ "name": "Wave lounge",
+ "doc": "A bench whose back grows into a wall and curls over into a canopy. One curve shapes all of it: press Shape along the bench in Entity Info. Plywood ribs slide onto steel tubes, with printed spacers in between. Export saves cutting sheets, a saw list, print files, a parts list and drawings of every part.",
+ "nodes": [
+  {
+   "id": "long",
+   "type": "slider",
+   "label": "Length",
+   "publish": true,
+   "inputs": {
+    "value": 4000,
+    "min": 1500,
+    "max": 8000,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "count",
+   "type": "slider",
+   "label": "Ribs",
+   "publish": true,
+   "inputs": {
+    "value": 34,
+    "min": 8,
+    "max": 80,
+    "step": 1,
+    "unit": ""
+   }
+  },
+  {
+   "id": "high",
+   "type": "slider",
+   "label": "Height of the canopy",
+   "publish": true,
+   "inputs": {
+    "value": 2150,
+    "min": 1200,
+    "max": 2450,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "seat",
+   "type": "slider",
+   "label": "Seat height",
+   "publish": true,
+   "inputs": {
+    "value": 430,
+    "min": 350,
+    "max": 520,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "deep",
+   "type": "slider",
+   "label": "Seat depth",
+   "publish": true,
+   "inputs": {
+    "value": 500,
+    "min": 400,
+    "max": 650,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "curl",
+   "type": "slider",
+   "label": "Curl of the canopy",
+   "publish": true,
+   "inputs": {
+    "value": 100,
+    "min": 20,
+    "max": 150,
+    "step": 1,
+    "unit": "deg"
+   }
+  },
+  {
+   "id": "thick",
+   "type": "slider",
+   "label": "Plywood",
+   "publish": true,
+   "inputs": {
+    "value": 18,
+    "min": 12,
+    "max": 30,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "step",
+   "type": "formula",
+   "inputs": {
+    "formula": "(a - b) / (c - 1)",
+    "a": {
+     "from": "long"
+    },
+    "b": {
+     "from": "thick"
+    },
+    "c": {
+     "from": "count"
+    }
+   }
+  },
+  {
+   "id": "xs",
+   "type": "series",
+   "label": "Places of the ribs",
+   "inputs": {
+    "start": 0,
+    "step": {
+     "from": "step"
+    },
+    "count": {
+     "from": "count"
+    }
+   }
+  },
+  {
+   "id": "u",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / (a - b)",
+    "x": {
+     "from": "xs"
+    },
+    "a": {
+     "from": "long"
+    },
+    "b": {
+     "from": "thick"
+    }
+   }
+  },
+  {
+   "id": "wave",
+   "type": "curve_map",
+   "label": "Shape along the bench",
+   "publish": true,
+   "inputs": {
+    "x": {
+     "from": "u"
+    },
+    "points": [
+     [
+      0,
+      0.02
+     ],
+     [
+      0.2,
+      0.1
+     ],
+     [
+      0.44,
+      0.62
+     ],
+     [
+      0.66,
+      1
+     ],
+     [
+      0.84,
+      0.93
+     ],
+     [
+      1,
+      0.42
+     ]
+    ]
+   }
+  },
+  {
+   "id": "rear",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 60",
+    "a": {
+     "from": "deep"
+    }
+   }
+  },
+  {
+   "id": "front",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 0.25",
+    "a": {
+     "from": "deep"
+    }
+   }
+  },
+  {
+   "id": "lows",
+   "type": "point",
+   "label": "Tubes under the seat",
+   "inputs": {
+    "x": 0,
+    "y": {
+     "from": [
+      "front",
+      "rear",
+      "rear2"
+     ]
+    },
+    "z": {
+     "from": [
+      "z1",
+      "z1",
+      "z2"
+     ]
+    }
+   }
+  },
+  {
+   "id": "z1",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 0.32",
+    "a": {
+     "from": "seat"
+    }
+   }
+  },
+  {
+   "id": "rear2",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 105",
+    "a": {
+     "from": "deep"
+    }
+   }
+  },
+  {
+   "id": "z2",
+   "type": "formula",
+   "inputs": {
+    "formula": "a - 60",
+    "a": {
+     "from": "seat"
+    }
+   }
+  },
+  {
+   "id": "tie",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": {
+     "from": "tie_y"
+    },
+    "z": {
+     "from": "tie_z"
+    }
+   }
+  },
+  {
+   "id": "tie_z",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 620",
+    "a": {
+     "from": "seat"
+    }
+   }
+  },
+  {
+   "id": "tie_y",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 205",
+    "a": {
+     "from": "deep"
+    }
+   }
+  },
+  {
+   "id": "tube_r",
+   "type": "slider",
+   "label": "Tube radius",
+   "inputs": {
+    "value": 21.2,
+    "min": 10,
+    "max": 40,
+    "step": 0.1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "lamp_r",
+   "type": "slider",
+   "label": "Light line radius",
+   "inputs": {
+    "value": 8,
+    "min": 4,
+    "max": 20,
+    "step": 0.5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "rib",
+   "type": "my:rib_shape",
+   "label": "Rib shape",
+   "inputs": {
+    "x": {
+     "from": "xs"
+    },
+    "lift": {
+     "from": "wave.y"
+    },
+    "height": {
+     "from": "high"
+    },
+    "seat": {
+     "from": "seat"
+    },
+    "depth": {
+     "from": "deep"
+    },
+    "curl": {
+     "from": "curl"
+    },
+    "tubes": {
+     "from": "lows"
+    },
+    "tie": {
+     "from": "tie"
+    },
+    "tube": {
+     "from": "tube_r"
+    },
+    "lamp": {
+     "from": "lamp_r"
+    }
+   }
+  },
+  {
+   "id": "across",
+   "type": "plane",
+   "label": "Across the ribs",
+   "inputs": {
+    "origin": {
+     "from": "rib.spots"
+    },
+    "normal": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "rings",
+   "type": "circle",
+   "label": "Holes",
+   "inputs": {
+    "plane": {
+     "from": "across"
+    },
+    "radius": {
+     "from": "rib.sizes"
+    },
+    "segments": 24
+   }
+  },
+  {
+   "id": "ribs",
+   "type": "slab",
+   "label": "Ribs",
+   "inputs": {
+    "curve": {
+     "from": "rib.outline"
+    },
+    "thickness": {
+     "from": "thick"
+    },
+    "holes": {
+     "from": "rings"
+    },
+    "place": "centred"
+   }
+  },
+  {
+   "id": "frame",
+   "type": "my:tubes_and_spacers",
+   "label": "Tubes and spacers",
+   "inputs": {
+    "xs": {
+     "from": "xs"
+    },
+    "held": {
+     "from": "rib.held"
+    },
+    "tubes": {
+     "from": "lows"
+    },
+    "tie": {
+     "from": "tie"
+    },
+    "thick": {
+     "from": "thick"
+    }
+   }
+  },
+  {
+   "id": "tdir",
+   "type": "between",
+   "label": "Tube lengths",
+   "inputs": {
+    "a": {
+     "from": "frame.starts"
+    },
+    "b": {
+     "from": "frame.ends"
+    }
+   }
+  },
+  {
+   "id": "tp",
+   "type": "plane",
+   "label": "Start of each tube",
+   "inputs": {
+    "origin": {
+     "from": "frame.starts"
+    },
+    "normal": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "tube_in",
+   "type": "formula",
+   "inputs": {
+    "formula": "a - 2.6",
+    "a": {
+     "from": "tube_r"
+    }
+   }
+  },
+  {
+   "id": "tubes",
+   "type": "cylinder",
+   "label": "Tubes",
+   "inputs": {
+    "plane": {
+     "from": "tp"
+    },
+    "radius": {
+     "from": "tube_r"
+    },
+    "height": {
+     "from": "tdir.length"
+    },
+    "hole": {
+     "from": "tube_in"
+    },
+    "sides": 24
+   }
+  },
+  {
+   "id": "gap",
+   "type": "formula",
+   "inputs": {
+    "formula": "a - b",
+    "a": {
+     "from": "step"
+    },
+    "b": {
+     "from": "thick"
+    }
+   }
+  },
+  {
+   "id": "sp_r",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 11",
+    "a": {
+     "from": "tube_r"
+    }
+   }
+  },
+  {
+   "id": "sp_i",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 0.4",
+    "a": {
+     "from": "tube_r"
+    }
+   }
+  },
+  {
+   "id": "sp1",
+   "type": "cylinder",
+   "label": "One spacer",
+   "inputs": {
+    "radius": {
+     "from": "sp_r"
+    },
+    "height": {
+     "from": "gap"
+    },
+    "hole": {
+     "from": "sp_i"
+    },
+    "sides": 24
+   }
+  },
+  {
+   "id": "spp",
+   "type": "plane",
+   "label": "Places of the spacers",
+   "inputs": {
+    "origin": {
+     "from": "frame.spacers"
+    },
+    "normal": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "spacers",
+   "type": "place",
+   "label": "Spacers",
+   "inputs": {
+    "shape": {
+     "from": "sp1"
+    },
+    "planes": {
+     "from": "spp"
+    }
+   }
+  },
+  {
+   "id": "cap_r",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 6",
+    "a": {
+     "from": "tube_r"
+    }
+   }
+  },
+  {
+   "id": "cap0",
+   "type": "cylinder",
+   "label": "Cap",
+   "inputs": {
+    "radius": {
+     "from": "cap_r"
+    },
+    "height": 14,
+    "sides": 24
+   }
+  },
+  {
+   "id": "cap1",
+   "type": "round_edges",
+   "label": "One end cap",
+   "inputs": {
+    "mesh": {
+     "from": "cap0"
+    },
+    "radius": 5
+   }
+  },
+  {
+   "id": "ce",
+   "type": "plane",
+   "label": "Ends to the right",
+   "inputs": {
+    "origin": {
+     "from": "frame.ends"
+    },
+    "normal": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cs",
+   "type": "plane",
+   "label": "Ends to the left",
+   "inputs": {
+    "origin": {
+     "from": "frame.starts"
+    },
+    "normal": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "caps",
+   "type": "place",
+   "label": "End caps",
+   "inputs": {
+    "shape": {
+     "from": "cap1"
+    },
+    "planes": {
+     "from": [
+      "ce",
+      "cs"
+     ]
+    }
+   }
+  },
+  {
+   "id": "glow",
+   "type": "pipe",
+   "label": "Light line",
+   "inputs": {
+    "curve": {
+     "from": "glowc"
+    },
+    "radius": {
+     "from": "lamp_r"
+    },
+    "sides": 12
+   }
+  },
+  {
+   "id": "glowc",
+   "type": "curve_through",
+   "label": "Through the tips",
+   "inputs": {
+    "points": {
+     "from": "rib.tip"
+    }
+   }
+  },
+  {
+   "id": "soft",
+   "type": "toggle",
+   "label": "Cushions",
+   "publish": true,
+   "inputs": {
+    "value": true
+   }
+  },
+  {
+   "id": "cl",
+   "type": "formula",
+   "inputs": {
+    "formula": "(a - 160) / 3 - 20",
+    "a": {
+     "from": "long"
+    }
+   }
+  },
+  {
+   "id": "cd",
+   "type": "formula",
+   "inputs": {
+    "formula": "a - 70",
+    "a": {
+     "from": "deep"
+    }
+   }
+  },
+  {
+   "id": "cx",
+   "type": "formula",
+   "inputs": {
+    "formula": "80 + (a - 160) / 3 * (x + 0.5) - 9",
+    "a": {
+     "from": "long"
+    },
+    "x": {
+     "from": "three"
+    }
+   }
+  },
+  {
+   "id": "three",
+   "type": "series",
+   "label": "Three cushions",
+   "inputs": {
+    "start": 0,
+    "step": 1,
+    "count": 3
+   }
+  },
+  {
+   "id": "cy",
+   "type": "formula",
+   "inputs": {
+    "formula": "a / 2 + 5",
+    "a": {
+     "from": "deep"
+    }
+   }
+  },
+  {
+   "id": "cz",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 26",
+    "a": {
+     "from": "seat"
+    }
+   }
+  },
+  {
+   "id": "c0",
+   "type": "box",
+   "label": "Cushion",
+   "inputs": {
+    "width": {
+     "from": "cl"
+    },
+    "depth": {
+     "from": "cd"
+    },
+    "height": 64,
+    "centred": true
+   }
+  },
+  {
+   "id": "c1",
+   "type": "round_edges",
+   "label": "Soft cushion",
+   "inputs": {
+    "mesh": {
+     "from": "c0"
+    },
+    "radius": 26,
+    "segments": 5
+   }
+  },
+  {
+   "id": "cp",
+   "type": "point",
+   "inputs": {
+    "x": {
+     "from": "cx"
+    },
+    "y": {
+     "from": "cy"
+    },
+    "z": {
+     "from": "cz"
+    }
+   }
+  },
+  {
+   "id": "cush",
+   "type": "place",
+   "label": "Cushions",
+   "inputs": {
+    "shape": {
+     "from": "c1"
+    },
+    "planes": {
+     "from": "cp"
+    }
+   }
+  },
+  {
+   "id": "steel",
+   "type": "material",
+   "label": "Steel",
+   "inputs": {
+    "colour": "#8d9499",
+    "kind": "brushed metal"
+   }
+  },
+  {
+   "id": "lamp",
+   "type": "material",
+   "label": "Warm light",
+   "inputs": {
+    "colour": "#ffd9a0",
+    "kind": "light",
+    "glow": 9000,
+    "light": "#ffe2b8"
+   }
+  },
+  {
+   "id": "o_ribs",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "ribs"
+    },
+    "name": "Ribs",
+    "material": "#d3ab74"
+   }
+  },
+  {
+   "id": "o_tubes",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "tubes"
+    },
+    "name": "Tubes",
+    "material": {
+     "from": "steel"
+    }
+   }
+  },
+  {
+   "id": "o_sp",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "spacers"
+    },
+    "name": "Spacers",
+    "material": "#2f3437"
+   }
+  },
+  {
+   "id": "o_caps",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "caps"
+    },
+    "name": "End caps",
+    "material": "#2f3437"
+   }
+  },
+  {
+   "id": "o_glow",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "glow"
+    },
+    "name": "Light line",
+    "material": {
+     "from": "lamp"
+    }
+   }
+  },
+  {
+   "id": "o_cush",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "cush"
+    },
+    "name": "Cushions",
+    "material": "#7d3f2e",
+    "enabled": {
+     "from": "soft"
+    }
+   }
+  },
+  {
+   "id": "m_ribs",
+   "type": "how_made",
+   "label": "Ribs: cut from sheet",
+   "inputs": {
+    "parts": {
+     "from": "ribs"
+    },
+    "way": "cut from sheet",
+    "name": "Rib",
+    "material": "Birch plywood",
+    "width": 2500,
+    "height": 1250,
+    "gap": 12
+   }
+  },
+  {
+   "id": "m_tubes",
+   "type": "how_made",
+   "label": "Tubes: sawn",
+   "inputs": {
+    "parts": {
+     "from": "tubes"
+    },
+    "way": "saw to length",
+    "name": "Tube",
+    "material": "Steel tube 42.4 x 2.6"
+   }
+  },
+  {
+   "id": "m_print",
+   "type": "how_made",
+   "label": "Spacers and caps: 3D print",
+   "inputs": {
+    "parts": {
+     "from": [
+      "spacers",
+      "caps"
+     ]
+    },
+    "way": "3D print",
+    "name": "",
+    "material": "PETG"
+   }
+  },
+  {
+   "id": "m_buy",
+   "type": "how_made",
+   "label": "Cushions: made by others",
+   "inputs": {
+    "parts": {
+     "from": "cush"
+    },
+    "way": "made another way",
+    "name": "Cushion",
+    "material": "Wool felt"
+   }
+  },
+  {
+   "id": "d0",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   }
+  },
+  {
+   "id": "d1",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": 34,
+    "z": {
+     "from": "seat"
+    }
+   }
+  },
+  {
+   "id": "t0",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": {
+     "from": "front"
+    },
+    "z": {
+     "from": "z1"
+    }
+   }
+  },
+  {
+   "id": "t1",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": {
+     "from": "rear"
+    },
+    "z": {
+     "from": "z1"
+    }
+   }
+  },
+  {
+   "id": "d_seat",
+   "type": "dimension",
+   "label": "Seat height",
+   "inputs": {
+    "from": {
+     "from": "d0"
+    },
+    "to": {
+     "from": "d1"
+    },
+    "direction": "height (z)",
+    "view": "side",
+    "text": "<> seat"
+   }
+  },
+  {
+   "id": "d_tube",
+   "type": "dimension",
+   "label": "Between the tubes",
+   "inputs": {
+    "from": {
+     "from": "t0"
+    },
+    "to": {
+     "from": "t1"
+    },
+    "direction": "depth (y)",
+    "view": "side"
+   }
+  },
+  {
+   "id": "draw",
+   "type": "part_drawings",
+   "label": "Part drawings",
+   "inputs": {
+    "made": {
+     "from": [
+      "m_ribs",
+      "m_tubes",
+      "m_print",
+      "m_buy"
+     ]
+    },
+    "prefix": ""
+   }
+  },
+  {
+   "id": "set",
+   "type": "drawing_set",
+   "label": "Drawings",
+   "inputs": {
+    "title": "Wave lounge",
+    "project": "Cricket examples",
+    "parts": {
+     "from": "draw.drawings"
+    },
+    "per_page": "6",
+    "table": {
+     "from": "draw.table"
+    },
+    "dimensions": {
+     "from": [
+      "d_seat",
+      "d_tube"
+     ]
+    }
+   }
+  },
+  {
+   "id": "save",
+   "type": "export",
+   "label": "Export",
+   "inputs": {
+    "made": {
+     "from": [
+      "m_ribs",
+      "m_tubes",
+      "m_print",
+      "m_buy"
+     ]
+    },
+    "drawings": {
+     "from": "set"
+    },
+    "name": "Wave lounge"
+   }
+  }
+ ],
+ "groups": [
+  {
+   "name": "Ribs",
+   "nodes": [
+    "rib",
+    "across",
+    "rings",
+    "ribs"
+   ]
+  },
+  {
+   "name": "Tubes, spacers and caps",
+   "nodes": [
+    "frame",
+    "tdir",
+    "tp",
+    "tubes",
+    "sp1",
+    "spp",
+    "spacers",
+    "cap0",
+    "cap1",
+    "ce",
+    "cs",
+    "caps"
+   ]
+  },
+  {
+   "name": "Light and cushions",
+   "nodes": [
+    "glow",
+    "glowc",
+    "c0",
+    "c1",
+    "cp",
+    "cush",
+    "three"
+   ]
+  },
+  {
+   "name": "Workshop",
+   "nodes": [
+    "m_ribs",
+    "m_tubes",
+    "m_print",
+    "m_buy",
+    "draw",
+    "set",
+    "save",
+    "d_seat",
+    "d_tube"
+   ]
+  }
+ ],
+ "blocks": {
+  "my:rib_shape": {
+   "name": "Rib shape",
+   "doc": "The outline of one rib, from a low bench to a canopy that curls over the seat. Written in Ruby.",
+   "nodes": [],
+   "code": "# One rib, standing across the bench at x. lift 0 is a low bench, 1 is the full canopy.\nlift = lift.clamp(0.0, 1.0)\nrise = 70 + (height - seat - 70) * lift\nroot = [depth + 95, seat - 60]\n\n# The spine starts behind the seat, leans back, and curls forward as it gets higher.\nsteps = 28\nfrom = 76.0\nto = 92 + curl * lift\nspine = [[0.0, 0.0]]\nsteps.times do |i|\n  a = (from + (to - from) * ((i + 0.5) / steps)**1.5) * Math::PI / 180\n  spine << [spine.last[0] + Math.cos(a), spine.last[1] + Math.sin(a)]\nend\ntop = spine.map(&:last).max\ngrow = (rise + 60) / top\nspine = spine.map { |y, z| [root[0] + y * grow, root[1] + z * grow] }\n\n# Thick at the seat, thin at the tip.\nwide = spine.each_index.map { |i| s = i.fdiv(steps); 105 - (50 + 12 * lift) * s**0.8 }\nside = spine.each_index.map do |i|\n  a = spine[[i - 1, 0].max]\n  b = spine[[i + 1, steps].min]\n  l = Math.hypot(b[0] - a[0], b[1] - a[1])\n  [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]\nend\nfront = spine.each_index.map { |i| [spine[i][0] + side[i][0] * wide[i], spine[i][1] + side[i][1] * wide[i]] }\nback = spine.each_index.map { |i| [spine[i][0] - side[i][0] * wide[i], spine[i][1] - side[i][1] * wide[i]] }\nr = wide.last\nahead = [side.last[1], -side.last[0]]\nround = (1..5).map do |k|\n  a = k * Math::PI / 6\n  [spine.last[0] + r * (side.last[0] * Math.cos(a) + ahead[0] * Math.sin(a)), spine.last[1] + r * (side.last[1] * Math.cos(a) + ahead[1] * Math.sin(a))]\nend\n\n# From the toe, over the seat, up the front, round the tip and down the back to the heel.\nseat_line = [[70, 0], [38, seat * 0.35], [8, seat * 0.72], [4, seat - 26], [34, seat], [depth * 0.55, seat - 12]]\nup = front.each_with_index.select { |p, i| p[1] > seat + 45 && i.even? }.map(&:first)\ndown = back.reverse.each_with_index.select { |p, i| p[1] > seat - 20 && i.even? }.map(&:first)\nheel = [[root[0] + 92, seat * 0.45], [root[0] + 70, 0]]\nway = seat_line + up + round + down + heel\nline = node('curve_through', points: way.map { |y, z| pt(x, y, z) }, samples: 3).points.map { |p| pt(x, p.y, [p.z, 0].max) }\noutline = polyline(line, closed: true)\n\n# The upper tube goes through every rib that has room for it.\nflat = line.map { |p| [p.y, p.z] }\nroom = flat.map { |y, z| Math.hypot(y - tie.y, z - tie.z) }.min\ninside = flat.zip(flat.rotate).count { |a, b| (a[1] > tie.z) != (b[1] > tie.z) && tie.y < a[0] + (tie.z - a[1]) * (b[0] - a[0]) / (b[1] - a[1]) }.odd?\nheld = inside && room > 42\n\ntip = pt(x, spine[-3][0], spine[-3][1])\nspots = tubes.map { |p| pt(x, p.y, p.z) }\nspots << pt(x, tie.y, tie.z) if held\n{ outline: outline, tip: tip, held: held, spots: spots + [tip], sizes: [tube + 0.5] * spots.size + [lamp + 0.5] }",
+   "inputs": [
+    {
+     "name": "x",
+     "label": "X",
+     "type": "number",
+     "default": 0,
+     "doc": "Place along the bench"
+    },
+    {
+     "name": "lift",
+     "label": "Lift",
+     "type": "number",
+     "default": 0.5,
+     "doc": "0 is a low bench, 1 the full canopy"
+    },
+    {
+     "name": "height",
+     "label": "Height",
+     "type": "number",
+     "default": 2300
+    },
+    {
+     "name": "seat",
+     "label": "Seat",
+     "type": "number",
+     "default": 430
+    },
+    {
+     "name": "depth",
+     "label": "Depth",
+     "type": "number",
+     "default": 500
+    },
+    {
+     "name": "curl",
+     "label": "Curl",
+     "type": "number",
+     "default": 118,
+     "doc": "How far the canopy turns over, in degrees"
+    },
+    {
+     "name": "tubes",
+     "label": "Tubes",
+     "type": "point",
+     "access": "list",
+     "required": true,
+     "doc": "The tubes that go through every rib"
+    },
+    {
+     "name": "tie",
+     "label": "Tie",
+     "type": "point",
+     "required": true,
+     "doc": "The upper tube"
+    },
+    {
+     "name": "tube",
+     "label": "Tube radius",
+     "type": "number",
+     "default": 21.2
+    },
+    {
+     "name": "lamp",
+     "label": "Light radius",
+     "type": "number",
+     "default": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "outline",
+     "label": "Outline",
+     "type": "curve"
+    },
+    {
+     "name": "tip",
+     "label": "Tip",
+     "type": "point",
+     "doc": "Where the light line goes through"
+    },
+    {
+     "name": "held",
+     "label": "Held",
+     "type": "bool",
+     "doc": "There is room for the upper tube"
+    },
+    {
+     "name": "spots",
+     "label": "Spots",
+     "type": "point",
+     "access": "list",
+     "doc": "Centres of the holes"
+    },
+    {
+     "name": "sizes",
+     "label": "Sizes",
+     "type": "number",
+     "access": "list",
+     "doc": "Radii of the holes"
+    }
+   ]
+  },
+  "my:tubes_and_spacers": {
+   "name": "Tubes and spacers",
+   "doc": "Where tubes start and end, and where the spacers between the ribs go. Written in Ruby.",
+   "nodes": [],
+   "code": "# Where the tubes start and end, and one spacer between every two ribs on each of them.\nout = 30\nstarts = []\nends = []\nspacers = []\nrows = tubes.map { |p| [p, xs.each_index.to_a] }\nrows << [tie, held.each_index.select { |i| held[i] }] if held.count(true) > 1\nrows.each do |p, ribs|\n  starts << pt(xs[ribs.first] - thick / 2 - out, p.y, p.z)\n  ends << pt(xs[ribs.last] + thick / 2 + out, p.y, p.z)\n  ribs.each_cons(2) { |a, b| spacers << pt(xs[a] + thick / 2, p.y, p.z) if b == a + 1 }\nend\n{ starts: starts, ends: ends, spacers: spacers }",
+   "inputs": [
+    {
+     "name": "xs",
+     "label": "Ribs",
+     "type": "number",
+     "access": "list",
+     "required": true
+    },
+    {
+     "name": "held",
+     "label": "Held",
+     "type": "bool",
+     "access": "list",
+     "required": true
+    },
+    {
+     "name": "tubes",
+     "label": "Tubes",
+     "type": "point",
+     "access": "list",
+     "required": true
+    },
+    {
+     "name": "tie",
+     "label": "Tie",
+     "type": "point",
+     "required": true
+    },
+    {
+     "name": "thick",
+     "label": "Thick",
+     "type": "number",
+     "default": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "starts",
+     "label": "Starts",
+     "type": "point",
+     "access": "list"
+    },
+    {
+     "name": "ends",
+     "label": "Ends",
+     "type": "point",
+     "access": "list"
+    },
+    {
+     "name": "spacers",
+     "label": "Spacers",
+     "type": "point",
+     "access": "list"
+    }
+   ]
+  }
+ },
+ "states": [
+  {
+   "name": "Two hills",
+   "values": {
+    "wave": {
+     "points": [
+      [
+       0,
+       0.05
+      ],
+      [
+       0.2,
+       0.95
+      ],
+      [
+       0.42,
+       0.2
+      ],
+      [
+       0.58,
+       0.2
+      ],
+      [
+       0.8,
+       1
+      ],
+      [
+       1,
+       0.1
+      ]
+     ]
+    },
+    "long": {
+     "value": 5000
+    },
+    "count": {
+     "value": 42
+    }
+   }
+  },
+  {
+   "name": "Long bench",
+   "values": {
+    "wave": {
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       0.3,
+       0.12
+      ],
+      [
+       0.6,
+       0.05
+      ],
+      [
+       0.85,
+       0.25
+      ],
+      [
+       1,
+       0.05
+      ]
+     ]
+    },
+    "curl": {
+     "value": 60
+    }
+   }
+  },
+  {
+   "name": "Cave",
+   "values": {
+    "wave": {
+     "points": [
+      [
+       0,
+       0.75
+      ],
+      [
+       0.3,
+       1
+      ],
+      [
+       0.7,
+       1
+      ],
+      [
+       1,
+       0.75
+      ]
+     ]
+    },
+    "high": {
+     "value": 2100
+    },
+    "curl": {
+     "value": 140
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,436 @@
+{
+ "name": "Rounded step stool",
+ "doc": "Three steps, two sides with a hand hole, and one radius for all edges. The inner corners of the sides are rounded to match the treads. Set Edge smoothness to 1 for chamfers.",
+ "nodes": [
+  {
+   "id": "width",
+   "type": "slider",
+   "label": "Width",
+   "publish": true,
+   "inputs": {
+    "value": 560,
+    "min": 300,
+    "max": 1200,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "depth",
+   "type": "slider",
+   "label": "Depth",
+   "publish": true,
+   "inputs": {
+    "value": 660,
+    "min": 450,
+    "max": 1000,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "height",
+   "type": "slider",
+   "label": "Height",
+   "publish": true,
+   "inputs": {
+    "value": 660,
+    "min": 450,
+    "max": 900,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "board",
+   "type": "slider",
+   "label": "Board thickness",
+   "publish": true,
+   "inputs": {
+    "value": 36,
+    "min": 20,
+    "max": 60,
+    "step": 2,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "soft",
+   "type": "slider",
+   "label": "Rounding radius",
+   "publish": true,
+   "inputs": {
+    "value": 10,
+    "min": 0,
+    "max": 30,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "steps",
+   "type": "slider",
+   "label": "Edge smoothness (1 = chamfer)",
+   "publish": true,
+   "inputs": {
+    "value": 4,
+    "min": 1,
+    "max": 8,
+    "step": 1
+   }
+  },
+  {
+   "id": "px",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * a",
+    "x": [
+     0,
+     0.2,
+     0.3,
+     0.7,
+     0.8,
+     1,
+     1,
+     0.6667,
+     0.6667,
+     0.3333,
+     0.3333,
+     0
+    ],
+    "a": "@depth"
+   }
+  },
+  {
+   "id": "pz",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * a",
+    "x": [
+     0,
+     0,
+     0.14,
+     0.14,
+     0,
+     0,
+     1,
+     1,
+     0.6667,
+     0.6667,
+     0.3333,
+     0.3333
+    ],
+    "a": "@height"
+   }
+  },
+  {
+   "id": "corner",
+   "type": "point",
+   "inputs": {
+    "x": "@px",
+    "y": 0,
+    "z": "@pz"
+   }
+  },
+  {
+   "id": "outline",
+   "type": "polyline",
+   "label": "Side outline",
+   "inputs": {
+    "points": "@corner",
+    "closed": true
+   }
+  },
+  {
+   "id": "hx",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.833",
+    "x": "@depth"
+   }
+  },
+  {
+   "id": "hz",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.86",
+    "x": "@height"
+   }
+  },
+  {
+   "id": "hold",
+   "type": "point",
+   "inputs": {
+    "x": "@hx",
+    "y": 0,
+    "z": "@hz"
+   }
+  },
+  {
+   "id": "face",
+   "type": "plane",
+   "inputs": {
+    "origin": "@hold",
+    "normal": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "hw",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.17",
+    "x": "@depth"
+   }
+  },
+  {
+   "id": "grip",
+   "type": "rectangle",
+   "label": "Hand hole",
+   "inputs": {
+    "plane": "@face",
+    "width": "@hw",
+    "height": 40,
+    "corner_radius": 19
+   }
+  },
+  {
+   "id": "side",
+   "type": "perforate",
+   "label": "Side",
+   "inputs": {
+    "boundary": "@outline",
+    "holes": [
+     "@grip"
+    ],
+    "thickness": "@board",
+    "centred": true
+   }
+  },
+  {
+   "id": "side_r",
+   "type": "round_edges",
+   "label": "Round the side",
+   "inputs": {
+    "mesh": "@side",
+    "radius": "@soft",
+    "segments": "@steps"
+   }
+  },
+  {
+   "id": "off",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * (y/2 - a*1.2)",
+    "x": [
+     -1,
+     1
+    ],
+    "y": "@width",
+    "a": "@board"
+   }
+  },
+  {
+   "id": "spot",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": "@off",
+    "z": 0
+   }
+  },
+  {
+   "id": "sides",
+   "type": "place",
+   "inputs": {
+    "shape": "@side_r",
+    "planes": "@spot"
+   }
+  },
+  {
+   "id": "tx",
+   "type": "formula",
+   "inputs": {
+    "formula": "(x + 0.5) * a / 3 - 12",
+    "x": [
+     0,
+     1,
+     2
+    ],
+    "a": "@depth"
+   }
+  },
+  {
+   "id": "tz",
+   "type": "formula",
+   "inputs": {
+    "formula": "(x + 1) * a / 3",
+    "x": [
+     0,
+     1,
+     2
+    ],
+    "a": "@height"
+   }
+  },
+  {
+   "id": "seat",
+   "type": "point",
+   "inputs": {
+    "x": "@tx",
+    "y": 0,
+    "z": "@tz"
+   }
+  },
+  {
+   "id": "tw",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / 3 + 24",
+    "x": "@depth"
+   }
+  },
+  {
+   "id": "tread",
+   "type": "box",
+   "label": "Tread",
+   "inputs": {
+    "width": "@tw",
+    "depth": "@width",
+    "height": "@board"
+   }
+  },
+  {
+   "id": "tread_r",
+   "type": "round_edges",
+   "label": "Round the tread",
+   "inputs": {
+    "mesh": "@tread",
+    "radius": "@soft",
+    "segments": "@steps"
+   }
+  },
+  {
+   "id": "treads",
+   "type": "place",
+   "inputs": {
+    "shape": "@tread_r",
+    "planes": "@seat"
+   }
+  },
+  {
+   "id": "rl",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - 2.4*a - a",
+    "x": "@width",
+    "a": "@board"
+   }
+  },
+  {
+   "id": "rx",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.94",
+    "x": "@depth"
+   }
+  },
+  {
+   "id": "rz",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.5",
+    "x": "@height"
+   }
+  },
+  {
+   "id": "rs",
+   "type": "point",
+   "inputs": {
+    "x": [
+     "@rx",
+     "@mid"
+    ],
+    "y": 0,
+    "z": [
+     "@rz",
+     "@low"
+    ]
+   }
+  },
+  {
+   "id": "mid",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.5",
+    "x": "@depth"
+   }
+  },
+  {
+   "id": "low",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.2",
+    "x": "@height"
+   }
+  },
+  {
+   "id": "rail",
+   "type": "box",
+   "label": "Rail",
+   "inputs": {
+    "width": "@board",
+    "depth": "@rl",
+    "height": 90
+   }
+  },
+  {
+   "id": "rail_r",
+   "type": "round_edges",
+   "label": "Round the rail",
+   "inputs": {
+    "mesh": "@rail",
+    "radius": "@soft",
+    "segments": "@steps"
+   }
+  },
+  {
+   "id": "rails",
+   "type": "place",
+   "inputs": {
+    "shape": "@rail_r",
+    "planes": "@rs"
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@sides",
+    "name": "Sides",
+    "material": "#b9824f"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@treads",
+    "name": "Treads",
+    "material": "#e2c494"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": "@rails",
+    "name": "Rails",
+    "material": "#b9824f"
+   }
+  }
+ ]
+}

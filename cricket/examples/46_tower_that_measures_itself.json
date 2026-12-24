@@ -1,0 +1,263 @@
+{
+ "cricket": 1,
+ "name": "Tower that measures itself",
+ "doc": "A twisted tower with a sign in front that tells its real height, number of floors and floor area. Change a slider and the sign follows.",
+ "nodes": [
+  {
+   "id": "w",
+   "type": "slider",
+   "label": "Width",
+   "publish": true,
+   "inputs": {
+    "value": 18000,
+    "min": 8000,
+    "max": 40000,
+    "step": 500,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "d",
+   "type": "slider",
+   "label": "Depth",
+   "publish": true,
+   "inputs": {
+    "value": 18000,
+    "min": 8000,
+    "max": 40000,
+    "step": 500,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "h",
+   "type": "slider",
+   "label": "Height",
+   "publish": true,
+   "inputs": {
+    "value": 60000,
+    "min": 15000,
+    "max": 150000,
+    "step": 500,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "floor",
+   "type": "slider",
+   "label": "Highest storey",
+   "publish": true,
+   "inputs": {
+    "value": 3500,
+    "min": 2600,
+    "max": 6000,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "turn",
+   "type": "slider",
+   "label": "Twist",
+   "publish": true,
+   "inputs": {
+    "value": 120,
+    "min": -360,
+    "max": 360,
+    "step": 5,
+    "unit": "deg"
+   }
+  },
+  {
+   "id": "belly",
+   "type": "slider",
+   "label": "Belly",
+   "publish": true,
+   "inputs": {
+    "value": 0.25,
+    "min": -0.5,
+    "max": 0.8,
+    "step": 0.05
+   }
+  },
+  {
+   "id": "mass",
+   "type": "box",
+   "inputs": {
+    "width": "@w",
+    "depth": "@d",
+    "height": "@h"
+   }
+  },
+  {
+   "id": "swell",
+   "type": "ready_reshape",
+   "label": "Swell",
+   "inputs": {
+    "geometry": "@mass",
+    "how": "belly",
+    "a": "@belly",
+    "divide": 32
+   }
+  },
+  {
+   "id": "shape",
+   "type": "ready_reshape",
+   "label": "Twist",
+   "inputs": {
+    "geometry": "@swell",
+    "how": "twist",
+    "a": "@turn",
+    "divide": 32
+   }
+  },
+  {
+   "id": "count",
+   "type": "ready_formula",
+   "label": "Number of storeys",
+   "inputs": {
+    "formula": "number of steps",
+    "a": "@h",
+    "b": "@floor"
+   }
+  },
+  {
+   "id": "storey",
+   "type": "formula",
+   "label": "Storey height",
+   "inputs": {
+    "formula": "x / y",
+    "x": "@h",
+    "y": "@count"
+   }
+  },
+  {
+   "id": "cuts",
+   "type": "contour",
+   "label": "Floor edges",
+   "inputs": {
+    "geometry": "@shape",
+    "spacing": "@storey"
+   }
+  },
+  {
+   "id": "slab",
+   "type": "extrude",
+   "label": "Floors",
+   "inputs": {
+    "curve": "@cuts.curves",
+    "height": 300
+   }
+  },
+  {
+   "id": "clean",
+   "type": "soften",
+   "label": "Only real corners",
+   "inputs": {
+    "mesh": "@slab",
+    "angle": 20
+   }
+  },
+  {
+   "id": "area",
+   "type": "quantity",
+   "label": "Floor area",
+   "inputs": {
+    "geometry": "@cuts.curves",
+    "what": "area",
+    "unit": "m"
+   }
+  },
+  {
+   "id": "size",
+   "type": "size_of",
+   "label": "Real size",
+   "inputs": {
+    "geometry": "@shape"
+   }
+  },
+  {
+   "id": "tall",
+   "type": "ready_formula",
+   "label": "Height in metres",
+   "inputs": {
+    "formula": "percent of",
+    "a": 0.1,
+    "b": "@size.height"
+   }
+  },
+  {
+   "id": "sign",
+   "type": "text_with_numbers",
+   "label": "Sign",
+   "inputs": {
+    "text": "{a} m high, {b} floors, {c} m² of floors and roof",
+    "a": "@tall",
+    "b": "@count",
+    "c": "@area.total",
+    "decimals": 0
+   }
+  },
+  {
+   "id": "front",
+   "type": "formula",
+   "label": "In front of the tower",
+   "inputs": {
+    "formula": "-(x + 9000)",
+    "x": "@w"
+   }
+  },
+  {
+   "id": "spot",
+   "type": "point",
+   "label": "Place of the sign",
+   "inputs": {
+    "x": 0,
+    "y": "@front",
+    "z": 0
+   }
+  },
+  {
+   "id": "letters",
+   "type": "label",
+   "label": "Letters",
+   "inputs": {
+    "planes": [
+     "@spot"
+    ],
+    "text": [
+     "@sign"
+    ],
+    "height": 1800
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@clean",
+    "name": "Floors",
+    "material": "#e9e4da"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@shape",
+    "name": "Glass",
+    "material": "#8fb6c9",
+    "see_through": 55
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": "@letters.lines",
+    "name": "Sign",
+    "material": "#2b3640"
+   }
+  }
+ ]
+}

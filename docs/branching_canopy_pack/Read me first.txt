@@ -1,0 +1,26 @@
+﻿Branching canopy
+================
+
+140 pieces, 22 different parts. All sizes are in mm.
+
+What is in this folder
+  3D print/14 Fork (4x).stl
+  3D print/15 Shoe A (4x).stl
+  3D print/16 Shoe B (4x).stl
+  3D print/17 Shoe C (4x).stl
+  3D print/18 Shoe D (4x).stl
+  3D print/19 Foot (4x).stl
+  3D print/All parts.3mf
+  Cutting/18 mm Birch plywood sheet 1.dxf
+  Cutting/18 mm Birch plywood sheet 2.dxf
+  Cutting/18 mm Birch plywood sheet 3.dxf
+  Drawings.pdf
+  Parts list.csv
+  Saw list/Round 40 mm Oak rod.csv
+  Saw list/Round 56 mm Oak rod.csv
+
+Cutting files: CUT (red) is cut, ENGRAVE (blue) is only marked, SHEET (grey) is the edge of the sheet and must not be cut.
+The outlines have the true size: the machine must correct for the width of its cut.
+
+Look at these first
+  - The finer shapes could not be worked out, so the files for printing and CAD have the shapes as you see them.

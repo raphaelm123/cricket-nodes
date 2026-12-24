@@ -1,0 +1,289 @@
+{
+ "name": "Picture screen",
+ "doc": "A metal screen whose holes show a picture. Press Choose picture in Entity Info, or drop a photo on the Picture node. Step back to see it.",
+ "nodes": [
+  {
+   "id": "width",
+   "type": "slider",
+   "label": "Width",
+   "publish": true,
+   "inputs": {
+    "value": 3000,
+    "min": 1000,
+    "max": 6000,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "gap",
+   "type": "slider",
+   "label": "Hole spacing",
+   "publish": true,
+   "inputs": {
+    "value": 50,
+    "min": 25,
+    "max": 120,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "bridge",
+   "type": "slider",
+   "label": "Metal between holes",
+   "publish": true,
+   "inputs": {
+    "value": 5,
+    "min": 2,
+    "max": 20,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "step",
+   "type": "formula",
+   "label": "At most 80 holes across",
+   "inputs": {
+    "formula": "max(a, x / 80)",
+    "a": "@gap",
+    "x": "@width"
+   }
+  },
+  {
+   "id": "photo",
+   "type": "picture",
+   "label": "Picture",
+   "inputs": {
+    "soften": 0
+   }
+  },
+  {
+   "id": "fade",
+   "type": "curve_map",
+   "label": "Hole size by light",
+   "publish": true,
+   "inputs": {
+    "x": "@at.brightness",
+    "points": [
+     [
+      0,
+      0.14
+     ],
+     [
+      0.5,
+      0.55
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "height",
+   "type": "formula",
+   "label": "Height",
+   "inputs": {
+    "formula": "x / a",
+    "x": "@width",
+    "a": "@photo.ratio"
+   }
+  },
+  {
+   "id": "nx",
+   "type": "formula",
+   "inputs": {
+    "formula": "floor((x - 0.5*a) / a)",
+    "x": "@width",
+    "a": "@step"
+   }
+  },
+  {
+   "id": "ny",
+   "type": "formula",
+   "inputs": {
+    "formula": "floor((x - 0.3*a) / (a * 0.866))",
+    "x": "@height",
+    "a": "@step"
+   }
+  },
+  {
+   "id": "cells",
+   "type": "hex_grid",
+   "label": "Places for holes",
+   "inputs": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x": [
+      1,
+      0,
+      0
+     ],
+     "y": [
+      0,
+      0,
+      1
+     ]
+    },
+    "columns": "@nx",
+    "rows": "@ny",
+    "size": "@step"
+   }
+  },
+  {
+   "id": "at",
+   "type": "picture_at",
+   "label": "Light at every hole",
+   "inputs": {
+    "picture": "@photo.picture",
+    "points": "@cells.centres",
+    "fit": "stretch",
+    "facing": "front"
+   }
+  },
+  {
+   "id": "r",
+   "type": "formula",
+   "label": "Radius of the holes",
+   "inputs": {
+    "formula": "max(1.2, (x - a) / 2 * y)",
+    "x": "@step",
+    "a": "@bridge",
+    "y": "@fade.y"
+   }
+  },
+  {
+   "id": "spots",
+   "type": "plane",
+   "inputs": {
+    "origin": "@cells.centres",
+    "normal": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "holes",
+   "type": "circle",
+   "inputs": {
+    "plane": "@spots",
+    "radius": "@r",
+    "segments": 10
+   }
+  },
+  {
+   "id": "edge",
+   "type": "bounding_box",
+   "inputs": {
+    "geometry": "@cells.cells",
+    "margin": 20
+   }
+  },
+  {
+   "id": "face",
+   "type": "plane",
+   "inputs": {
+    "origin": "@edge.centre",
+    "normal": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "size",
+   "type": "point_parts",
+   "inputs": {
+    "point": "@edge.size"
+   }
+  },
+  {
+   "id": "board",
+   "type": "rectangle",
+   "inputs": {
+    "plane": "@face",
+    "width": "@size.x",
+    "height": "@size.z"
+   }
+  },
+  {
+   "id": "sheet",
+   "type": "perforate",
+   "label": "Sheet with holes",
+   "inputs": {
+    "boundary": "@board",
+    "holes": "@holes",
+    "thickness": 4
+   }
+  },
+  {
+   "id": "fx",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 50",
+    "x": "@size.x"
+   }
+  },
+  {
+   "id": "fz",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 50",
+    "x": "@size.z"
+   }
+  },
+  {
+   "id": "rim",
+   "type": "rectangle",
+   "inputs": {
+    "plane": "@face",
+    "width": "@fx",
+    "height": "@fz"
+   }
+  },
+  {
+   "id": "bar",
+   "type": "rectangle",
+   "inputs": {
+    "width": 50,
+    "height": 50
+   }
+  },
+  {
+   "id": "frame",
+   "type": "sweep",
+   "inputs": {
+    "profile": "@bar",
+    "path": "@rim"
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@sheet",
+    "name": "Screen",
+    "material": "#3b4046"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@frame",
+    "name": "Frame",
+    "material": "#23262a"
+   }
+  }
+ ]
+}

@@ -1,0 +1,251 @@
+{
+ "name": "Trees from a table",
+ "doc": "Places, sizes and colours come from a table. Drop your own Excel or CSV file on the canvas and wire it in, or choose another file on the table node.",
+ "nodes": [
+  {
+   "id": "t",
+   "type": "table_file",
+   "inputs": {
+    "data": {
+     "rows": [
+      [
+       "Name",
+       "X",
+       "Y",
+       "Trunk height",
+       "Crown",
+       "Colour"
+      ],
+      [
+       "Oak",
+       "0",
+       "0",
+       "900 mm",
+       "1250",
+       "#8f3b22"
+      ],
+      [
+       "Birch",
+       "1500",
+       "300",
+       "1600 mm",
+       "750",
+       "#cf9d63"
+      ],
+      [
+       "Pine",
+       "3000",
+       "-300",
+       "2200 mm",
+       "900",
+       "#3d6b46"
+      ],
+      [
+       "Maple",
+       "4500",
+       "400",
+       "1300 mm",
+       "1200",
+       "#c8693a"
+      ],
+      [
+       "Willow",
+       "6000",
+       "-200",
+       "700 mm",
+       "1550",
+       "#7d9f55"
+      ]
+     ]
+    },
+    "name": "trees.xlsx"
+   },
+   "label": "Table of trees"
+  },
+  {
+   "id": "x",
+   "type": "table_column",
+   "inputs": {
+    "rows": "@t.rows",
+    "headings": "@t.headings",
+    "column": "x"
+   },
+   "label": "X"
+  },
+  {
+   "id": "y",
+   "type": "table_column",
+   "inputs": {
+    "rows": "@t.rows",
+    "headings": "@t.headings",
+    "column": "y"
+   },
+   "label": "Y"
+  },
+  {
+   "id": "h",
+   "type": "table_column",
+   "inputs": {
+    "rows": "@t.rows",
+    "headings": "@t.headings",
+    "column": "Trunk height"
+   },
+   "label": "Trunk height"
+  },
+  {
+   "id": "c",
+   "type": "table_column",
+   "inputs": {
+    "rows": "@t.rows",
+    "headings": "@t.headings",
+    "column": "Crown"
+   },
+   "label": "Crown"
+  },
+  {
+   "id": "k",
+   "type": "table_column",
+   "inputs": {
+    "rows": "@t.rows",
+    "headings": "@t.headings",
+    "column": "Colour"
+   },
+   "label": "Colour"
+  },
+  {
+   "id": "name",
+   "type": "table_column",
+   "inputs": {
+    "rows": "@t.rows",
+    "headings": "@t.headings",
+    "column": "0"
+   },
+   "label": "Name"
+  },
+  {
+   "id": "p",
+   "type": "point",
+   "inputs": {
+    "x": "@x.numbers",
+    "y": "@y.numbers"
+   }
+  },
+  {
+   "id": "trunk",
+   "type": "cylinder",
+   "inputs": {
+    "radius": 60,
+    "height": 1
+   }
+  },
+  {
+   "id": "sz",
+   "type": "vector",
+   "inputs": {
+    "x": 1,
+    "y": 1,
+    "z": "@h.numbers"
+   }
+  },
+  {
+   "id": "trunks",
+   "type": "place",
+   "inputs": {
+    "shape": "@trunk",
+    "planes": "@p",
+    "scale": "@sz"
+   }
+  },
+  {
+   "id": "top",
+   "type": "point",
+   "inputs": {
+    "x": "@x.numbers",
+    "y": "@y.numbers",
+    "z": "@h.numbers"
+   }
+  },
+  {
+   "id": "cs",
+   "type": "formula",
+   "inputs": {
+    "formula": "x / 1000",
+    "x": "@c.numbers"
+   }
+  },
+  {
+   "id": "ball",
+   "type": "sphere",
+   "inputs": {
+    "radius": 500
+   }
+  },
+  {
+   "id": "crowns",
+   "type": "place",
+   "inputs": {
+    "shape": "@ball",
+    "planes": "@top",
+    "scale": "@cs",
+    "colours": "@k.text"
+   }
+  },
+  {
+   "id": "lp",
+   "type": "point",
+   "inputs": {
+    "x": "@x.numbers",
+    "y": -1500
+   }
+  },
+  {
+   "id": "caps",
+   "type": "replace_text",
+   "inputs": {
+    "text": "@name.text",
+    "capitals": "ALL CAPITALS"
+   }
+  },
+  {
+   "id": "lab",
+   "type": "label",
+   "inputs": {
+    "planes": "@lp",
+    "text": "@caps.text",
+    "height": 250
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@trunks",
+    "name": "Trunks",
+    "material": "#6b4226"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@crowns",
+    "name": "Crowns"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": "@lab",
+    "name": "Names"
+   }
+  },
+  {
+   "id": "note1",
+   "type": "note",
+   "inputs": {
+    "text": "Every row of the table is one tree.\nAdd a row in Excel, choose the file again,\nand there is one more."
+   }
+  }
+ ]
+}

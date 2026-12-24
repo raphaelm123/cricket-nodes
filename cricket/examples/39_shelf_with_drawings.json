@@ -1,0 +1,786 @@
+{
+  "cricket": 1,
+  "name": "Shelf with drawings",
+  "doc": "A shelf that comes with its workshop drawings, parts list and cutting sheets. Press Export in Entity Info to save everything in one folder.",
+  "nodes": [
+    {
+      "id": "wide",
+      "type": "slider",
+      "label": "Width",
+      "publish": true,
+      "inputs": {
+        "value": 900,
+        "min": 400,
+        "max": 1800,
+        "step": 10,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "high",
+      "type": "slider",
+      "label": "Height",
+      "publish": true,
+      "inputs": {
+        "value": 1100,
+        "min": 500,
+        "max": 2200,
+        "step": 10,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "deep",
+      "type": "slider",
+      "label": "Depth",
+      "publish": true,
+      "inputs": {
+        "value": 300,
+        "min": 200,
+        "max": 500,
+        "step": 5,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "thick",
+      "type": "slider",
+      "label": "Board thickness",
+      "publish": true,
+      "inputs": {
+        "value": 18,
+        "min": 9,
+        "max": 30,
+        "step": 1,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "count",
+      "type": "slider",
+      "label": "Shelves",
+      "publish": true,
+      "inputs": {
+        "value": 4,
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "unit": ""
+      }
+    },
+    {
+      "id": "h2",
+      "type": "formula",
+      "inputs": {
+        "formula": "a - 80",
+        "a": {
+          "from": "high"
+        }
+      }
+    },
+    {
+      "id": "d2",
+      "type": "formula",
+      "inputs": {
+        "formula": "a - 80",
+        "a": {
+          "from": "deep"
+        }
+      }
+    },
+    {
+      "id": "p0",
+      "type": "point",
+      "inputs": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "id": "p1",
+      "type": "point",
+      "inputs": {
+        "x": {
+          "from": "high"
+        },
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "id": "p2",
+      "type": "point",
+      "inputs": {
+        "x": {
+          "from": "high"
+        },
+        "y": {
+          "from": "d2"
+        },
+        "z": 0
+      }
+    },
+    {
+      "id": "p3",
+      "type": "point",
+      "inputs": {
+        "x": {
+          "from": "h2"
+        },
+        "y": {
+          "from": "deep"
+        },
+        "z": 0
+      }
+    },
+    {
+      "id": "p4",
+      "type": "point",
+      "inputs": {
+        "x": 0,
+        "y": {
+          "from": "deep"
+        },
+        "z": 0
+      }
+    },
+    {
+      "id": "side_c",
+      "type": "polyline",
+      "inputs": {
+        "points": {
+          "from": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ]
+        },
+        "closed": true
+      }
+    },
+    {
+      "id": "step",
+      "type": "formula",
+      "inputs": {
+        "formula": "(a - 160) / (b - 1)",
+        "a": {
+          "from": "high"
+        },
+        "b": {
+          "from": "count"
+        }
+      }
+    },
+    {
+      "id": "lev",
+      "type": "series",
+      "label": "Shelf heights",
+      "inputs": {
+        "start": 60,
+        "step": {
+          "from": "step"
+        },
+        "count": {
+          "from": "count"
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "type": "formula",
+      "inputs": {
+        "formula": "a * 0.2",
+        "a": {
+          "from": "deep"
+        }
+      }
+    },
+    {
+      "id": "y2",
+      "type": "formula",
+      "inputs": {
+        "formula": "a * 0.8",
+        "a": {
+          "from": "deep"
+        }
+      }
+    },
+    {
+      "id": "b1",
+      "type": "point",
+      "inputs": {
+        "x": {
+          "from": "lev"
+        },
+        "y": {
+          "from": "y1"
+        },
+        "z": 0
+      }
+    },
+    {
+      "id": "b2",
+      "type": "point",
+      "inputs": {
+        "x": {
+          "from": "lev"
+        },
+        "y": {
+          "from": "y2"
+        },
+        "z": 0
+      }
+    },
+    {
+      "id": "gx",
+      "type": "formula",
+      "inputs": {
+        "formula": "a - 50",
+        "a": {
+          "from": "high"
+        }
+      }
+    },
+    {
+      "id": "gy",
+      "type": "formula",
+      "inputs": {
+        "formula": "a * 0.4",
+        "a": {
+          "from": "deep"
+        }
+      }
+    },
+    {
+      "id": "g",
+      "type": "point",
+      "inputs": {
+        "x": {
+          "from": "gx"
+        },
+        "y": {
+          "from": "gy"
+        },
+        "z": 0
+      }
+    },
+    {
+      "id": "hb1",
+      "type": "circle",
+      "label": "Screw holes, front",
+      "inputs": {
+        "plane": {
+          "from": "b1"
+        },
+        "radius": 3,
+        "segments": 32
+      }
+    },
+    {
+      "id": "hb2",
+      "type": "circle",
+      "label": "Screw holes, back",
+      "inputs": {
+        "plane": {
+          "from": "b2"
+        },
+        "radius": 3,
+        "segments": 32
+      }
+    },
+    {
+      "id": "hg",
+      "type": "circle",
+      "label": "Hole for the bar",
+      "inputs": {
+        "plane": {
+          "from": "g"
+        },
+        "radius": 12.5,
+        "segments": 48
+      }
+    },
+    {
+      "id": "side",
+      "type": "slab",
+      "label": "Side board",
+      "inputs": {
+        "curve": {
+          "from": "side_c"
+        },
+        "thickness": {
+          "from": "thick"
+        },
+        "holes": {
+          "from": [
+            "hb1",
+            "hb2",
+            "hg"
+          ]
+        },
+        "place": "above"
+      }
+    },
+    {
+      "id": "up",
+      "type": "rotate",
+      "label": "Stood up",
+      "inputs": {
+        "geometry": {
+          "from": "side"
+        },
+        "angle": -90,
+        "axis": [0, 1, 0],
+        "centre": [0, 0, 0]
+      }
+    },
+    {
+      "id": "x1",
+      "type": "point",
+      "inputs": {
+        "x": {
+          "from": "thick"
+        },
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "id": "x2",
+      "type": "point",
+      "inputs": {
+        "x": {
+          "from": "wide"
+        },
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "id": "left",
+      "type": "move",
+      "label": "Left side",
+      "inputs": {
+        "geometry": {
+          "from": "up"
+        },
+        "by": {
+          "from": "x1"
+        }
+      }
+    },
+    {
+      "id": "right",
+      "type": "move",
+      "label": "Right side",
+      "inputs": {
+        "geometry": {
+          "from": "up"
+        },
+        "by": {
+          "from": "x2"
+        }
+      }
+    },
+    {
+      "id": "in",
+      "type": "formula",
+      "inputs": {
+        "formula": "a - 2 * b",
+        "a": {
+          "from": "wide"
+        },
+        "b": {
+          "from": "thick"
+        }
+      }
+    },
+    {
+      "id": "hd",
+      "type": "formula",
+      "inputs": {
+        "formula": "a / 2",
+        "a": {
+          "from": "deep"
+        }
+      }
+    },
+    {
+      "id": "mx",
+      "type": "formula",
+      "inputs": {
+        "formula": "a / 2",
+        "a": {
+          "from": "wide"
+        }
+      }
+    },
+    {
+      "id": "sp",
+      "type": "point",
+      "inputs": {
+        "x": {
+          "from": "mx"
+        },
+        "y": {
+          "from": "hd"
+        },
+        "z": {
+          "from": "lev"
+        }
+      }
+    },
+    {
+      "id": "bz",
+      "type": "formula",
+      "inputs": {
+        "formula": "-a / 2",
+        "a": {
+          "from": "thick"
+        }
+      }
+    },
+    {
+      "id": "sh",
+      "type": "box",
+      "label": "Shelf",
+      "inputs": {
+        "width": {
+          "from": "in"
+        },
+        "depth": {
+          "from": "deep"
+        },
+        "height": {
+          "from": "thick"
+        },
+        "plane": {
+          "from": "low"
+        }
+      }
+    },
+    {
+      "id": "low",
+      "type": "point",
+      "inputs": {
+        "x": 0,
+        "y": 0,
+        "z": {
+          "from": "bz"
+        }
+      }
+    },
+    {
+      "id": "shelves",
+      "type": "place",
+      "label": "Shelves",
+      "inputs": {
+        "shape": {
+          "from": "sh"
+        },
+        "planes": {
+          "from": "sp"
+        }
+      }
+    },
+    {
+      "id": "bar0",
+      "type": "point",
+      "inputs": {
+        "x": 0,
+        "y": {
+          "from": "gy"
+        },
+        "z": {
+          "from": "gx"
+        }
+      }
+    },
+    {
+      "id": "barp",
+      "type": "plane",
+      "label": "Along the width",
+      "inputs": {
+        "origin": {
+          "from": "bar0"
+        },
+        "normal": [1, 0, 0]
+      }
+    },
+    {
+      "id": "bar",
+      "type": "cylinder",
+      "label": "Bar",
+      "inputs": {
+        "plane": {
+          "from": "barp"
+        },
+        "radius": 12.5,
+        "height": {
+          "from": "wide"
+        },
+        "sides": 48
+      }
+    },
+    {
+      "id": "sides",
+      "type": "how_made",
+      "label": "How the sides are made",
+      "inputs": {
+        "parts": {
+          "from": [
+            "left",
+            "right"
+          ]
+        },
+        "way": "cut from sheet",
+        "name": "Side board",
+        "material": "Birch plywood"
+      }
+    },
+    {
+      "id": "boards",
+      "type": "how_made",
+      "label": "How the shelves are made",
+      "inputs": {
+        "parts": {
+          "from": "shelves"
+        },
+        "way": "cut from sheet",
+        "name": "Shelf",
+        "material": "Birch plywood"
+      }
+    },
+    {
+      "id": "bars",
+      "type": "how_made",
+      "label": "How the bar is made",
+      "inputs": {
+        "parts": {
+          "from": "bar"
+        },
+        "way": "saw to length",
+        "name": "Bar",
+        "material": "Steel"
+      }
+    },
+    {
+      "id": "d_bay",
+      "type": "dimension",
+      "label": "Between two shelves",
+      "inputs": {
+        "of": {
+          "from": "shelves"
+        },
+        "direction": "height (z)",
+        "link": {
+          "points": [
+            {
+              "piece": 0,
+              "kind": "corner",
+              "low": [0.0, 0.0, 18.0],
+              "high": [864.0, 300.0, 0.0],
+              "at": [18.0, 0.0, 69.0]
+            },
+            {
+              "piece": 1,
+              "kind": "corner",
+              "low": [0.0, 0.0, 18.0],
+              "high": [864.0, 300.0, 0.0],
+              "at": [18.0, 0.0, 382.3333]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d_bar",
+      "type": "dimension",
+      "label": "Height of the bar",
+      "inputs": {
+        "of": {
+          "from": "left"
+        },
+        "direction": "height (z)",
+        "view": "side",
+        "link": {
+          "points": [
+            {
+              "piece": 0,
+              "kind": "corner",
+              "low": [0.0, 0.0, 0.0],
+              "high": [18.0, 300.0, 1100.0],
+              "at": [0.0, 0.0, 0.0]
+            },
+            {
+              "piece": 0,
+              "kind": "centre",
+              "low": [0.0, 120.0, 1050.0],
+              "high": [18.0, 180.0, 50.0],
+              "at": [0.0, 120.0, 1050.0]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d_in",
+      "type": "dimension",
+      "label": "Clear width",
+      "inputs": {
+        "of": {
+          "from": "shelves"
+        },
+        "text": "<> clear",
+        "link": {
+          "points": [
+            {
+              "piece": 0,
+              "kind": "corner",
+              "low": [0.0, 0.0, 18.0],
+              "high": [864.0, 300.0, 0.0],
+              "at": [18.0, 0.0, 69.0]
+            },
+            {
+              "piece": 0,
+              "kind": "corner",
+              "low": [864.0, 0.0, 18.0],
+              "high": [0.0, 300.0, 0.0],
+              "at": [882.0, 0.0, 69.0]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "draw",
+      "type": "part_drawings",
+      "label": "Part drawings",
+      "inputs": {
+        "made": {
+          "from": [
+            "sides",
+            "boards",
+            "bars"
+          ]
+        },
+        "dimensions": {
+          "from": [
+            "d_bar"
+          ]
+        }
+      }
+    },
+    {
+      "id": "set",
+      "type": "drawing_set",
+      "label": "Drawings",
+      "inputs": {
+        "title": "Shelf",
+        "project": "Cricket examples",
+        "section": true,
+        "parts": {
+          "from": "draw.drawings"
+        },
+        "table": {
+          "from": "draw.table"
+        },
+        "saved": true,
+        "dimensions": {
+          "from": [
+            "d_bay",
+            "d_bar",
+            "d_in"
+          ]
+        }
+      }
+    },
+    {
+      "id": "save",
+      "type": "export",
+      "label": "Export",
+      "inputs": {
+        "made": {
+          "from": [
+            "sides",
+            "boards",
+            "bars"
+          ]
+        },
+        "drawings": {
+          "from": "set"
+        },
+        "name": "Shelf"
+      }
+    },
+    {
+      "id": "o1",
+      "type": "output",
+      "inputs": {
+        "geometry": {
+          "from": [
+            "left",
+            "right"
+          ]
+        },
+        "name": "Side boards",
+        "material": "#c99a5b"
+      }
+    },
+    {
+      "id": "o2",
+      "type": "output",
+      "inputs": {
+        "geometry": {
+          "from": "shelves"
+        },
+        "name": "Shelves",
+        "material": "#dcb479"
+      }
+    },
+    {
+      "id": "o3",
+      "type": "output",
+      "inputs": {
+        "geometry": {
+          "from": "bar"
+        },
+        "name": "Bar",
+        "material": "#3b4652"
+      }
+    }
+  ],
+  "states": [
+    {
+      "name": "Tall",
+      "values": {
+        "wide": {
+          "value": 600
+        },
+        "high": {
+          "value": 1800
+        },
+        "count": {
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "Sideboard",
+      "values": {
+        "wide": {
+          "value": 1600
+        },
+        "high": {
+          "value": 700
+        },
+        "count": {
+          "value": 3
+        }
+      }
+    }
+  ]
+}

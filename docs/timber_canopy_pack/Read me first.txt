@@ -1,0 +1,30 @@
+﻿Timber canopy
+=============
+
+103 pieces, 33 different parts. All sizes are in mm.
+
+What is in this folder
+  Drawings.pdf
+  Parts list.csv
+  Saw list/121.5 x 22 mm Larch.csv
+  Saw list/150 x 150 mm Oak.csv
+  Saw list/180 x 80 mm Larch, glued.csv
+  Saw list/90 x 60 mm Oak.csv
+  Saw list/Round 16 mm Oak dowel.csv
+
+
+Look at these first
+  - 1 Beam A A has a half lap between tilted timbers and a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 2 Beam A B has a half lap between tilted timbers and a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 3 Beam A C has a half lap between tilted timbers and a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 4 Beam B A has a half lap between tilted timbers, which a BTLx file cannot say. It is not in that file.
+  - 5 Beam B B has a half lap between tilted timbers, which a BTLx file cannot say. It is not in that file.
+  - 6 Beam B C has a half lap between tilted timbers, which a BTLx file cannot say. It is not in that file.
+  - 7 Post A has a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 8 Post B has a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 9 Brace A has a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 10 Brace B has a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 11 Brace C has a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 12 Brace D has a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 13 Brace E has a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.
+  - 14 Brace F has a tenon along a slanted timber, which a BTLx file cannot say. It is not in that file. Set Slanted tenons to square to the shoulder.

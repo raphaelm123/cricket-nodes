@@ -1,0 +1,266 @@
+# frozen_string_literal: true
+
+# Stands in for SketchUp so the canvas can be used and tested in a browser.
+#   ruby tools/dev_server.rb [port] [extra folder with recipes]
+# Serves cricket/ui and answers POST /rpc with the real engine. Nothing is written to disk.
+require 'json'
+require 'socket'
+require_relative '../cricket/engine'
+
+module Cricket
+  # The host side of the canvas protocol (docs/CONTRACT.md) without SketchUp.
+  class DevHost
+    def initialize(folders)
+      @folders = folders
+      @evaluator = Evaluator.new
+      @docs = {} # ref => recipe as plain data
+      @ref = nil
+      @count = 0
+      @rev = 0
+    end
+
+    # The Fabrication pack window, for the recipe that is open. 'recipe' picks an example. Saving only says what would be saved.
+    def pack(msg)
+      case msg['t']
+      when 'ready', 'again'
+        call('t' => 'example', 'id' => msg['recipe'] || '39_shelf_with_drawings') if msg['recipe'] || !@ref
+        @docs[@ref = next_ref] = { 'cricket' => 1, 'name' => 'Empty', 'nodes' => [] } if msg['recipe'] && !examples[msg['recipe']]
+        @pack = nil
+        g = Graph.load(@docs[@ref])
+        r = Evaluator.new.run(g)
+        @drawn = g
+        @pack = FabricationPack.new(r.parts, g.name)
+      when 'options' then @pack.update(msg['options'])
+      when 'nodes'
+        g = Graph.load(@docs[@ref])
+        id, made = Workshop.place(g, Evaluator.new.run(g), @pack)
+        @docs[@ref] = g.to_h if made
+        return [{ t: 'cancelled', text: made ? 'The nodes are on the canvas. Press Save everything on the Export node.' : "This recipe already has the node '#{g[id].title}'. Its button saves everything." }]
+      when 'preview' then return [{ t: 'preview' }.merge(@pack.preview)]
+      when 'save'
+        @pack.refine(Finer.shapes(@drawn, Context.new)) if @pack.finer?
+        return [{ t: 'saved', folder: "C:\\Workshop\\#{@pack.title} pack", files: ['Read me first.txt'] + @pack.files.keys, notes: @pack.told.uniq }]
+      end
+      [{ t: 'pack', drawings: true }.merge(@pack.to_h)]
+    rescue CricketError => e
+      [{ t: @pack ? 'wrong' : 'stop', text: e.message }]
+    end
+
+    # => list of messages for the page
+    def call(msg)
+      @rev = msg['rev'] if msg['rev']
+      case msg['t']
+      when 'ready' then [init, components]
+      when 'new' then open_doc({ 'cricket' => 1, 'name' => 'Untitled', 'nodes' => [] })
+      when 'example'
+        file = examples[msg['id']] or return [toast("There is no example called '#{msg['id']}'")]
+        open_doc(JSON.parse(File.read(file, encoding: 'UTF-8')))
+      when 'open'
+        return [toast('That component no longer exists')] unless @docs[msg['ref']]
+
+        @ref = msg['ref']
+        [graph_message, result, components]
+      when 'graph'
+        @ref ||= next_ref
+        @docs[@ref] = msg['graph']
+        [result]
+      when 'set'
+        return [toast('No recipe is open')] unless doc
+
+        set(msg)
+        [result]
+      when 'inspect' then inspect_values(msg)
+      when 'preview', 'zoom', 'bake' then []
+      when 'tags' then [{ t: 'tags', node: msg['node'], items: %w[Walls Posts Untagged] }]
+      when 'cut', 'sheets', 'save_pack', 'film' then [toast('Files are saved inside SketchUp only')]
+      when 'pick', 'dimension' then [toast('Picking works inside SketchUp only')]
+      when 'export', 'import' then [toast('Files are handled by the browser here')]
+      else commands(msg)
+      end
+    rescue CricketError => e
+      [{ t: 'result', rev: @rev, ok: false, ms: 0, error: e.message, nodes: {}, parts: [], stats: {} }]
+    end
+
+    private
+
+    def commands(msg)
+      (doc ? run : [nil, nil]).then { |g, r| CanvasCommands.call(msg, r, g) } || [toast("Unknown message '#{msg['t']}'")]
+    rescue CricketError => e
+      [toast(e.message)]
+    end
+
+    def doc = @docs[@ref]
+    def next_ref = "doc-#{@count += 1}"
+    def toast(text, level = 'error') = { t: 'toast', level: level, text: text }
+
+    def examples
+      @folders.flat_map { |f| Dir[File.join(f, '*.json')].sort }.to_h { |f| [File.basename(f, '.json'), f] }
+    end
+
+    def init
+      list = examples.map do |id, file|
+        h = JSON.parse(File.read(file, encoding: 'UTF-8'))
+        png = file.sub(/json\z/, 'png')
+        { id: id, name: h['name'] || id, doc: h['doc'] }.merge(File.exist?(png) ? { image: "/examples/#{id}.png" } : {})
+      end
+      { t: 'init', nodes: Registry.specs, categories: Registry::CATEGORIES, examples: list, library: Library.all, scripts: Script.shelf, version: VERSION, host: 'dev' }
+    end
+
+    def components
+      { t: 'components', items: @docs.map { |ref, g| { ref: ref, name: g['name'], recipe: g['name'], active: ref == @ref } } }
+    end
+
+    def open_doc(data)
+      @ref = next_ref
+      @docs[@ref] = data
+      [graph_message, result, components]
+    end
+
+    def graph_message = { t: 'graph', graph: doc, ref: @ref, rev: @rev, origin: 'open' }
+
+    def set(msg)
+      node = doc['nodes'].find { |n| n['id'] == msg['node'] } or raise CricketError, "There is no node '#{msg['node']}'"
+      inputs = (node['inputs'] ||= {})
+      msg['value'].nil? ? inputs.delete(msg['input']) : inputs[msg['input']] = msg['value']
+    end
+
+    # Unknown nodes and ports are reported on the node and left out, so the rest still runs.
+    def sound(data)
+      lost = {}
+      known = Graph.load(data.merge('nodes' => []))
+      nodes = data['nodes'].filter_map do |n|
+        spec = known.spec(n['type'])
+        next (lost[n['id']] = "There is no node type '#{n['type']}'") && nil unless spec
+
+        odd = (n['inputs'] || {}).keys.reject { |k| spec.inputs.key?(k.to_sym) }
+        lost[n['id']] = "#{spec.name} has no input '#{odd.first}'" if odd.any?
+        n.merge('inputs' => (n['inputs'] || {}).except(*odd))
+      end
+      [Graph.load(data.merge('nodes' => nodes)), lost]
+    end
+
+    def run
+      graph, lost = sound(doc)
+      [graph, @evaluator.run(graph), lost]
+    end
+
+    def result
+      graph, res, lost = run
+      report = Report.build(graph, res, stats: stats(res.parts))
+      lost.each { |id, text| report[:nodes][id] = { ms: 0, error: text } }
+      report[:ok] = false if lost.any?
+      { t: 'result', rev: @rev }.merge(report)
+    end
+
+    def stats(parts)
+      faces = copies = 0
+      parts.each do |p|
+        p.geometry.each do |g|
+          case g
+          when Mesh then faces += g.faces.size
+          when Surface then faces += (g.rows.size - 1) * (g.rows.first.size - 1)
+          when Instance
+            copies += 1
+            faces += FrameTools.bake(g).grep(Mesh).sum { |s| s.faces.size }
+          end
+        end
+      end
+      { faces: faces, copies: copies }
+    end
+
+    def inspect_values(msg)
+      return [] unless doc
+
+      graph, res, = run
+      value = res.values.dig(msg['node'], msg['port'].to_s.to_sym)
+      return [] if graph[msg['node']].nil?
+
+      value = value.geometry if value.is_a?(Part)
+      s = Evaluator.summary(value, sample: (msg['limit'] || 100).to_i.clamp(1, 5000))
+      [{ t: 'values_of', node: msg['node'], port: msg['port'], items: s[:sample], total: s[:count] }]
+    end
+  end
+
+  # Just enough HTTP for one person on this computer.
+  class DevServer
+    UI = File.expand_path('../cricket/ui', __dir__)
+    TYPES = { '.html' => 'text/html; charset=utf-8', '.css' => 'text/css; charset=utf-8', '.js' => 'text/javascript; charset=utf-8',
+              '.png' => 'image/png', '.svg' => 'image/svg+xml', '.json' => 'application/json' }.freeze
+    attr_reader :port
+
+    def initialize(port, extra = nil)
+      @folders = [File.expand_path('../cricket/examples', __dir__), extra && File.expand_path(extra)].compact
+      @host = DevHost.new(@folders)
+      @server = TCPServer.new('127.0.0.1', port)
+      @port = @server.addr[1]
+      @lock = Mutex.new
+    end
+
+    def run
+      loop { Thread.new(@server.accept) { |c| serve(c) } }
+    rescue IOError, Errno::EBADF, Errno::ENOTSOCK
+      nil # closed
+    end
+
+    def stop = @server.close
+
+    private
+
+    def serve(client)
+      verb, path = client.gets.to_s.split
+      return unless path
+
+      headers = {}
+      while (line = client.gets) && line != "\r\n"
+        k, v = line.split(':', 2)
+        headers[k.downcase] = v.to_s.strip
+      end
+      # Only pages from this server may talk to it.
+      return reply(client, 403, 'text/plain', 'Not allowed') unless [nil, "127.0.0.1:#{@port}", "localhost:#{@port}"].include?(headers['host'])
+      # Other websites may not send anything here: the canvas can run scripts.
+      return reply(client, 403, 'text/plain', 'Not allowed') unless [nil, "http://127.0.0.1:#{@port}", "http://localhost:#{@port}"].include?(headers['origin'])
+
+      if verb == 'POST' && path == '/rpc'
+        msg = JSON.parse(client.read(headers['content-length'].to_i).force_encoding('UTF-8'))
+        reply(client, 200, TYPES['.json'], JSON.generate(@lock.synchronize { @host.call(msg) }))
+      elsif verb == 'POST' && path == '/pack'
+        msg = JSON.parse(client.read(headers['content-length'].to_i).force_encoding('UTF-8'))
+        reply(client, 200, TYPES['.json'], JSON.generate(@lock.synchronize { @host.pack(msg) }))
+      else
+        file(client, path)
+      end
+    rescue JSON::ParserError
+      reply(client, 400, 'text/plain', 'Bad JSON')
+    rescue Errno::ECONNRESET, Errno::EPIPE, Errno::ECONNABORTED
+      nil
+    rescue StandardError => e
+      warn "#{e.class}: #{e.message}\n  #{e.backtrace.first(4).join("\n  ")}"
+      reply(client, 500, 'text/plain', e.message)
+    ensure
+      client.close
+    end
+
+    def file(client, path)
+      name = path.split('?').first
+      name = '/editor.html' if name == '/'
+      base = File.basename(name)
+      found = if name.start_with?('/examples/') then @folders.map { |f| File.join(f, base) }.find { |f| File.file?(f) }
+              else [File.join(UI, base)].find { |f| File.file?(f) }
+              end
+      found ? reply(client, 200, TYPES.fetch(File.extname(found), 'application/octet-stream'), File.binread(found)) : reply(client, 404, 'text/plain', 'Not found')
+    end
+
+    def reply(client, status, type, body)
+      client.write("HTTP/1.1 #{status} OK\r\nContent-Type: #{type}\r\nContent-Length: #{body.bytesize}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n")
+      client.write(body)
+    end
+  end
+end
+
+if $PROGRAM_NAME == __FILE__
+  server = Cricket::DevServer.new((ARGV[0] || 8787).to_i, ARGV[1])
+  puts "Cricket canvas: http://127.0.0.1:#{server.port}/"
+  $stdout.flush
+  trap('INT') { exit }
+  server.run
+end

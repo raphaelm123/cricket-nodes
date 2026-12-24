@@ -1,0 +1,197 @@
+{
+ "name": "Attractor curve",
+ "nodes": [
+  {
+   "id": "reach",
+   "type": "slider",
+   "label": "Reach",
+   "publish": true,
+   "inputs": {
+    "value": 700,
+    "min": 100,
+    "max": 2000,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "small",
+   "type": "slider",
+   "label": "Smallest dot",
+   "publish": true,
+   "inputs": {
+    "value": 8,
+    "min": 1,
+    "max": 45,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "big",
+   "type": "slider",
+   "label": "Largest dot",
+   "publish": true,
+   "inputs": {
+    "value": 46,
+    "min": 2,
+    "max": 49,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "height",
+   "type": "slider",
+   "label": "Height",
+   "publish": true,
+   "inputs": {
+    "value": 60,
+    "min": 5,
+    "max": 400,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "line",
+   "type": "drawn_curves",
+   "inputs": {
+    "fallback": [
+     {
+      "points": [
+       [
+        0,
+        200,
+        0
+       ],
+       [
+        900,
+        1100,
+        0
+       ],
+       [
+        1900,
+        900,
+        0
+       ]
+      ],
+      "smooth": true
+     }
+    ]
+   },
+   "label": "Your line"
+  },
+  {
+   "id": "grid",
+   "type": "grid_points",
+   "inputs": {
+    "nx": 20,
+    "ny": 14,
+    "sx": 100,
+    "sy": 100
+   }
+  },
+  {
+   "id": "near",
+   "type": "curve_attractor",
+   "inputs": {
+    "point": "@grid.points",
+    "curves": "@line.curves",
+    "radius": "@reach"
+   },
+   "label": "Pull of the line"
+  },
+  {
+   "id": "shape",
+   "type": "curve_map",
+   "publish": true,
+   "label": "Fade",
+   "inputs": {
+    "x": "@near.strength",
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0.5,
+      0.2
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "low": "@small",
+    "high": "@big"
+   }
+  },
+  {
+   "id": "dots",
+   "type": "circle",
+   "inputs": {
+    "plane": "@grid.points",
+    "radius": "@shape.y"
+   }
+  },
+  {
+   "id": "tall",
+   "type": "formula",
+   "label": "Taller near the line",
+   "inputs": {
+    "formula": "a * (0.15 + 0.85*x)",
+    "a": "@height",
+    "x": "@near.strength"
+   }
+  },
+  {
+   "id": "solid",
+   "type": "extrude",
+   "inputs": {
+    "curve": "@dots",
+    "height": "@tall"
+   }
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "inputs": {
+    "geometry": "@solid",
+    "name": "Dots",
+    "material": "#d97a4a"
+   }
+  },
+  {
+   "id": "rect",
+   "type": "rectangle",
+   "inputs": {
+    "width": 2000,
+    "plane": [
+     950,
+     650,
+     0
+    ],
+    "height": 1400
+   }
+  },
+  {
+   "id": "plate",
+   "type": "slab",
+   "inputs": {
+    "curve": "@rect",
+    "thickness": 15
+   }
+  },
+  {
+   "id": "out2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@plate",
+    "name": "Board",
+    "material": "#f1ece2"
+   }
+  }
+ ],
+ "doc": "Dots that grow near a line. Double-click the component and draw your own curve; the Fade curve sets how the effect dies away."
+}

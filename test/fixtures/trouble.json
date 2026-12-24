@@ -1,0 +1,11 @@
+{ "cricket": 1, "name": "Things that go wrong", "doc": "One of each: a problem, a node that waits, a warning, an unknown node, an unknown port and a lost wire.",
+  "nodes": [
+    { "id": "a", "type": "series", "label": "Ten numbers", "inputs": { "count": 10 } },
+    { "id": "b", "type": "series", "label": "Four numbers", "inputs": { "count": 4 } },
+    { "id": "sum", "type": "formula", "label": "Mixed up", "inputs": { "formula": "x + y", "x": "@a", "y": "@b" } },
+    { "id": "later", "type": "sum", "inputs": { "values": "@sum" } },
+    { "id": "drawn", "type": "drawn_points", "inputs": { "fallback": [[0, 0, 0], [100, 0, 0]] } },
+    { "id": "new", "type": "from_the_future", "label": "Hologram", "inputs": { "beam": "@drawn.points", "colour": "red" } },
+    { "id": "odd", "type": "toggle", "inputs": { "sparkle": 3 } },
+    { "id": "lost", "type": "sum", "label": "Lost wire", "inputs": { "values": "@gone.values" } }
+  ] }

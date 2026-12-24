@@ -1,0 +1,772 @@
+{
+ "model_geometry": {
+  "link": {
+   "key": "picked"
+  }
+ },
+ "outline_boolean": {
+  "a": [
+   "@ring"
+  ],
+  "b": [
+   {
+    "points": [
+     [
+      300,
+      100,
+      0
+     ],
+     [
+      700,
+      100,
+      0
+     ],
+     [
+      700,
+      250,
+      0
+     ],
+     [
+      300,
+      250,
+      0
+     ]
+    ],
+    "closed": true
+   }
+  ],
+  "operation": "difference"
+ },
+ "cut_solid": {
+  "mesh": "@mesh",
+  "plane": [
+   0,
+   0,
+   150
+  ]
+ },
+ "unroll": {
+  "geometry": [
+   "@surface"
+  ]
+ },
+ "nest": {
+  "parts": [
+   "@ring",
+   "@mesh"
+  ],
+  "lines": [
+   "@curve"
+  ]
+ },
+ "label": {
+  "planes": "@pts"
+ },
+ "form_find": {
+  "mesh": "@surface"
+ },
+ "soap_film": {
+  "mesh": "@surface"
+ },
+ "flatten_panels": {
+  "mesh": "@surface"
+ },
+ "drawn_curves": {
+  "fallback": [
+   "@curve"
+  ]
+ },
+ "drawn_faces": {
+  "fallback": [
+   "@ring"
+  ]
+ },
+ "drawn_points": {
+  "fallback": "@pts"
+ },
+ "arc_3_points": {
+  "a": [
+   0,
+   0,
+   0
+  ],
+  "b": [
+   100,
+   80,
+   0
+  ],
+  "c": [
+   200,
+   0,
+   0
+  ],
+  "start": [
+   0,
+   0,
+   0
+  ],
+  "middle": [
+   100,
+   80,
+   0
+  ],
+  "end": [
+   200,
+   0,
+   0
+  ]
+ },
+ "pick": {
+  "index": 1,
+  "a": 1,
+  "b": [
+   4,
+   5
+  ]
+ },
+ "merge": {
+  "a": 1,
+  "b": [
+   2,
+   3
+  ]
+ },
+ "stack_lists": {
+  "a": [
+   1,
+   2
+  ],
+  "b": [
+   3,
+   4
+  ]
+ },
+ "formula": {
+  "formula": "x * 2 + a",
+  "x": [
+   1,
+   2
+  ],
+  "a": 3
+ },
+ "switch": {
+  "condition": true,
+  "yes": 1,
+  "no": 2
+ },
+ "voronoi": {
+  "boundary": "@ring"
+ },
+ "voronoi_relax": {
+  "boundary": "@ring"
+ },
+ "offset_cells": {
+  "cell": "@ring"
+ },
+ "perforate": {
+  "boundary": "@ring"
+ },
+ "recursive_subdivision": {
+  "boundary": "@ring"
+ },
+ "substrate": {
+  "boundary": "@ring"
+ },
+ "slab": {
+  "curve": "@ring"
+ },
+ "hull": {
+  "points": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    300,
+    0,
+    0
+   ],
+   [
+    0,
+    300,
+    0
+   ],
+   [
+    0,
+    0,
+    300
+   ],
+   [
+    200,
+    200,
+    200
+   ]
+  ]
+ },
+ "metaballs": {
+  "points": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    150,
+    0,
+    0
+   ]
+  ]
+ },
+ "surface_from_points": {
+  "points": [
+   [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     500,
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     0,
+     500,
+     100
+    ],
+    [
+     500,
+     500,
+     0
+    ]
+   ]
+  ]
+ },
+ "frame_panels": {
+  "panel": "@ring"
+ },
+ "plane_through": {
+  "a": [
+   0,
+   0,
+   0
+  ],
+  "b": [
+   100,
+   0,
+   0
+  ],
+  "c": [
+   0,
+   100,
+   50
+  ]
+ },
+ "field_lattice": {
+  "cell": 100
+ },
+ "field_mesh": {
+  "field": "@mesh",
+  "resolution": 16
+ },
+ "field_common": {
+  "shapes": [
+   "@mesh"
+  ]
+ },
+ "picture_at": {
+  "picture": "@photo",
+  "points": "@pts"
+ },
+ "picture_relief": {
+  "picture": "@photo",
+  "detail": 20
+ },
+ "trace_picture": {
+  "picture": "@photo"
+ },
+ "area_load": {
+  "meshes": [
+   "@surface"
+  ]
+ },
+ "analyse_frame": {
+  "lines": [
+   "@curve"
+  ],
+  "supports": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    900,
+    500,
+    0
+   ]
+  ],
+  "support_type": [
+   "fixed"
+  ]
+ },
+ "round_edges": {
+  "mesh": "@mesh",
+  "radius": 20,
+  "near": [
+   [
+    0,
+    -100,
+    0
+   ]
+  ]
+ },
+ "sun_hours": {
+  "mesh": "@surface",
+  "obstacles": [
+   "@mesh"
+  ]
+ },
+ "colour_faces": {
+  "mesh": "@mesh",
+  "values": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
+ },
+ "sweep_two": {
+  "profiles": [
+   "@ring"
+  ],
+  "rail_a": {
+   "points": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     1000,
+     0
+    ]
+   ]
+  },
+  "rail_b": {
+   "points": [
+    [
+     600,
+     0,
+     0
+    ],
+    [
+     900,
+     1000,
+     200
+    ]
+   ]
+  }
+ },
+ "network_surface": {
+  "along": [
+   {
+    "points": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      500,
+      0,
+      100
+     ],
+     [
+      1000,
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "points": [
+     [
+      0,
+      800,
+      0
+     ],
+     [
+      500,
+      800,
+      200
+     ],
+     [
+      1000,
+      800,
+      0
+     ]
+    ]
+   }
+  ],
+  "across": [
+   {
+    "points": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      800,
+      0
+     ]
+    ]
+   },
+   {
+    "points": [
+     [
+      500,
+      0,
+      100
+     ],
+     [
+      500,
+      800,
+      200
+     ]
+    ]
+   },
+   {
+    "points": [
+     [
+      1000,
+      0,
+      0
+     ],
+     [
+      1000,
+      800,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ "voronoi_3d": {
+  "points": [
+   [
+    50,
+    50,
+    50
+   ],
+   [
+    -80,
+    20,
+    300
+   ],
+   [
+    100,
+    -60,
+    200
+   ],
+   [
+    0,
+    0,
+    120
+   ]
+  ],
+  "solid": "@mesh"
+ },
+ "fold_pattern": {
+  "columns": 3,
+  "rows": 3
+ },
+ "fold_from_lines": {
+  "border": [
+   "@ring"
+  ],
+  "mountain": [
+   {
+    "points": [
+     [
+      300,
+      0,
+      0
+     ],
+     [
+      300,
+      600,
+      0
+     ]
+    ]
+   }
+  ],
+  "valley": [
+   {
+    "points": [
+     [
+      600,
+      0,
+      0
+     ],
+     [
+      600,
+      600,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ "fold": {
+  "pattern": "@sheet",
+  "amount": 40
+ },
+ "fold_onto": {
+  "surface": "@surface",
+  "columns": 5,
+  "rows": 4
+ },
+ "fold_check": {
+  "pattern": "@sheet"
+ },
+ "fold_thick": {
+  "pattern": "@sheet",
+  "thickness": 12
+ },
+ "fold_lines": {
+  "pattern": "@sheet",
+  "dash": 20
+ },
+ "loop": {
+  "node": "Step",
+  "times": 3,
+  "a": "@mesh"
+ },
+ "star_pattern": {
+  "tiles": [
+   "@ring"
+  ]
+ },
+ "assemble": {
+  "parts": "@snap",
+  "count": 40
+ },
+ "flock": {
+  "count": 12,
+  "steps": 25
+ },
+ "terrain_from_points": {
+  "points": "@pts"
+ },
+ "shape_ground": {
+  "ground": "@surface",
+  "pads": [
+   {
+    "points": [
+     [
+      400,
+      300,
+      0
+     ],
+     [
+      900,
+      300,
+      0
+     ],
+     [
+      900,
+      700,
+      0
+     ],
+     [
+      400,
+      700,
+      0
+     ]
+    ],
+    "closed": true
+   }
+  ],
+  "roads": [
+   {
+    "points": [
+     [
+      100,
+      1100,
+      0
+     ],
+     [
+      1900,
+      1000,
+      0
+     ]
+    ]
+   }
+  ],
+  "road_width": 200
+ },
+ "terrain_layers": {
+  "ground": "@surface",
+  "interval": 100
+ },
+ "terrain_block": {
+  "ground": "@surface",
+  "thickness": 100
+ },
+ "terrain_analysis": {
+  "ground": "@surface"
+ },
+ "water_path": {
+  "ground": "@surface",
+  "points": "@pts"
+ },
+ "streets_and_plots": {
+  "site": {
+   "points": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     160000,
+     0,
+     0
+    ],
+    [
+     140000,
+     110000,
+     0
+    ],
+    [
+     0,
+     90000,
+     0
+    ]
+   ],
+   "closed": true
+  }
+ },
+ "buildings_on_plots": {
+  "plot": {
+   "points": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     30000,
+     0,
+     0
+    ],
+    [
+     30000,
+     28000,
+     0
+    ],
+    [
+     0,
+     28000,
+     0
+    ]
+   ],
+   "closed": true
+  },
+  "bay": 3000
+ },
+ "settle": {
+  "count": 4
+ },
+ "dimension": {
+  "from": [
+   [
+    0,
+    0,
+    0
+   ]
+  ],
+  "to": [
+   [
+    100,
+    0,
+    0
+   ]
+  ]
+ },
+ "part_drawings": {
+  "parts": [
+   "@mesh"
+  ]
+ },
+ "export": {
+  "made": [
+   "@made"
+  ]
+ },
+ "dimension_angle": {
+  "corner": [
+   [
+    0,
+    0,
+    0
+   ]
+  ],
+  "from": [
+   [
+    100,
+    0,
+    0
+   ]
+  ],
+  "to": [
+   [
+    50,
+    80,
+    0
+   ]
+  ]
+ },
+ "timber_joints": {
+  "lines": "@open2"
+ },
+ "solid_subtract": {
+  "geometry": "@mesh",
+  "cutters": [
+   "@peg"
+  ]
+ },
+ "line_hits": {
+  "line": "@curve",
+  "shape": "@mesh"
+ },
+ "slope_of": {
+  "of": "@curve"
+ },
+  "split_curve": {"at": [0.25, 0.5], "curves": [{"points": [[300, -100, 0], [300, 500, 0]]}]},
+  "cut_curve": {"shapes": ["@mesh"]},
+  "start_point": {"curves": ["@rings"]},
+  "tangent_lines": {"circle": {"points": [[200, 0, 0], [0, 200, 0], [-200, 0, 0], [0, -200, 0]], "closed": true, "smooth": true}, "point": [900, 100, 0], "other": {"points": [[720, 0, 0], [600, 120, 0], [480, 0, 0], [600, -120, 0]], "closed": true, "smooth": true}},
+  "tangent_arcs": {"a": {"points": [[200, 0, 0], [0, 200, 0], [-200, 0, 0], [0, -200, 0]], "closed": true, "smooth": true}, "b": {"points": [[720, 0, 0], [600, 120, 0], [480, 0, 0], [600, -120, 0]], "closed": true, "smooth": true}, "radius": 700},
+  "flat_face": {"curves": ["@ring"]},
+  "clash": {"a": ["@mesh", "@peg"]},
+  "meeting_lines": {"a": "@mesh", "b": "@peg"},
+  "match_lists": {"a": [1, 2, 3], "b": [10, 20]},
+  "bent_tube": {"curve": "@curve"},
+  "tube_joints": {"lines": "@open2"},
+  "mould": {"shape": "@mesh"},
+  "fabric_pattern": {"pieces": "@rings"},
+  "drill_jig": {"part": "@mesh", "plane": [0, 0, 400], "holes": [[-120, -70, 400], [-60, -70, 400]]},
+  "hot_wire": {"left": "@ring", "right": "@ring2"},
+  "follow_me": {"profile": ["@ring"], "path": "@curve"}
+}

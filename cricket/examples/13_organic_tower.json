@@ -1,0 +1,176 @@
+{
+ "cricket": 1,
+ "name": "Organic tower",
+ "nodes": [
+  {
+   "id": "rad",
+   "type": "slider",
+   "label": "Radius",
+   "publish": true,
+   "inputs": {
+    "value": 900,
+    "min": 300,
+    "max": 2000,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "levels",
+   "type": "slider",
+   "label": "Rings",
+   "publish": true,
+   "inputs": {
+    "value": 11,
+    "min": 4,
+    "max": 20,
+    "step": 1
+   }
+  },
+  {
+   "id": "step",
+   "type": "slider",
+   "label": "Ring height",
+   "publish": true,
+   "inputs": {
+    "value": 480,
+    "min": 150,
+    "max": 900,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "turn",
+   "type": "slider",
+   "label": "Turn per ring",
+   "publish": true,
+   "inputs": {
+    "value": 18,
+    "min": -36,
+    "max": 36,
+    "step": 1,
+    "unit": "deg"
+   }
+  },
+  {
+   "id": "shrink",
+   "type": "slider",
+   "label": "Shrink per ring",
+   "publish": true,
+   "inputs": {
+    "value": 0.92,
+    "min": 0.8,
+    "max": 1.05,
+    "step": 0.01
+   }
+  },
+  {
+   "id": "holes",
+   "type": "slider",
+   "label": "Holes around",
+   "publish": true,
+   "inputs": {
+    "value": 10,
+    "min": 5,
+    "max": 20,
+    "step": 1
+   }
+  },
+  {
+   "id": "open",
+   "type": "slider",
+   "label": "Rib width",
+   "publish": true,
+   "inputs": {
+    "value": 0.3,
+    "min": 0.1,
+    "max": 0.45,
+    "step": 0.01
+   }
+  },
+  {
+   "id": "thick",
+   "type": "slider",
+   "label": "Thickness",
+   "publish": true,
+   "inputs": {
+    "value": 110,
+    "min": 30,
+    "max": 200,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "ring",
+   "type": "polygon",
+   "inputs": {
+    "radius": "@rad",
+    "sides": "@holes"
+   }
+  },
+  {
+   "id": "rings",
+   "type": "repeat_transform",
+   "inputs": {
+    "geometry": "@ring",
+    "count": "@levels",
+    "move": "@step",
+    "turn": "@turn",
+    "scale": "@shrink"
+   }
+  },
+  {
+   "id": "skin",
+   "type": "loft_surface",
+   "inputs": {
+    "curves": "@rings.geometry"
+   }
+  },
+  {
+   "id": "net",
+   "type": "surface_to_mesh",
+   "inputs": {
+    "surface": "@skin",
+    "u": "@holes",
+    "v": 10
+   }
+  },
+  {
+   "id": "frame",
+   "type": "mesh_frame",
+   "inputs": {
+    "mesh": "@net",
+    "amount": "@open",
+    "thickness": "@thick"
+   }
+  },
+  {
+   "id": "smooth",
+   "type": "subdivide",
+   "inputs": {
+    "mesh": "@frame.mesh",
+    "levels": 2
+   }
+  },
+  {
+   "id": "soft",
+   "type": "soften",
+   "inputs": {
+    "mesh": "@smooth",
+    "angle": 180
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@soft",
+    "name": "Lattice",
+    "material": "#e9e4da"
+   }
+  }
+ ],
+ "doc": "A ring is repeated, turned and shrunk again and again. The skin between the rings becomes a frame, which is then rounded until it looks grown."
+}

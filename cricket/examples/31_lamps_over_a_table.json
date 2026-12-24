@@ -1,0 +1,403 @@
+{
+ "cricket": 1,
+ "name": "Lamps over a table",
+ "doc": "Hanging lamps that give light in Enscape. Brightness and colour of the light are controls.",
+ "nodes": [
+  {
+   "id": "count",
+   "type": "slider",
+   "inputs": {
+    "value": 7,
+    "min": 2,
+    "max": 16,
+    "unit": ""
+   },
+   "label": "Lamps",
+   "publish": true
+  },
+  {
+   "id": "glow",
+   "type": "slider",
+   "inputs": {
+    "value": 5000,
+    "min": 0,
+    "max": 60000,
+    "step": 500
+   },
+   "label": "Brightness in Enscape",
+   "publish": true,
+   "note": "cd/m2"
+  },
+  {
+   "id": "tone",
+   "type": "colour",
+   "inputs": {
+    "value": "#fff1d0"
+   },
+   "label": "Light colour",
+   "publish": true
+  },
+  {
+   "id": "drop",
+   "type": "slider",
+   "inputs": {
+    "value": 1700,
+    "min": 900,
+    "max": 2300,
+    "unit": "mm"
+   },
+   "label": "Hanging height",
+   "publish": true
+  },
+  {
+   "id": "wave",
+   "type": "slider",
+   "inputs": {
+    "value": 350,
+    "min": 0,
+    "max": 600,
+    "unit": "mm"
+   },
+   "label": "Wave",
+   "publish": true
+  },
+  {
+   "id": "path",
+   "type": "line",
+   "inputs": {
+    "from": [
+     -2400,
+     0,
+     0
+    ],
+    "to": [
+     2400,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "at",
+   "type": "divide_curve",
+   "inputs": {
+    "curve": {
+     "from": "path"
+    },
+    "count": {
+     "from": "n1"
+    }
+   }
+  },
+  {
+   "id": "n1",
+   "type": "formula",
+   "inputs": {
+    "formula": "x - 1",
+    "x": {
+     "from": "count"
+    }
+   }
+  },
+  {
+   "id": "z",
+   "type": "formula",
+   "inputs": {
+    "formula": "y + sin(x * 360) * z",
+    "x": {
+     "from": "at.t"
+    },
+    "y": {
+     "from": "drop"
+    },
+    "z": {
+     "from": "wave"
+    }
+   }
+  },
+  {
+   "id": "pos",
+   "type": "move",
+   "inputs": {
+    "geometry": {
+     "from": "at.points"
+    },
+    "by": {
+     "from": "z"
+    }
+   }
+  },
+  {
+   "id": "ball",
+   "type": "sphere",
+   "inputs": {
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "radius": 130
+   }
+  },
+  {
+   "id": "soft",
+   "type": "soften",
+   "inputs": {
+    "mesh": {
+     "from": "ball"
+    },
+    "angle": 180
+   }
+  },
+  {
+   "id": "lamps",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "soft"
+    },
+    "planes": {
+     "from": "pos"
+    }
+   }
+  },
+  {
+   "id": "len",
+   "type": "formula",
+   "inputs": {
+    "formula": "3000 - x",
+    "x": {
+     "from": "z"
+    }
+   }
+  },
+  {
+   "id": "rod",
+   "type": "cylinder",
+   "inputs": {
+    "radius": 6,
+    "height": 1,
+    "sides": 8
+   }
+  },
+  {
+   "id": "sc",
+   "type": "point",
+   "inputs": {
+    "x": 1,
+    "y": 1,
+    "z": {
+     "from": "len"
+    }
+   }
+  },
+  {
+   "id": "rods",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "rod"
+    },
+    "planes": {
+     "from": "pos"
+    },
+    "scale": {
+     "from": "sc"
+    }
+   }
+  },
+  {
+   "id": "mat",
+   "type": "material",
+   "inputs": {
+    "name": "Lamp",
+    "colour": "#fffaf0",
+    "kind": "light",
+    "glow": {
+     "from": "glow"
+    },
+    "light": {
+     "from": "tone"
+    }
+   },
+   "label": "Lamp glass"
+  },
+  {
+   "id": "brass",
+   "type": "material",
+   "inputs": {
+    "name": "Lamp rod",
+    "colour": "#b08d57",
+    "kind": "brushed metal"
+   },
+   "label": "Brass"
+  },
+  {
+   "id": "floor",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     -50
+    ],
+    "width": 6400,
+    "depth": 4200,
+    "height": 50
+   }
+  },
+  {
+   "id": "wall",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     2150,
+     0
+    ],
+    "width": 6400,
+    "depth": 100,
+    "height": 3000
+   }
+  },
+  {
+   "id": "side",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     -3250,
+     0,
+     0
+    ],
+    "width": 100,
+    "depth": 4400,
+    "height": 3000
+   }
+  },
+  {
+   "id": "ceil",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     3000
+    ],
+    "width": 6400,
+    "depth": 4200,
+    "height": 50
+   }
+  },
+  {
+   "id": "top",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     700
+    ],
+    "width": 4400,
+    "depth": 1000,
+    "height": 50
+   }
+  },
+  {
+   "id": "legs",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     -1900,
+     0,
+     0
+    ],
+    "width": 80,
+    "depth": 800,
+    "height": 700
+   }
+  },
+  {
+   "id": "legs2",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     1900,
+     0,
+     0
+    ],
+    "width": 80,
+    "depth": 800,
+    "height": 700
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "lamps"
+    },
+    "name": "Lamps",
+    "material": {
+     "from": "mat"
+    }
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "rods"
+    },
+    "name": "Rods",
+    "material": {
+     "from": "brass"
+    }
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "floor"
+     ]
+    },
+    "name": "Floor",
+    "material": "#6b5240"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "wall",
+      "side",
+      "ceil"
+     ]
+    },
+    "name": "Walls",
+    "material": "#8f9aa3"
+   }
+  },
+  {
+   "id": "o5",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "top",
+      "legs",
+      "legs2"
+     ]
+    },
+    "name": "Table",
+    "material": "#a57b4f"
+   }
+  }
+ ]
+}

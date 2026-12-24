@@ -1,0 +1,375 @@
+{
+ "name": "Pleated vase",
+ "doc": "One curve, turned round in pleats. Press Outline: edit curve in Entity Info and drag the points. Its saved settings hold three shapes to switch between.",
+ "nodes": [
+  {
+   "id": "height",
+   "type": "slider",
+   "label": "Height",
+   "publish": true,
+   "inputs": {
+    "value": 900,
+    "min": 200,
+    "max": 3000,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "reach",
+   "type": "slider",
+   "label": "Widest",
+   "publish": true,
+   "inputs": {
+    "value": 300,
+    "min": 80,
+    "max": 1200,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "wall",
+   "type": "slider",
+   "label": "Wall",
+   "publish": true,
+   "inputs": {
+    "value": 18,
+    "min": 4,
+    "max": 60,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "ribs",
+   "type": "slider",
+   "label": "Pleats",
+   "publish": true,
+   "inputs": {
+    "value": 20,
+    "min": 6,
+    "max": 48,
+    "step": 1
+   }
+  },
+  {
+   "id": "deep",
+   "type": "slider",
+   "label": "Depth of the pleats",
+   "publish": true,
+   "inputs": {
+    "value": 7,
+    "min": 1,
+    "max": 18,
+    "step": 1,
+    "unit": "%"
+   }
+  },
+  {
+   "id": "twist",
+   "type": "slider",
+   "label": "Twist",
+   "publish": true,
+   "inputs": {
+    "value": 60,
+    "min": -360,
+    "max": 360,
+    "step": 5,
+    "unit": "deg"
+   }
+  },
+  {
+   "id": "line",
+   "type": "profile",
+   "label": "Outline",
+   "publish": true,
+   "inputs": {
+    "points": [
+     [
+      0,
+      0.45
+     ],
+     [
+      0.35,
+      1
+     ],
+     [
+      0.78,
+      0.32
+     ],
+     [
+      1,
+      0.52
+     ]
+    ],
+    "height": "@height",
+    "reach": "@reach"
+   }
+  },
+  {
+   "id": "t",
+   "type": "divide_curve",
+   "inputs": {
+    "curve": "@line.curve",
+    "count": 60
+   }
+  },
+  {
+   "id": "at",
+   "type": "point_parts",
+   "inputs": {
+    "point": "@t.points"
+   }
+  },
+  {
+   "id": "out",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * (1 + a/100)",
+    "x": "@at.x",
+    "a": "@deep"
+   }
+  },
+  {
+   "id": "inn",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * (1 - a/100)",
+    "x": "@at.x",
+    "a": "@deep"
+   }
+  },
+  {
+   "id": "turn",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * a",
+    "x": "@t.t",
+    "a": "@twist"
+   }
+  },
+  {
+   "id": "zero",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0",
+    "x": "@at.z"
+   }
+  },
+  {
+   "id": "foot",
+   "type": "point",
+   "inputs": {
+    "x": "@zero",
+    "y": "@zero",
+    "z": "@at.z"
+   }
+  },
+  {
+   "id": "rings",
+   "type": "star",
+   "label": "Pleated rings",
+   "inputs": {
+    "plane": "@foot",
+    "outer": "@out",
+    "inner": "@inn",
+    "points": "@ribs",
+    "rotation": "@turn"
+   }
+  },
+  {
+   "id": "skin",
+   "type": "loft",
+   "inputs": {
+    "curves": "@rings",
+    "style": "straight",
+    "caps": false
+   }
+  },
+  {
+   "id": "body",
+   "type": "thicken",
+   "inputs": {
+    "geometry": "@skin",
+    "thickness": "@wall",
+    "side": "inside"
+   }
+  },
+  {
+   "id": "first",
+   "type": "item",
+   "inputs": {
+    "list": "@rings",
+    "index": 0
+   }
+  },
+  {
+   "id": "base",
+   "type": "slab",
+   "inputs": {
+    "curve": "@first",
+    "thickness": "@wall",
+    "place": "above"
+   }
+  },
+  {
+   "id": "soft",
+   "type": "soften",
+   "inputs": {
+    "mesh": "@body",
+    "angle": 22
+   }
+  },
+  {
+   "id": "o",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@soft",
+     "@base"
+    ],
+    "name": "Vase",
+    "material": "#c9714d"
+   }
+  }
+ ],
+ "states": [
+  {
+   "name": "Vase",
+   "values": {
+    "height": {
+     "value": 900
+    },
+    "reach": {
+     "value": 300
+    },
+    "wall": {
+     "value": 18
+    },
+    "ribs": {
+     "value": 20
+    },
+    "deep": {
+     "value": 7
+    },
+    "twist": {
+     "value": 60
+    },
+    "line": {
+     "points": [
+      [
+       0,
+       0.45
+      ],
+      [
+       0.35,
+       1
+      ],
+      [
+       0.78,
+       0.32
+      ],
+      [
+       1,
+       0.52
+      ]
+     ],
+     "smooth": true
+    }
+   }
+  },
+  {
+   "name": "Bowl",
+   "values": {
+    "height": {
+     "value": 420
+    },
+    "reach": {
+     "value": 420
+    },
+    "wall": {
+     "value": 18
+    },
+    "ribs": {
+     "value": 32
+    },
+    "deep": {
+     "value": 5
+    },
+    "twist": {
+     "value": 20
+    },
+    "line": {
+     "points": [
+      [
+       0,
+       0.3
+      ],
+      [
+       0.25,
+       0.62
+      ],
+      [
+       0.7,
+       0.93
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "smooth": true
+    }
+   }
+  },
+  {
+   "name": "Column",
+   "values": {
+    "height": {
+     "value": 2600
+    },
+    "reach": {
+     "value": 330
+    },
+    "wall": {
+     "value": 25
+    },
+    "ribs": {
+     "value": 14
+    },
+    "deep": {
+     "value": 9
+    },
+    "twist": {
+     "value": 180
+    },
+    "line": {
+     "points": [
+      [
+       0,
+       1
+      ],
+      [
+       0.12,
+       0.72
+      ],
+      [
+       0.5,
+       0.6
+      ],
+      [
+       0.9,
+       0.7
+      ],
+      [
+       1,
+       0.95
+      ]
+     ],
+     "smooth": true
+    }
+   }
+  }
+ ]
+}

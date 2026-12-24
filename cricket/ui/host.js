@@ -1,0 +1,106 @@
+/* Talking to the host: SketchUp's HtmlDialog, or tools/dev_server.rb over HTTP. */
+(function () {
+  'use strict';
+  const CK = window.CK;
+  const H = (CK.H = { online: null, busySince: 0 });
+  const inSketchUp = () => !!(window.sketchup && typeof window.sketchup.cricket === 'function');
+  let rev = 0, floor = 0, shown = -1;
+  let waiting = null, watchdog = 0;      // the one message whose result has not come yet
+  let pending = null, timer = 0, due = 0; // the next one: {t: 'graph'} or {t: 'set', ...}
+  const handlers = {};
+  H.on = (t, fn) => { handlers[t] = fn; };
+  H.kind = () => (inSketchUp() ? 'sketchup' : 'dev');
+  H.log = []; // the last messages out, for tests and trouble-shooting
+
+  const setOnline = (v) => { if (H.online !== v) { H.online = v; if (handlers.online) handlers.online(v); } };
+
+  H.send = (msg) => {
+    H.log.push(msg);
+    if (H.log.length > 200) H.log.shift();
+    if (inSketchUp()) { window.sketchup.cricket(JSON.stringify(msg)); return; }
+    if (location.protocol === 'file:') { setOnline(false); if (msg.t === 'ready') setTimeout(() => H.send(msg), 300); return; } // SketchUp may add its side a little later
+    fetch('/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((list) => { setOnline(true); [].concat(list).forEach((m) => { try { H.receive(m); } catch (e) { console.error(e); } }); }, () => {
+        setOnline(false);
+        if (msg.t === 'graph' || msg.t === 'set') { waiting = null; H.queueGraph(false, 1500); }
+        else if (msg.t === 'ready') setTimeout(() => H.send(msg), 1500);
+      });
+  };
+
+  // ---- changes: one at a time, the newest wins ---------------------------------
+  H.queueGraph = (cosmetic, delay) => {
+    if (pending && pending.t === 'graph') pending.cosmetic = pending.cosmetic && cosmetic;
+    else pending = { t: 'graph', cosmetic: cosmetic && !pending };
+    arm(delay != null ? delay : cosmetic ? 300 : 30);
+  };
+  H.queueSet = (node, input, value, final) => {
+    if (pending && pending.t === 'graph') pending.cosmetic = false;
+    else if (pending && (pending.node !== node || pending.input !== input)) pending = { t: 'graph', cosmetic: false };
+    else pending = { t: 'set', node, input, value, final };
+    arm(30);
+  };
+  function arm(delay) {
+    const at = performance.now() + delay;
+    if (timer && due <= at) return;
+    clearTimeout(timer);
+    due = at;
+    timer = setTimeout(() => { timer = 0; flush(); }, delay);
+  }
+  function flush() {
+    if (!pending || waiting || !CK.S.open) return;
+    const p = pending;
+    pending = null;
+    clearTimeout(timer);
+    timer = 0;
+    rev += 1;
+    const msg = p.t === 'graph' ? { t: 'graph', graph: CK.M.data(), rev, ref: CK.S.ref, cosmetic: !!p.cosmetic }
+      : { t: 'set', node: p.node, input: p.input, value: p.value, final: !!p.final, rev, ref: CK.S.ref };
+    waiting = { rev };
+    if (!H.busySince) H.busySince = performance.now();
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => {
+      if (!waiting) return;
+      waiting = null;
+      if (handlers.silent) handlers.silent();
+      if (pending) flush();
+    }, 25000);
+    H.send(msg);
+    if (handlers.busy) handlers.busy(true);
+  }
+  H.idle = () => !waiting && !pending;
+  H.reset = () => { waiting = null; pending = null; clearTimeout(timer); timer = 0; H.busySince = 0; };
+
+  H.receive = (msg) => {
+    if (!msg || !msg.t) return;
+    setOnline(true);
+    if (msg.t === 'graph') {
+      H.reset();
+      rev = Math.max(rev, msg.rev || 0);
+      floor = msg.rev == null ? rev : msg.rev;
+      shown = -1;
+    }
+    if (msg.t === 'result') {
+      const r = msg.rev == null ? rev : msg.rev;
+      const answered = waiting && r >= waiting.rev;
+      if (answered) { waiting = null; clearTimeout(watchdog); }
+      const fresh = r >= floor && r >= shown && CK.S.open;
+      if (fresh) { shown = r; if (handlers.result) handlers.result(msg); }
+      if (answered) {
+        if (pending) { if (!pending.cosmetic) flush(); else arm(300); }
+        if (!waiting && !pending) H.busySince = 0;
+        if (handlers.busy) handlers.busy(!!waiting);
+      }
+      return;
+    }
+    if (handlers[msg.t]) handlers[msg.t](msg);
+    // SketchUp answers a change it cannot use with an error toast and no result: do not wait for one.
+    if (msg.t === 'toast' && msg.level === 'error' && waiting) {
+      waiting = null;
+      clearTimeout(watchdog);
+      if (!pending) H.busySince = 0;
+      if (handlers.busy) handlers.busy(false);
+      flush();
+    }
+  };
+})();

@@ -1,0 +1,855 @@
+{
+ "cricket": 1,
+ "name": "Small town by the hills",
+ "doc": "A whole town laid out on a level site at the foot of the hills: streets, blocks, pavements, plots, parks, five kinds of buildings that grow taller towards the middle, and a road over the hill. Change the variation for another town.",
+ "nodes": [
+  {
+   "id": "pattern",
+   "type": "choice",
+   "label": "Streets",
+   "publish": true,
+   "inputs": {
+    "value": "organic",
+    "options": [
+     "organic",
+     "grid"
+    ]
+   }
+  },
+  {
+   "id": "seed",
+   "type": "slider",
+   "label": "Variation",
+   "publish": true,
+   "inputs": {
+    "value": 4,
+    "min": 1,
+    "max": 99
+   }
+  },
+  {
+   "id": "irr",
+   "type": "slider",
+   "label": "Irregular",
+   "publish": true,
+   "inputs": {
+    "value": 0.6,
+    "min": 0,
+    "max": 1,
+    "step": 0.05
+   }
+  },
+  {
+   "id": "block",
+   "type": "slider",
+   "label": "Length of the blocks",
+   "publish": true,
+   "inputs": {
+    "value": 66000,
+    "min": 45000,
+    "max": 140000,
+    "step": 1000,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "plot",
+   "type": "slider",
+   "label": "Width of the plots",
+   "publish": true,
+   "inputs": {
+    "value": 20500,
+    "min": 13000,
+    "max": 40000,
+    "step": 500,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "most",
+   "type": "slider",
+   "label": "Most storeys",
+   "publish": true,
+   "inputs": {
+    "value": 9,
+    "min": 2,
+    "max": 30
+   }
+  },
+  {
+   "id": "hill_h",
+   "type": "slider",
+   "label": "Height of the hills",
+   "publish": true,
+   "inputs": {
+    "value": 52000,
+    "min": 5000,
+    "max": 90000,
+    "step": 1000,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "woods",
+   "type": "slider",
+   "label": "Trees on the hills",
+   "publish": true,
+   "inputs": {
+    "value": 950,
+    "min": 10,
+    "max": 2500,
+    "step": 10
+   }
+  },
+  {
+   "id": "hill",
+   "type": "hills",
+   "label": "Hills",
+   "inputs": {
+    "width": 440000,
+    "depth": 330000,
+    "height": "@hill_h",
+    "size": 200000,
+    "roughness": 0.3,
+    "valleys": 0.6,
+    "plain": 0.45,
+    "cells": 62,
+    "seed": 6
+   }
+  },
+  {
+   "id": "site",
+   "type": "polyline",
+   "label": "Edge of the town",
+   "inputs": {
+    "points": [
+     [
+      40000,
+      55000,
+      0
+     ],
+     [
+      150000,
+      25000,
+      0
+     ],
+     [
+      330000,
+      28000,
+      0
+     ],
+     [
+      405000,
+      75000,
+      0
+     ],
+     [
+      395000,
+      165000,
+      0
+     ],
+     [
+      320000,
+      205000,
+      0
+     ],
+     [
+      215000,
+      190000,
+      0
+     ],
+     [
+      110000,
+      222000,
+      0
+     ],
+     [
+      35000,
+      165000,
+      0
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "id": "town",
+   "type": "streets_and_plots",
+   "label": "Streets and plots, drawn flat",
+   "inputs": {
+    "site": "@site",
+    "pattern": "@pattern",
+    "block_length": "@block",
+    "block_depth": 48000,
+    "street": 7000,
+    "main_street": 11000,
+    "plot_width": "@plot",
+    "parks": 0.08,
+    "irregular": "@irr",
+    "seed": "@seed",
+    "kerb": 350
+   }
+  },
+  {
+   "id": "ends",
+   "type": "curve_info",
+   "inputs": {
+    "curve": "@town.street_lines"
+   }
+  },
+  {
+   "id": "all_ends",
+   "type": "flatten",
+   "inputs": {
+    "list": [
+     "@ends.start",
+     "@ends.end"
+    ]
+   }
+  },
+  {
+   "id": "gate",
+   "type": "closest_point",
+   "label": "Street the road starts from",
+   "inputs": {
+    "point": [
+     268000,
+     200000,
+     0
+    ],
+    "points": "@all_ends"
+   }
+  },
+  {
+   "id": "over",
+   "type": "point",
+   "label": "Points of the hill road",
+   "inputs": {
+    "x": [
+     268000,
+     232000,
+     262000,
+     318000,
+     352000
+    ],
+    "y": [
+     222000,
+     254000,
+     286000,
+     292000,
+     330000
+    ],
+    "z": 0
+   }
+  },
+  {
+   "id": "way",
+   "type": "flatten",
+   "inputs": {
+    "list": [
+     "@gate.closest",
+     "@over"
+    ]
+   }
+  },
+  {
+   "id": "path",
+   "type": "curve_through",
+   "label": "Road over the hill",
+   "inputs": {
+    "points": "@way"
+   }
+  },
+  {
+   "id": "shape",
+   "type": "shape_ground",
+   "label": "Ground for the town",
+   "inputs": {
+    "ground": "@hill",
+    "pads": [
+     "@site"
+    ],
+    "roads": [
+     "@path"
+    ],
+    "road_width": 7000,
+    "side_slope": 32,
+    "steepest": 12
+   }
+  },
+  {
+   "id": "earth",
+   "type": "terrain_block",
+   "inputs": {
+    "ground": "@shape.terrain",
+    "thickness": 9000
+   }
+  },
+  {
+   "id": "o_land",
+   "type": "output",
+   "inputs": {
+    "geometry": "@earth.mesh",
+    "name": "Land",
+    "material": "#9db872"
+   }
+  },
+  {
+   "id": "roadt",
+   "type": "thicken",
+   "inputs": {
+    "geometry": "@shape.roads",
+    "thickness": 250
+   }
+  },
+  {
+   "id": "o_road",
+   "type": "output",
+   "inputs": {
+    "geometry": "@roadt",
+    "name": "Road over the hill",
+    "material": "#62666c"
+   }
+  },
+  {
+   "id": "t_streets",
+   "type": "move",
+   "inputs": {
+    "geometry": "@town.streets",
+    "by": "@shape.pad_heights"
+   }
+  },
+  {
+   "id": "t_lines",
+   "type": "move",
+   "inputs": {
+    "geometry": "@town.street_lines",
+    "by": "@shape.pad_heights"
+   }
+  },
+  {
+   "id": "t_paths",
+   "type": "move",
+   "inputs": {
+    "geometry": "@town.pavements",
+    "by": "@shape.pad_heights"
+   }
+  },
+  {
+   "id": "t_plots",
+   "type": "move",
+   "inputs": {
+    "geometry": "@town.plots",
+    "by": "@shape.pad_heights"
+   }
+  },
+  {
+   "id": "t_greens",
+   "type": "move",
+   "inputs": {
+    "geometry": "@town.greens",
+    "by": "@shape.pad_heights"
+   }
+  },
+  {
+   "id": "t_blocks",
+   "type": "move",
+   "inputs": {
+    "geometry": "@town.blocks",
+    "by": "@shape.pad_heights"
+   }
+  },
+  {
+   "id": "str",
+   "type": "thicken",
+   "inputs": {
+    "geometry": "@t_streets",
+    "thickness": 120
+   }
+  },
+  {
+   "id": "o_str",
+   "type": "output",
+   "inputs": {
+    "geometry": "@str",
+    "name": "Streets",
+    "material": "#62666c"
+   }
+  },
+  {
+   "id": "dashes",
+   "type": "formula",
+   "inputs": {
+    "formula": "floor(x/9000)",
+    "x": "@t_lines"
+   }
+  },
+  {
+   "id": "dash_at",
+   "type": "frames_along",
+   "inputs": {
+    "curve": "@t_lines",
+    "count": "@dashes",
+    "kind": "standing"
+   }
+  },
+  {
+   "id": "dash_all",
+   "type": "flatten",
+   "inputs": {
+    "list": "@dash_at.planes"
+   }
+  },
+  {
+   "id": "dash",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     120
+    ],
+    "width": 2800,
+    "depth": 200,
+    "height": 25
+   }
+  },
+  {
+   "id": "marks",
+   "type": "place",
+   "inputs": {
+    "shape": "@dash",
+    "planes": "@dash_all"
+   }
+  },
+  {
+   "id": "o_marks",
+   "type": "output",
+   "inputs": {
+    "geometry": "@marks",
+    "name": "Road markings",
+    "material": "#f1efe6"
+   }
+  },
+  {
+   "id": "o_pav",
+   "type": "output",
+   "inputs": {
+    "geometry": "@t_paths",
+    "name": "Pavements",
+    "material": "#d6d0c4"
+   }
+  },
+  {
+   "id": "gard",
+   "type": "slab",
+   "inputs": {
+    "curve": "@t_plots",
+    "thickness": 380,
+    "place": "above"
+   }
+  },
+  {
+   "id": "o_gard",
+   "type": "output",
+   "inputs": {
+    "geometry": "@gard",
+    "name": "Gardens",
+    "material": "#b7c48e"
+   }
+  },
+  {
+   "id": "park",
+   "type": "slab",
+   "inputs": {
+    "curve": "@t_greens",
+    "thickness": 420,
+    "place": "above"
+   }
+  },
+  {
+   "id": "o_park",
+   "type": "output",
+   "inputs": {
+    "geometry": "@park",
+    "name": "Parks",
+    "material": "#86ad5c"
+   }
+  },
+  {
+   "id": "mid",
+   "type": "curve_info",
+   "inputs": {
+    "curve": "@site"
+   }
+  },
+  {
+   "id": "tall",
+   "type": "attractor",
+   "label": "Taller towards the middle",
+   "inputs": {
+    "point": "@town.fronts",
+    "attractors": [
+     "@mid.centre"
+    ],
+    "radius": 130000
+   }
+  },
+  {
+   "id": "b",
+   "type": "buildings_on_plots",
+   "label": "Buildings",
+   "inputs": {
+    "plot": "@t_plots",
+    "front": "@town.fronts",
+    "tallness": "@tall.strength",
+    "fewest": 2,
+    "most": "@most",
+    "setback": 1500,
+    "depth": 10500,
+    "floor_height": 3100,
+    "bay": 3300,
+    "podium": 1,
+    "seed": "@seed"
+   }
+  },
+  {
+   "id": "o_bar",
+   "type": "output",
+   "inputs": {
+    "geometry": "@b.bars",
+    "name": "Apartments",
+    "material": "#efe3cc"
+   }
+  },
+  {
+   "id": "o_court",
+   "type": "output",
+   "inputs": {
+    "geometry": "@b.courtyards",
+    "name": "Courtyards",
+    "material": "#dcb98f"
+   }
+  },
+  {
+   "id": "o_tower",
+   "type": "output",
+   "inputs": {
+    "geometry": "@b.towers",
+    "name": "Towers",
+    "material": "#c9d6dc"
+   }
+  },
+  {
+   "id": "o_step",
+   "type": "output",
+   "inputs": {
+    "geometry": "@b.stepped",
+    "name": "Stepped buildings",
+    "material": "#d79a74"
+   }
+  },
+  {
+   "id": "o_house",
+   "type": "output",
+   "inputs": {
+    "geometry": "@b.houses",
+    "name": "Houses",
+    "material": "#f7f1e6"
+   }
+  },
+  {
+   "id": "o_roof",
+   "type": "output",
+   "inputs": {
+    "geometry": "@b.roofs",
+    "name": "Roofs",
+    "material": "#a9492f"
+   }
+  },
+  {
+   "id": "o_win",
+   "type": "output",
+   "inputs": {
+    "geometry": "@b.windows",
+    "name": "Windows",
+    "material": "#34495a"
+   }
+  },
+  {
+   "id": "trunk",
+   "type": "cone",
+   "inputs": {
+    "radius": 260,
+    "top_radius": 140,
+    "height": 2600,
+    "sides": 6
+   }
+  },
+  {
+   "id": "ball",
+   "type": "geodesic_sphere",
+   "inputs": {
+    "centre": [
+     0,
+     0,
+     4300
+    ],
+    "radius": 2100,
+    "detail": 2
+   }
+  },
+  {
+   "id": "crown",
+   "type": "displace",
+   "inputs": {
+    "geometry": "@ball",
+    "amount": 600,
+    "scale": 1900
+   }
+  },
+  {
+   "id": "leafy",
+   "type": "soften",
+   "inputs": {
+    "mesh": "@crown",
+    "angle": 180
+   }
+  },
+  {
+   "id": "c1",
+   "type": "cone",
+   "inputs": {
+    "plane": [
+     [
+      0,
+      0,
+      1500
+     ],
+     [
+      0,
+      0,
+      4300
+     ]
+    ],
+    "radius": [
+     2100,
+     1500
+    ],
+    "height": [
+     4600,
+     4200
+    ],
+    "sides": 8
+   }
+  },
+  {
+   "id": "fir",
+   "type": "join_meshes",
+   "inputs": {
+    "meshes": "@c1"
+   }
+  },
+  {
+   "id": "kerbin",
+   "type": "offset_curve",
+   "inputs": {
+    "curve": "@t_blocks",
+    "distance": -900
+   }
+  },
+  {
+   "id": "row",
+   "type": "divide_by_length",
+   "label": "Street trees",
+   "inputs": {
+    "curve": "@kerbin.curve",
+    "length": 15000,
+    "mode": "fit"
+   }
+  },
+  {
+   "id": "rows",
+   "type": "flatten",
+   "inputs": {
+    "list": "@row.points"
+   }
+  },
+  {
+   "id": "inpark",
+   "type": "scatter_on",
+   "label": "Trees in the parks",
+   "inputs": {
+    "geometry": "@t_greens",
+    "count": 14,
+    "spacing": 5500,
+    "seed": "@seed",
+    "align": "upright"
+   }
+  },
+  {
+   "id": "parks",
+   "type": "flatten",
+   "inputs": {
+    "list": "@inpark.points"
+   }
+  },
+  {
+   "id": "spots",
+   "type": "scatter_on",
+   "label": "Woods",
+   "inputs": {
+    "geometry": "@shape.land",
+    "count": "@woods",
+    "spacing": 3800,
+    "seed": "@seed",
+    "align": "upright",
+    "random_turn": true
+   }
+  },
+  {
+   "id": "clump",
+   "type": "noise",
+   "inputs": {
+    "point": "@spots.points",
+    "scale": 70000,
+    "seed": 3,
+    "octaves": 2
+   }
+  },
+  {
+   "id": "wood",
+   "type": "formula",
+   "inputs": {
+    "formula": "if(x > -0.03, 1, 0)",
+    "x": "@clump"
+   }
+  },
+  {
+   "id": "keep",
+   "type": "filter",
+   "inputs": {
+    "list": "@spots.planes",
+    "keep": "@wood"
+   }
+  },
+  {
+   "id": "cnt",
+   "type": "length",
+   "inputs": {
+    "list": "@keep.kept"
+   }
+  },
+  {
+   "id": "sz",
+   "type": "random",
+   "inputs": {
+    "count": "@cnt",
+    "low": 0.9,
+    "high": 1.7,
+    "seed": 2
+   }
+  },
+  {
+   "id": "tint",
+   "type": "random",
+   "inputs": {
+    "count": "@cnt",
+    "low": 0,
+    "high": 1,
+    "seed": 7
+   }
+  },
+  {
+   "id": "kind",
+   "type": "random",
+   "inputs": {
+    "count": "@cnt",
+    "low": 0,
+    "high": 1,
+    "seed": 11,
+    "whole": true
+   }
+  },
+  {
+   "id": "green",
+   "type": "gradient",
+   "inputs": {
+    "t": "@tint",
+    "palette": "custom",
+    "colours": [
+     "#2f5a3c",
+     "#4f7d43",
+     "#86a24c"
+    ],
+    "steps": 6
+   }
+  },
+  {
+   "id": "t2",
+   "type": "place_choice",
+   "label": "Trees on the hills",
+   "inputs": {
+    "shapes": [
+     "@fir",
+     "@leafy"
+    ],
+    "index": "@kind",
+    "planes": "@keep.kept",
+    "scale": "@sz",
+    "colours": "@green"
+   }
+  },
+  {
+   "id": "o_t2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@t2",
+    "name": "Woods",
+    "material": "#4f7d43"
+   }
+  },
+  {
+   "id": "s1",
+   "type": "place",
+   "inputs": {
+    "shape": "@leafy",
+    "planes": [
+     "@rows",
+     "@parks"
+    ],
+    "scale": 0.85
+   }
+  },
+  {
+   "id": "s2",
+   "type": "place",
+   "inputs": {
+    "shape": "@trunk",
+    "planes": [
+     "@rows",
+     "@parks"
+    ],
+    "scale": 0.85
+   }
+  },
+  {
+   "id": "o_s1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@s1",
+    "name": "Street trees",
+    "material": "#6f9a4a"
+   }
+  },
+  {
+   "id": "o_s2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@s2",
+    "name": "Trunks",
+    "material": "#6b4f3a"
+   }
+  }
+ ]
+}

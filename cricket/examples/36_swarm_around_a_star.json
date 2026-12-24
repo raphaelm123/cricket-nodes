@@ -1,0 +1,320 @@
+{
+ "cricket": 1,
+ "name": "Swarm around a star",
+ "doc": "Strands that move like a flock of birds make a ball of coloured tubes round a golden star on a stand. Stay together and Wandering change how they fly.",
+ "nodes": [
+  {
+   "id": "strands",
+   "type": "slider",
+   "label": "Strands",
+   "publish": true,
+   "inputs": {
+    "value": 60,
+    "min": 10,
+    "max": 150,
+    "step": 1
+   }
+  },
+  {
+   "id": "size",
+   "type": "slider",
+   "label": "Radius",
+   "publish": true,
+   "inputs": {
+    "value": 900,
+    "min": 400,
+    "max": 2000,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "thick",
+   "type": "slider",
+   "label": "Strand thickness",
+   "publish": true,
+   "inputs": {
+    "value": 11,
+    "min": 4,
+    "max": 30,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "flow",
+   "type": "slider",
+   "label": "Stay together",
+   "publish": true,
+   "inputs": {
+    "value": 1.6,
+    "min": 0,
+    "max": 4,
+    "step": 0.1
+   }
+  },
+  {
+   "id": "wind",
+   "type": "slider",
+   "label": "Wandering",
+   "publish": true,
+   "inputs": {
+    "value": 0.35,
+    "min": 0,
+    "max": 2,
+    "step": 0.05
+   }
+  },
+  {
+   "id": "core",
+   "type": "slider",
+   "label": "Core size",
+   "publish": true,
+   "inputs": {
+    "value": 0.42,
+    "min": 0.2,
+    "max": 0.5,
+    "step": 0.01
+   }
+  },
+  {
+   "id": "spikes",
+   "type": "slider",
+   "label": "Spikes",
+   "publish": true,
+   "inputs": {
+    "value": 1.1,
+    "min": 0,
+    "max": 1.6,
+    "step": 0.05
+   }
+  },
+  {
+   "id": "seed",
+   "type": "slider",
+   "label": "Variation",
+   "publish": true,
+   "inputs": {
+    "value": 3,
+    "min": 1,
+    "max": 50,
+    "step": 1
+   }
+  },
+  {
+   "id": "mid",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 1.55",
+    "x": "@size"
+   }
+  },
+  {
+   "id": "up",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": 0,
+    "z": "@mid"
+   }
+  },
+  {
+   "id": "ball",
+   "type": "geodesic_sphere",
+   "inputs": {
+    "centre": "@up",
+    "radius": "@size",
+    "detail": 5
+   }
+  },
+  {
+   "id": "stride",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.05",
+    "x": "@size"
+   }
+  },
+  {
+   "id": "sight",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.35",
+    "x": "@size"
+   }
+  },
+  {
+   "id": "flock",
+   "type": "flock",
+   "inputs": {
+    "count": "@strands",
+    "steps": 70,
+    "step": "@stride",
+    "sight": "@sight",
+    "alignment": "@flow",
+    "space": "@space",
+    "separation": 2.5,
+    "cohesion": 0.2,
+    "wander": "@wind",
+    "wind_size": "@size",
+    "turn": 14,
+    "surface": "@ball",
+    "seed": "@seed"
+   }
+  },
+  {
+   "id": "space",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.22",
+    "x": "@size"
+   }
+  },
+  {
+   "id": "tubes",
+   "type": "pipe",
+   "inputs": {
+    "curve": "@flock.trails",
+    "radius": "@thick",
+    "sides": 6,
+    "ends": "round"
+   }
+  },
+  {
+   "id": "order",
+   "type": "list_index",
+   "inputs": {
+    "list": "@tubes"
+   }
+  },
+  {
+   "id": "colours",
+   "type": "colour_by",
+   "inputs": {
+    "geometry": "@tubes",
+    "values": "@order",
+    "palette": "ocean",
+    "steps": 8
+   }
+  },
+  {
+   "id": "coresize",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * y",
+    "x": "@size",
+    "y": "@core"
+   }
+  },
+  {
+   "id": "solid",
+   "type": "polyhedron",
+   "inputs": {
+    "shape": "icosidodecahedron",
+    "size": "@coresize",
+    "stand": false,
+    "plane": "@up"
+   }
+  },
+  {
+   "id": "star",
+   "type": "reshape_solid",
+   "inputs": {
+    "mesh": "@solid.mesh",
+    "operation": "kis",
+    "amount": "@spikes"
+   }
+  },
+  {
+   "id": "post",
+   "type": "cylinder",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     0
+    ],
+    "radius": "@pr",
+    "height": "@ph",
+    "sides": 32
+   }
+  },
+  {
+   "id": "pr",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.035",
+    "x": "@size"
+   }
+  },
+  {
+   "id": "ph",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 1.55 - x * y * 0.7",
+    "x": "@size",
+    "y": "@core"
+   }
+  },
+  {
+   "id": "base",
+   "type": "cylinder",
+   "inputs": {
+    "plane": [
+     0,
+     0,
+     0
+    ],
+    "radius": "@br",
+    "height": "@bh",
+    "sides": 72
+   }
+  },
+  {
+   "id": "br",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.6",
+    "x": "@size"
+   }
+  },
+  {
+   "id": "bh",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.08",
+    "x": "@size"
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@colours",
+    "name": "Strands",
+    "material": "#2a7f9e"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@star",
+    "name": "Core",
+    "material": "#e0a53a"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@post",
+     "@base"
+    ],
+    "name": "Stand",
+    "material": "#3a3f45"
+   }
+  }
+ ]
+}

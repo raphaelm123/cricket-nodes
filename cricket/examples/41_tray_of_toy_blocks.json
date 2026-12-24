@@ -1,0 +1,390 @@
+{
+ "name": "Tray of toy blocks",
+ "doc": "Blocks and balls poured into a tray, where they tumble until they lie still; some fall out. Choose another number for another pile.",
+ "nodes": [
+  {
+   "id": "count",
+   "type": "slider",
+   "label": "Blocks",
+   "publish": true,
+   "inputs": {
+    "value": 18,
+    "min": 4,
+    "max": 80,
+    "step": 1
+   }
+  },
+  {
+   "id": "s",
+   "type": "slider",
+   "label": "Size of a block",
+   "publish": true,
+   "inputs": {
+    "value": 50,
+    "min": 30,
+    "max": 80,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "w",
+   "type": "slider",
+   "label": "Tray width",
+   "publish": true,
+   "inputs": {
+    "value": 300,
+    "min": 200,
+    "max": 900,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "d",
+   "type": "slider",
+   "label": "Tray depth",
+   "publish": true,
+   "inputs": {
+    "value": 240,
+    "min": 200,
+    "max": 900,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "rim",
+   "type": "slider",
+   "label": "Height of the sides",
+   "publish": true,
+   "inputs": {
+    "value": 70,
+    "min": 30,
+    "max": 300,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "grip",
+   "type": "slider",
+   "label": "Friction",
+   "publish": true,
+   "inputs": {
+    "value": 0.45,
+    "min": 0.1,
+    "max": 1,
+    "step": 0.05
+   }
+  },
+  {
+   "id": "seed",
+   "type": "slider",
+   "label": "Another pile",
+   "publish": true,
+   "inputs": {
+    "value": 6,
+    "min": 1,
+    "max": 99,
+    "step": 1
+   }
+  },
+  {
+   "id": "w2",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 24",
+    "x": "@w"
+   }
+  },
+  {
+   "id": "d2",
+   "type": "formula",
+   "inputs": {
+    "formula": "x + 24",
+    "x": "@d"
+   }
+  },
+  {
+   "id": "floor",
+   "type": "box",
+   "label": "Floor",
+   "inputs": {
+    "width": "@w2",
+    "depth": "@d2",
+    "height": 12
+   }
+  },
+  {
+   "id": "fx",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * (a + 12) / 2",
+    "x": [
+     -1,
+     1
+    ],
+    "a": "@w"
+   }
+  },
+  {
+   "id": "fy",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * (a + 12) / 2",
+    "x": [
+     -1,
+     1
+    ],
+    "a": "@d"
+   }
+  },
+  {
+   "id": "ps",
+   "type": "point",
+   "inputs": {
+    "x": "@fx",
+    "y": 0,
+    "z": 12
+   }
+  },
+  {
+   "id": "pf",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": "@fy",
+    "z": 12
+   }
+  },
+  {
+   "id": "sides",
+   "type": "box",
+   "label": "Short sides",
+   "inputs": {
+    "plane": "@ps",
+    "width": 12,
+    "depth": "@d2",
+    "height": "@rim"
+   }
+  },
+  {
+   "id": "fronts",
+   "type": "box",
+   "label": "Long sides",
+   "inputs": {
+    "plane": "@pf",
+    "width": "@w",
+    "depth": 12,
+    "height": "@rim"
+   }
+  },
+  {
+   "id": "cube",
+   "type": "box",
+   "label": "Cube",
+   "inputs": {
+    "width": "@s",
+    "depth": "@s",
+    "height": "@s"
+   }
+  },
+  {
+   "id": "long",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 2.2",
+    "x": "@s"
+   }
+  },
+  {
+   "id": "flat",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.55",
+    "x": "@s"
+   }
+  },
+  {
+   "id": "plank",
+   "type": "box",
+   "label": "Plank",
+   "inputs": {
+    "width": "@long",
+    "depth": "@s",
+    "height": "@flat"
+   }
+  },
+  {
+   "id": "r",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.55",
+    "x": "@s"
+   }
+  },
+  {
+   "id": "ball",
+   "type": "sphere",
+   "label": "Ball",
+   "inputs": {
+    "radius": "@r"
+   }
+  },
+  {
+   "id": "half",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 0.7",
+    "x": "@s"
+   }
+  },
+  {
+   "id": "small",
+   "type": "box",
+   "label": "Small cube",
+   "inputs": {
+    "width": "@half",
+    "depth": "@half",
+    "height": "@half"
+   }
+  },
+  {
+   "id": "spot",
+   "type": "formula",
+   "inputs": {
+    "formula": "min(x, y) * 0.34",
+    "x": "@w",
+    "y": "@d"
+   }
+  },
+  {
+   "id": "pile",
+   "type": "settle",
+   "label": "Drop them into the tray",
+   "inputs": {
+    "shapes": [
+     "@cube",
+     "@ball",
+     "@plank",
+     "@small"
+    ],
+    "count": "@count",
+    "container": [
+     "@floor",
+     "@sides",
+     "@fronts"
+    ],
+    "spread": "@spot",
+    "friction": "@grip",
+    "seed": "@seed"
+   }
+  },
+  {
+   "id": "c0",
+   "type": "cull_pattern",
+   "label": "Cubes",
+   "inputs": {
+    "list": "@pile.copies",
+    "pattern": [
+     true,
+     false,
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "id": "o0",
+   "type": "output",
+   "inputs": {
+    "geometry": "@c0.kept",
+    "name": "Cubes",
+    "material": "#d9483b"
+   }
+  },
+  {
+   "id": "c1",
+   "type": "cull_pattern",
+   "label": "Balls",
+   "inputs": {
+    "list": "@pile.copies",
+    "pattern": [
+     false,
+     true,
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@c1.kept",
+    "name": "Balls",
+    "material": "#f2b632"
+   }
+  },
+  {
+   "id": "c2",
+   "type": "cull_pattern",
+   "label": "Planks",
+   "inputs": {
+    "list": "@pile.copies",
+    "pattern": [
+     false,
+     false,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@c2.kept",
+    "name": "Planks",
+    "material": "#2f7fb8"
+   }
+  },
+  {
+   "id": "c3",
+   "type": "cull_pattern",
+   "label": "Small cubes",
+   "inputs": {
+    "list": "@pile.copies",
+    "pattern": [
+     false,
+     false,
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": "@c3.kept",
+    "name": "Small cubes",
+    "material": "#4f9d5d"
+   }
+  },
+  {
+   "id": "otray",
+   "type": "output",
+   "inputs": {
+    "geometry": [
+     "@floor",
+     "@sides",
+     "@fronts"
+    ],
+    "name": "Tray",
+    "material": "#dcbf8f"
+   }
+  }
+ ]
+}

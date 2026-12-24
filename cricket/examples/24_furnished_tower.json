@@ -1,0 +1,8381 @@
+{
+ "cricket": 1,
+ "name": "Furnished tower",
+ "doc": "A tower with wavy balconies and furnished floors: offices, apartments and sky gardens. Open it at any floor to look inside.",
+ "nodes": [
+  {
+   "id": "floors",
+   "type": "slider",
+   "label": "Floors",
+   "publish": true,
+   "inputs": {
+    "value": 42,
+    "min": 6,
+    "max": 70,
+    "step": 1
+   }
+  },
+  {
+   "id": "fh",
+   "type": "slider",
+   "label": "Floor height",
+   "publish": true,
+   "inputs": {
+    "value": 3700,
+    "min": 3200,
+    "max": 4600,
+    "step": 50,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "open",
+   "type": "slider",
+   "label": "Open at floor",
+   "publish": true,
+   "inputs": {
+    "value": 18,
+    "min": 0,
+    "max": 70,
+    "step": 1
+   }
+  },
+  {
+   "id": "gap",
+   "type": "slider",
+   "label": "Lift it open by",
+   "publish": true,
+   "inputs": {
+    "value": 9000,
+    "min": 0,
+    "max": 30000,
+    "step": 500,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "wave",
+   "type": "slider",
+   "label": "Balcony waves",
+   "publish": true,
+   "inputs": {
+    "value": 3200,
+    "min": 0,
+    "max": 5000,
+    "step": 100,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "drift",
+   "type": "slider",
+   "label": "Wave drift",
+   "publish": true,
+   "inputs": {
+    "value": 38,
+    "min": 0,
+    "max": 120,
+    "step": 1
+   }
+  },
+  {
+   "id": "share",
+   "type": "slider",
+   "label": "Offices up to",
+   "publish": true,
+   "inputs": {
+    "value": 55,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "%"
+   }
+  },
+  {
+   "id": "sky",
+   "type": "slider",
+   "label": "Sky garden every",
+   "publish": true,
+   "inputs": {
+    "value": 10,
+    "min": 4,
+    "max": 30,
+    "step": 1
+   }
+  },
+  {
+   "id": "glow",
+   "type": "slider",
+   "label": "Lights in Enscape",
+   "publish": true,
+   "inputs": {
+    "value": 5000,
+    "min": 0,
+    "max": 50000,
+    "step": 500
+   }
+  },
+  {
+   "id": "lit_in",
+   "type": "material",
+   "label": "Ceiling light glass",
+   "inputs": {
+    "name": "Ceiling light",
+    "colour": "#fff6d8",
+    "kind": "matt",
+    "glow": {
+     "from": "glow"
+    },
+    "light": "#fff0d6"
+   }
+  },
+  {
+   "id": "lit_home",
+   "type": "material",
+   "label": "Home lamp glass",
+   "inputs": {
+    "name": "Home lamp",
+    "colour": "#ffe9c4",
+    "kind": "matt",
+    "glow": {
+     "from": "glow"
+    },
+    "light": "#ffd49a"
+   }
+  },
+  {
+   "id": "rows",
+   "type": "slider",
+   "label": "Desk rows per side",
+   "publish": true,
+   "inputs": {
+    "value": 6,
+    "min": 2,
+    "max": 7,
+    "step": 1
+   }
+  },
+  {
+   "id": "plants",
+   "type": "slider",
+   "label": "Balcony plants",
+   "publish": true,
+   "inputs": {
+    "value": 35,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "%"
+   }
+  },
+  {
+   "id": "clear",
+   "type": "formula",
+   "label": "Clear height",
+   "inputs": {
+    "formula": "x - 300",
+    "x": {
+     "from": "fh"
+    }
+   }
+  },
+  {
+   "id": "floor_no",
+   "type": "series",
+   "label": "Floor numbers",
+   "inputs": {
+    "start": 0,
+    "step": 1,
+    "count": {
+     "from": "floors"
+    }
+   }
+  },
+  {
+   "id": "z",
+   "type": "formula",
+   "label": "Height of each floor",
+   "inputs": {
+    "formula": "x * y + if(x >= z, a, 0)",
+    "x": {
+     "from": "floor_no"
+    },
+    "y": {
+     "from": "fh"
+    },
+    "z": {
+     "from": "open"
+    },
+    "a": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "at",
+   "type": "point",
+   "label": "Floor levels",
+   "inputs": {
+    "x": 0,
+    "y": 0,
+    "z": {
+     "from": "z"
+    }
+   }
+  },
+  {
+   "id": "kind",
+   "type": "formula",
+   "label": "Kind of floor",
+   "inputs": {
+    "formula": "if(x == 0, 0, if(x % y == y - 1, 3, if(x < z * a / 100, 1, 2)))",
+    "x": {
+     "from": "floor_no"
+    },
+    "y": {
+     "from": "sky"
+    },
+    "z": {
+     "from": "floors"
+    },
+    "a": {
+     "from": "share"
+    }
+   }
+  },
+  {
+   "id": "sorted",
+   "type": "dispatch",
+   "label": "Sort floors by kind",
+   "inputs": {
+    "list": {
+     "from": "at"
+    },
+    "index": {
+     "from": "kind"
+    }
+   }
+  },
+  {
+   "id": "t_lobby",
+   "type": "place",
+   "label": "Lobby",
+   "inputs": {
+    "shape": {
+     "from": [
+      "core_and_shell.core_and_floor",
+      "lobby.lobby_things"
+     ]
+    },
+    "planes": {
+     "from": "sorted.a"
+    }
+   }
+  },
+  {
+   "id": "t_office",
+   "type": "place",
+   "label": "Offices",
+   "inputs": {
+    "shape": {
+     "from": [
+      "core_and_shell.core_and_floor",
+      "office_floor.office_furniture"
+     ]
+    },
+    "planes": {
+     "from": "sorted.b"
+    }
+   }
+  },
+  {
+   "id": "t_home",
+   "type": "place",
+   "label": "Apartments",
+   "inputs": {
+    "shape": {
+     "from": [
+      "core_and_shell.core_and_floor",
+      "apartments.twelve_apartments",
+      "ceiling_lights.lamps_in_the_apartments"
+     ]
+    },
+    "planes": {
+     "from": "sorted.c"
+    }
+   }
+  },
+  {
+   "id": "t_sky",
+   "type": "place",
+   "label": "Sky gardens",
+   "inputs": {
+    "shape": {
+     "from": [
+      "core_and_shell.core_and_floor",
+      "sky_garden.garden_things"
+     ]
+    },
+    "planes": {
+     "from": "sorted.d"
+    }
+   }
+  },
+  {
+   "id": "closed_no",
+   "type": "formula",
+   "inputs": {
+    "formula": "if(x == 3 or y == z - 1, 1, 0)",
+    "x": {
+     "from": "kind"
+    },
+    "y": {
+     "from": "floor_no"
+    },
+    "z": {
+     "from": "open"
+    }
+   }
+  },
+  {
+   "id": "glazed",
+   "type": "dispatch",
+   "label": "Glass on closed floors",
+   "inputs": {
+    "list": {
+     "from": "at"
+    },
+    "index": {
+     "from": "closed_no"
+    }
+   }
+  },
+  {
+   "id": "t_skin",
+   "type": "place",
+   "label": "Glass on every floor",
+   "inputs": {
+    "shape": {
+     "from": [
+      "core_and_shell.glass_and_frames",
+      "ceiling_lights.lights"
+     ]
+    },
+    "planes": {
+     "from": "glazed.a"
+    }
+   }
+  },
+  {
+   "id": "car_a_b",
+   "type": "box",
+   "inputs": {
+    "plane": [
+     [
+      0,
+      0,
+      20
+     ]
+    ],
+    "width": 1700,
+    "depth": 1900,
+    "height": 2350
+   }
+  },
+  {
+   "id": "car_a_j",
+   "type": "join_meshes",
+   "inputs": {
+    "meshes": {
+     "from": "car_a_b"
+    }
+   }
+  },
+  {
+   "id": "car_a",
+   "type": "set_colour",
+   "inputs": {
+    "geometry": {
+     "from": "car_a_j"
+    },
+    "colour": "#d8dde0"
+   }
+  },
+  {
+   "id": "car_no",
+   "type": "random",
+   "inputs": {
+    "count": 8,
+    "low": 0,
+    "high": {
+     "from": "floors"
+    },
+    "seed": 11,
+    "whole": true
+   }
+  },
+  {
+   "id": "car_z",
+   "type": "formula",
+   "inputs": {
+    "formula": "min(x, y - 1) * z + if(min(x, y - 1) >= a, b, 0)",
+    "x": {
+     "from": "car_no"
+    },
+    "y": {
+     "from": "floors"
+    },
+    "z": {
+     "from": "fh"
+    },
+    "a": {
+     "from": "open"
+    },
+    "b": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "car_at",
+   "type": "point",
+   "inputs": {
+    "x": [
+     -7900,
+     -7900,
+     -5500,
+     -5500,
+     -3100,
+     -3100,
+     -700,
+     -700
+    ],
+    "y": [
+     -1500,
+     1500,
+     -1500,
+     1500,
+     -1500,
+     1500,
+     -1500,
+     1500
+    ],
+    "z": {
+     "from": "car_z"
+    }
+   }
+  },
+  {
+   "id": "cars",
+   "type": "place",
+   "label": "Lifts",
+   "inputs": {
+    "shape": {
+     "from": "car_a"
+    },
+    "planes": {
+     "from": "car_at"
+    }
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "t_lobby"
+    },
+    "name": "Lobby"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "t_office"
+    },
+    "name": "Offices"
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "t_home"
+    },
+    "name": "Apartments"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "t_sky"
+    },
+    "name": "Sky gardens"
+   }
+  },
+  {
+   "id": "o5",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "cars"
+    },
+    "name": "Lifts"
+   }
+  },
+  {
+   "id": "o13",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "t_skin"
+    },
+    "name": "Glass"
+   }
+  },
+  {
+   "id": "o6",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "wavy_balconies.balcony_slabs"
+    },
+    "name": "Balcony slabs",
+    "material": "#f4f2ed"
+   }
+  },
+  {
+   "id": "o7",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "wavy_balconies.railings"
+    },
+    "name": "Railings",
+    "material": "#6e767b"
+   }
+  },
+  {
+   "id": "o8",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "balcony_planting.plants_in_pots"
+    },
+    "name": "Balcony plants"
+   }
+  },
+  {
+   "id": "o9",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "roof_terrace.roof_terrace"
+    },
+    "name": "Roof terrace"
+   }
+  },
+  {
+   "id": "o10",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": [
+      "plaza_2.paving",
+      "plaza_2.plinth"
+     ]
+    },
+    "name": "Plaza"
+   }
+  },
+  {
+   "id": "o11",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "plaza_2.trees"
+    },
+    "name": "Trees"
+   }
+  },
+  {
+   "id": "o12",
+   "type": "output",
+   "inputs": {
+    "geometry": {
+     "from": "plaza_2.visitors"
+    },
+    "name": "Visitors"
+   }
+  },
+  {
+   "id": "small_furniture",
+   "type": "my:small_furniture"
+  },
+  {
+   "id": "desks_for_eight",
+   "type": "my:desks_for_eight",
+   "inputs": {
+    "office_chair": {
+     "from": "small_furniture.office_chair"
+    },
+    "office_chair_foot": {
+     "from": "small_furniture.office_chair_foot"
+    }
+   }
+  },
+  {
+   "id": "meeting_room",
+   "type": "my:meeting_room",
+   "inputs": {
+    "office_chair": {
+     "from": "small_furniture.office_chair"
+    },
+    "office_chair_foot": {
+     "from": "small_furniture.office_chair_foot"
+    }
+   }
+  },
+  {
+   "id": "cafe_and_bathroom",
+   "type": "my:cafe_and_bathroom",
+   "inputs": {
+    "dining_chair": {
+     "from": "small_furniture.dining_chair"
+    }
+   }
+  },
+  {
+   "id": "core_and_shell",
+   "type": "my:core_and_shell",
+   "inputs": {
+    "clear_height": {
+     "from": "clear.result"
+    },
+    "floor_height": {
+     "from": "fh.value"
+    },
+    "toilet": {
+     "from": "cafe_and_bathroom.toilet"
+    },
+    "basins": {
+     "from": "cafe_and_bathroom.basins"
+    }
+   }
+  },
+  {
+   "id": "ceiling_lights",
+   "type": "my:ceiling_lights",
+   "inputs": {
+    "ceiling_light_glass": {
+     "from": "lit_in.material"
+    },
+    "clear_height": {
+     "from": "clear.result"
+    },
+    "home_lamp_glass": {
+     "from": "lit_home.material"
+    }
+   }
+  },
+  {
+   "id": "office_floor",
+   "type": "my:office_floor",
+   "inputs": {
+    "desk_rows_per_side": {
+     "from": "rows.value"
+    },
+    "bench_for_eight": {
+     "from": "desks_for_eight.bench_for_eight"
+    },
+    "meeting_room": {
+     "from": "meeting_room.meeting_room"
+    },
+    "sofa_corner": {
+     "from": "small_furniture.sofa_corner"
+    },
+    "bar": {
+     "from": "cafe_and_bathroom.bar"
+    },
+    "table_for_four": {
+     "from": "cafe_and_bathroom.table_for_four"
+    },
+    "plant_pot": {
+     "from": "small_furniture.plant_pot"
+    },
+    "leaves": {
+     "from": "small_furniture.leaves"
+    },
+    "around_the_core": {
+     "from": "ceiling_lights.around_the_core"
+    },
+    "person": {
+     "from": "small_furniture.person"
+    }
+   }
+  },
+  {
+   "id": "apartments",
+   "type": "my:apartments",
+   "inputs": {
+    "clear_height": {
+     "from": "clear.result"
+    },
+    "stool": {
+     "from": "cafe_and_bathroom.stool"
+    },
+    "table_for_four": {
+     "from": "cafe_and_bathroom.table_for_four"
+    },
+    "sofa_corner": {
+     "from": "small_furniture.sofa_corner"
+    },
+    "toilet": {
+     "from": "cafe_and_bathroom.toilet"
+    },
+    "basins": {
+     "from": "cafe_and_bathroom.basins"
+    },
+    "plant_pot": {
+     "from": "small_furniture.plant_pot"
+    },
+    "leaves": {
+     "from": "small_furniture.leaves"
+    }
+   }
+  },
+  {
+   "id": "sky_garden",
+   "type": "my:sky_garden",
+   "inputs": {
+    "table_for_four": {
+     "from": "cafe_and_bathroom.table_for_four"
+    },
+    "bar": {
+     "from": "cafe_and_bathroom.bar"
+    },
+    "person_in_blue": {
+     "from": "small_furniture.person_in_blue"
+    }
+   }
+  },
+  {
+   "id": "lobby",
+   "type": "my:lobby",
+   "inputs": {
+    "sofa_corner": {
+     "from": "small_furniture.sofa_corner"
+    },
+    "table_for_four": {
+     "from": "cafe_and_bathroom.table_for_four"
+    },
+    "bar": {
+     "from": "cafe_and_bathroom.bar"
+    },
+    "tree_trunk": {
+     "from": "sky_garden.tree_trunk"
+    },
+    "tree_crown": {
+     "from": "sky_garden.tree_crown"
+    },
+    "person_in_blue": {
+     "from": "small_furniture.person_in_blue"
+    }
+   }
+  },
+  {
+   "id": "wavy_balconies",
+   "type": "my:wavy_balconies",
+   "inputs": {
+    "floor_numbers": {
+     "from": "floor_no.values"
+    },
+    "balcony_waves": {
+     "from": "wave.value"
+    },
+    "wave_drift": {
+     "from": "drift.value"
+    },
+    "curve": {
+     "from": "core_and_shell.curve"
+    },
+    "floor_levels": {
+     "from": "at.point"
+    },
+    "height_of_each_floor": {
+     "from": "z.result"
+    }
+   }
+  },
+  {
+   "id": "balcony_planting",
+   "type": "my:balcony_planting",
+   "inputs": {
+    "along_the_railing": {
+     "from": "wavy_balconies.along_the_railing"
+    },
+    "how_far_out": {
+     "from": "wavy_balconies.how_far_out"
+    },
+    "balcony_plants": {
+     "from": "plants.value"
+    },
+    "plant_pot": {
+     "from": "small_furniture.plant_pot"
+    },
+    "leaves": {
+     "from": "small_furniture.leaves"
+    }
+   }
+  },
+  {
+   "id": "roof_terrace",
+   "type": "my:roof_terrace",
+   "inputs": {
+    "floors": {
+     "from": "floors.value"
+    },
+    "floor_height": {
+     "from": "fh.value"
+    },
+    "open_at_floor": {
+     "from": "open.value"
+    },
+    "lift_it_open_by": {
+     "from": "gap.value"
+    },
+    "lounger": {
+     "from": "sky_garden.lounger"
+    },
+    "tree_trunk": {
+     "from": "sky_garden.tree_trunk"
+    },
+    "tree_crown": {
+     "from": "sky_garden.tree_crown"
+    }
+   }
+  },
+  {
+   "id": "plaza_2",
+   "type": "my:plaza",
+   "inputs": {
+    "tree_trunk": {
+     "from": "sky_garden.tree_trunk"
+    },
+    "tree_crown": {
+     "from": "sky_garden.tree_crown"
+    },
+    "person": {
+     "from": "small_furniture.person"
+    }
+   }
+  }
+ ],
+ "groups": [
+  {
+   "name": "Controls",
+   "nodes": [
+    "floors",
+    "fh",
+    "open",
+    "gap",
+    "wave",
+    "drift",
+    "share",
+    "sky",
+    "glow",
+    "lit_in",
+    "lit_home",
+    "rows",
+    "plants"
+   ]
+  },
+  {
+   "name": "Heights",
+   "nodes": [
+    "clear",
+    "floor_no",
+    "z",
+    "at",
+    "kind",
+    "sorted"
+   ]
+  },
+  {
+   "name": "Stack the floors",
+   "nodes": [
+    "t_lobby",
+    "t_office",
+    "t_home",
+    "t_sky",
+    "closed_no",
+    "glazed",
+    "t_skin",
+    "car_a_b",
+    "car_a_j",
+    "car_a",
+    "car_no",
+    "car_z",
+    "car_at",
+    "cars"
+   ]
+  },
+  {
+   "name": "Outputs",
+   "nodes": [
+    "o1",
+    "o2",
+    "o3",
+    "o4",
+    "o5",
+    "o13",
+    "o6",
+    "o7",
+    "o8",
+    "o9",
+    "o10",
+    "o11",
+    "o12"
+   ]
+  }
+ ],
+ "blocks": {
+  "my:plaza": {
+   "name": "Plaza",
+   "nodes": [
+    {
+     "id": "plaza_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        -700
+       ]
+      ],
+      "width": 110000,
+      "depth": 84000,
+      "height": 400
+     }
+    },
+    {
+     "id": "plaza_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "plaza_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "plaza",
+     "type": "set_colour",
+     "label": "Paving",
+     "inputs": {
+      "geometry": {
+       "from": "plaza_j.mesh"
+      },
+      "colour": "#c9c3b7"
+     }
+    },
+    {
+     "id": "plinth_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        -300
+       ]
+      ],
+      "width": 62000,
+      "depth": 44000,
+      "height": 295
+     }
+    },
+    {
+     "id": "plinth_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "plinth_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "plinth",
+     "type": "set_colour",
+     "label": "Plinth",
+     "inputs": {
+      "geometry": {
+       "from": "plinth_j.mesh"
+      },
+      "colour": "#ddd8cd"
+     }
+    },
+    {
+     "id": "pl_ring",
+     "type": "rectangle",
+     "inputs": {
+      "plane": [
+       0,
+       0,
+       -300
+      ],
+      "width": 96000,
+      "height": 70000,
+      "corner_radius": 12000
+     }
+    },
+    {
+     "id": "pl_p",
+     "type": "divide_curve",
+     "inputs": {
+      "curve": {
+       "from": "pl_ring.curve"
+      },
+      "count": 34
+     }
+    },
+    {
+     "id": "pl_s",
+     "type": "random",
+     "inputs": {
+      "count": 34,
+      "low": 1.3,
+      "high": 2.1,
+      "seed": 31
+     }
+    },
+    {
+     "id": "pl_t",
+     "type": "random",
+     "inputs": {
+      "count": 34,
+      "low": 0,
+      "high": 360,
+      "seed": 32
+     }
+    },
+    {
+     "id": "pl_trees",
+     "type": "place",
+     "label": "Trees",
+     "inputs": {
+      "shape": {
+       "from": [
+        "in:tree_trunk",
+        "in:tree_crown"
+       ]
+      },
+      "planes": {
+       "from": "pl_p.points"
+      },
+      "scale": {
+       "from": "pl_s.values"
+      },
+      "turn": {
+       "from": "pl_t.values"
+      }
+     }
+    },
+    {
+     "id": "pp_a",
+     "type": "random_points",
+     "inputs": {
+      "count": 70,
+      "plane": [
+       0,
+       0,
+       -300
+      ],
+      "size_x": 90000,
+      "size_y": 66000,
+      "spacing": 2500,
+      "centred": true,
+      "seed": 33
+     }
+    },
+    {
+     "id": "pp_in",
+     "type": "rectangle",
+     "inputs": {
+      "plane": [
+       0,
+       0,
+       -300
+      ],
+      "width": 63000,
+      "height": 45000
+     }
+    },
+    {
+     "id": "pp_f",
+     "type": "inside_curve",
+     "inputs": {
+      "points": {
+       "from": "pp_a.points"
+      },
+      "curves": {
+       "from": "pp_in.curve"
+      }
+     }
+    },
+    {
+     "id": "pl_ppl",
+     "type": "place",
+     "label": "Visitors",
+     "inputs": {
+      "shape": {
+       "from": "in:person"
+      },
+      "planes": {
+       "from": "pp_f.removed"
+      },
+      "colours": "#5b4a57"
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "tree_trunk",
+     "label": "Tree trunk",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "tree_crown",
+     "label": "Tree crown",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "person",
+     "label": "Person",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "paving",
+     "label": "Paving",
+     "type": "geometry",
+     "access": "item",
+     "from": "plaza.geometry"
+    },
+    {
+     "name": "plinth",
+     "label": "Plinth",
+     "type": "geometry",
+     "access": "item",
+     "from": "plinth.geometry"
+    },
+    {
+     "name": "trees",
+     "label": "Trees",
+     "type": "geometry",
+     "access": "list",
+     "from": "pl_trees.copies"
+    },
+    {
+     "name": "visitors",
+     "label": "Visitors",
+     "type": "geometry",
+     "access": "list",
+     "from": "pl_ppl.copies"
+    }
+   ]
+  },
+  "my:roof_terrace": {
+   "name": "Roof terrace",
+   "nodes": [
+    {
+     "id": "roof_z",
+     "type": "formula",
+     "inputs": {
+      "formula": "x * y + if(x >= z, a, 0)",
+      "x": {
+       "from": "in:floors"
+      },
+      "y": {
+       "from": "in:floor_height"
+      },
+      "z": {
+       "from": "in:open_at_floor"
+      },
+      "a": {
+       "from": "in:lift_it_open_by"
+      }
+     }
+    },
+    {
+     "id": "roof_at",
+     "type": "point",
+     "inputs": {
+      "z": {
+       "from": "roof_z.result"
+      }
+     }
+    },
+    {
+     "id": "roof_s_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        -300
+       ],
+       [
+        0,
+        -13400,
+        0
+       ],
+       [
+        0,
+        13400,
+        0
+       ],
+       [
+        -22400,
+        0,
+        0
+       ],
+       [
+        22400,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "width": [
+       45000,
+       45000,
+       45000,
+       200,
+       200,
+       24000
+      ],
+      "depth": [
+       27000,
+       200,
+       200,
+       27000,
+       27000,
+       6000
+      ],
+      "height": [
+       300,
+       1100,
+       1100,
+       1100,
+       1100,
+       3600
+      ]
+     }
+    },
+    {
+     "id": "roof_s_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "roof_s_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "roof_s",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "roof_s_j.mesh"
+      },
+      "colour": "#cfccc4"
+     }
+    },
+    {
+     "id": "chill_b_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        200
+       ],
+       [
+        -1500,
+        0,
+        0
+       ],
+       [
+        1500,
+        0,
+        0
+       ]
+      ],
+      "width": [
+       3800,
+       200,
+       200
+      ],
+      "depth": 2100,
+      "height": [
+       1900,
+       200,
+       200
+      ]
+     }
+    },
+    {
+     "id": "chill_b_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "chill_b_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "chill_b",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "chill_b_j.mesh"
+      },
+      "colour": "#aeb6ba"
+     }
+    },
+    {
+     "id": "chill_f_c",
+     "type": "cylinder",
+     "inputs": {
+      "plane": [
+       [
+        -950,
+        0,
+        2100
+       ],
+       [
+        950,
+        0,
+        2100
+       ]
+      ],
+      "radius": 700,
+      "height": 120,
+      "sides": 16
+     }
+    },
+    {
+     "id": "chill_f_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "chill_f_c.mesh"
+      }
+     }
+    },
+    {
+     "id": "chill_f",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "chill_f_j.mesh"
+      },
+      "colour": "#2f3338"
+     }
+    },
+    {
+     "id": "chillers",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": [
+        "chill_b.geometry",
+        "chill_f.geometry"
+       ]
+      },
+      "planes": [
+       [
+        -7500,
+        8000,
+        0
+       ],
+       [
+        -7500,
+        11300,
+        0
+       ],
+       [
+        -2500,
+        8000,
+        0
+       ],
+       [
+        -2500,
+        11300,
+        0
+       ],
+       [
+        2500,
+        8000,
+        0
+       ],
+       [
+        2500,
+        11300,
+        0
+       ],
+       [
+        7500,
+        8000,
+        0
+       ],
+       [
+        7500,
+        11300,
+        0
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "sun_p_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "width": 1650,
+      "depth": 1000,
+      "height": 40
+     }
+    },
+    {
+     "id": "sun_p_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "sun_p_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "sun_p",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "sun_p_j.mesh"
+      },
+      "colour": "#22344d"
+     }
+    },
+    {
+     "id": "sun_t",
+     "type": "rotate",
+     "inputs": {
+      "geometry": {
+       "from": "sun_p.geometry"
+      },
+      "angle": 18,
+      "axis": [
+       1,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "id": "sun_l_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -700,
+        -400,
+        -500
+       ],
+       [
+        -700,
+        400,
+        -500
+       ],
+       [
+        700,
+        -400,
+        -500
+       ],
+       [
+        700,
+        400,
+        -500
+       ]
+      ],
+      "width": 50,
+      "depth": 50,
+      "height": [
+       370,
+       630,
+       370,
+       630
+      ]
+     }
+    },
+    {
+     "id": "sun_l_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "sun_l_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "sun_l",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "sun_l_j.mesh"
+      },
+      "colour": "#8b9298"
+     }
+    },
+    {
+     "id": "sun_g",
+     "type": "grid_points",
+     "inputs": {
+      "plane": [
+       15500,
+       9300,
+       500
+      ],
+      "nx": 6,
+      "ny": 5,
+      "sx": 1800,
+      "sy": 1500,
+      "centred": true
+     }
+    },
+    {
+     "id": "sun_f",
+     "type": "flatten",
+     "inputs": {
+      "list": {
+       "from": "sun_g.points"
+      }
+     }
+    },
+    {
+     "id": "solar",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": [
+        "sun_t.geometry",
+        "sun_l.geometry"
+       ]
+      },
+      "planes": {
+       "from": "sun_f.list"
+      }
+     }
+    },
+    {
+     "id": "pool_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -3000,
+        -8800,
+        0
+       ]
+      ],
+      "width": 17000,
+      "depth": 4200,
+      "height": 450
+     }
+    },
+    {
+     "id": "pool_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "pool_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "pool",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "pool_j.mesh"
+      },
+      "colour": "#4fb3c8"
+     }
+    },
+    {
+     "id": "deck_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -3000,
+        -8800,
+        0
+       ]
+      ],
+      "width": 24000,
+      "depth": 8000,
+      "height": 380
+     }
+    },
+    {
+     "id": "deck_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "deck_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "deck",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "deck_j.mesh"
+      },
+      "colour": "#c79a63"
+     }
+    },
+    {
+     "id": "pool_l",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:lounger"
+      },
+      "planes": [
+       [
+        -13500,
+        -12100,
+        380
+       ],
+       [
+        -11800,
+        -12100,
+        380
+       ],
+       [
+        -10100,
+        -12100,
+        380
+       ],
+       [
+        -8400,
+        -12100,
+        380
+       ],
+       [
+        -6700,
+        -12100,
+        380
+       ],
+       [
+        -5000,
+        -12100,
+        380
+       ],
+       [
+        -3300,
+        -12100,
+        380
+       ],
+       [
+        -1600,
+        -12100,
+        380
+       ],
+       [
+        100,
+        -12100,
+        380
+       ],
+       [
+        1800,
+        -12100,
+        380
+       ],
+       [
+        3500,
+        -12100,
+        380
+       ],
+       [
+        5200,
+        -12100,
+        380
+       ],
+       [
+        6900,
+        -12100,
+        380
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "mast_c",
+     "type": "cylinder",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        3600
+       ],
+       [
+        0,
+        0,
+        12600
+       ]
+      ],
+      "radius": [
+       220,
+       110
+      ],
+      "height": [
+       9000,
+       7000
+      ],
+      "sides": 10
+     }
+    },
+    {
+     "id": "mast_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "mast_c.mesh"
+      }
+     }
+    },
+    {
+     "id": "mast",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "mast_j.mesh"
+      },
+      "colour": "#f3f1ec"
+     }
+    },
+    {
+     "id": "roof_tr",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": [
+        "in:tree_trunk",
+        "in:tree_crown"
+       ]
+      },
+      "planes": [
+       [
+        -20000,
+        -10000,
+        0
+       ],
+       [
+        -20000,
+        -5000,
+        0
+       ],
+       [
+        -20000,
+        8000,
+        0
+       ],
+       [
+        20000,
+        -9000,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       70,
+       20,
+       140
+      ]
+     }
+    },
+    {
+     "id": "roof_all",
+     "type": "place",
+     "label": "Roof terrace",
+     "inputs": {
+      "shape": {
+       "from": [
+        "roof_s.geometry",
+        "chillers.copies",
+        "solar.copies",
+        "pool.geometry",
+        "deck.geometry",
+        "pool_l.copies",
+        "mast.geometry",
+        "roof_tr.copies"
+       ]
+      },
+      "planes": {
+       "from": "roof_at.point"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "floors",
+     "label": "Floors",
+     "type": "number",
+     "access": "item",
+     "required": false
+    },
+    {
+     "name": "floor_height",
+     "label": "Floor height",
+     "type": "number",
+     "access": "item",
+     "required": false
+    },
+    {
+     "name": "open_at_floor",
+     "label": "Open at floor",
+     "type": "number",
+     "access": "item",
+     "required": false
+    },
+    {
+     "name": "lift_it_open_by",
+     "label": "Lift it open by",
+     "type": "number",
+     "access": "item",
+     "required": false
+    },
+    {
+     "name": "lounger",
+     "label": "Lounger",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "tree_trunk",
+     "label": "Tree trunk",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "tree_crown",
+     "label": "Tree crown",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "roof_terrace",
+     "label": "Roof terrace",
+     "type": "geometry",
+     "access": "list",
+     "from": "roof_all.copies"
+    }
+   ]
+  },
+  "my:balcony_planting": {
+   "name": "Balcony planting",
+   "nodes": [
+    {
+     "id": "p_flat",
+     "type": "flatten",
+     "inputs": {
+      "list": {
+       "from": "in:along_the_railing"
+      }
+     }
+    },
+    {
+     "id": "p_swing",
+     "type": "flatten",
+     "inputs": {
+      "list": {
+       "from": "in:how_far_out"
+      }
+     }
+    },
+    {
+     "id": "p_n",
+     "type": "length",
+     "inputs": {
+      "list": {
+       "from": "p_flat.list"
+      }
+     }
+    },
+    {
+     "id": "p_r",
+     "type": "random",
+     "inputs": {
+      "count": {
+       "from": "p_n.count"
+      },
+      "seed": 21
+     }
+    },
+    {
+     "id": "p_keep",
+     "type": "formula",
+     "inputs": {
+      "formula": "if(x * 100 < y && z > 900, 1, 0)",
+      "x": {
+       "from": "p_r.values"
+      },
+      "y": {
+       "from": "in:balcony_plants"
+      },
+      "z": {
+       "from": "p_swing.list"
+      }
+     }
+    },
+    {
+     "id": "p_yes",
+     "type": "compare",
+     "inputs": {
+      "a": {
+       "from": "p_keep.result"
+      },
+      "b": 0.5,
+      "op": ">"
+     }
+    },
+    {
+     "id": "p_at",
+     "type": "filter",
+     "inputs": {
+      "list": {
+       "from": "p_flat.list"
+      },
+      "keep": {
+       "from": "p_yes.result"
+      }
+     }
+    },
+    {
+     "id": "p_cnt",
+     "type": "length",
+     "inputs": {
+      "list": {
+       "from": "p_at.kept"
+      }
+     }
+    },
+    {
+     "id": "p_s",
+     "type": "random",
+     "inputs": {
+      "count": {
+       "from": "p_cnt.count"
+      },
+      "low": 0.6,
+      "high": 1.15,
+      "seed": 22
+     }
+    },
+    {
+     "id": "b_plants",
+     "type": "place",
+     "label": "Plants in pots",
+     "inputs": {
+      "shape": {
+       "from": [
+        "in:plant_pot",
+        "in:leaves"
+       ]
+      },
+      "planes": {
+       "from": "p_at.kept"
+      },
+      "scale": {
+       "from": "p_s.values"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "along_the_railing",
+     "label": "Along the railing",
+     "type": "any",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "how_far_out",
+     "label": "How far out",
+     "type": "any",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "balcony_plants",
+     "label": "Balcony plants",
+     "type": "number",
+     "access": "item",
+     "required": false
+    },
+    {
+     "name": "plant_pot",
+     "label": "Plant pot",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "leaves",
+     "label": "Leaves",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "plants_in_pots",
+     "label": "Plants in pots",
+     "type": "geometry",
+     "access": "list",
+     "from": "b_plants.copies"
+    }
+   ]
+  },
+  "my:wavy_balconies": {
+   "name": "Wavy balconies",
+   "nodes": [
+    {
+     "id": "edge",
+     "type": "rectangle",
+     "inputs": {
+      "width": 47400,
+      "height": 29400,
+      "corner_radius": 3600
+     }
+    },
+    {
+     "id": "edge_p",
+     "type": "divide_curve",
+     "inputs": {
+      "curve": {
+       "from": "edge.curve"
+      },
+      "count": 96
+     }
+    },
+    {
+     "id": "edge_n",
+     "type": "cross_product",
+     "label": "Outwards",
+     "inputs": {
+      "a": {
+       "from": "edge_p.tangents"
+      },
+      "b": [
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    {
+     "id": "per_p",
+     "type": "cross",
+     "inputs": {
+      "a": {
+       "from": "in:floor_numbers"
+      },
+      "b": {
+       "from": "edge_p.points"
+      }
+     }
+    },
+    {
+     "id": "per_n",
+     "type": "cross",
+     "inputs": {
+      "a": {
+       "from": "in:floor_numbers"
+      },
+      "b": {
+       "from": "edge_n.vector"
+      }
+     }
+    },
+    {
+     "id": "per_t",
+     "type": "cross",
+     "inputs": {
+      "a": {
+       "from": "in:floor_numbers"
+      },
+      "b": {
+       "from": "edge_p.t"
+      }
+     }
+    },
+    {
+     "id": "swing",
+     "type": "formula",
+     "label": "How far out",
+     "inputs": {
+      "formula": "x * (0.5 + 0.32 * sin(y * 1080 + z * a) + 0.18 * sin(y * 1800 - z * a * 0.6)) * if(z == 0, 0.35, 1)",
+      "x": {
+       "from": "in:balcony_waves"
+      },
+      "y": {
+       "from": "per_t.b"
+      },
+      "z": {
+       "from": "per_t.a"
+      },
+      "a": {
+       "from": "in:wave_drift"
+      }
+     }
+    },
+    {
+     "id": "pp",
+     "type": "point_parts",
+     "inputs": {
+      "point": {
+       "from": "per_p.b"
+      }
+     }
+    },
+    {
+     "id": "nn",
+     "type": "point_parts",
+     "inputs": {
+      "point": {
+       "from": "per_n.b"
+      }
+     }
+    },
+    {
+     "id": "bx",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + y * z",
+      "x": {
+       "from": "pp.x"
+      },
+      "y": {
+       "from": "nn.x"
+      },
+      "z": {
+       "from": "swing.result"
+      }
+     }
+    },
+    {
+     "id": "by",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + y * z",
+      "x": {
+       "from": "pp.y"
+      },
+      "y": {
+       "from": "nn.y"
+      },
+      "z": {
+       "from": "swing.result"
+      }
+     }
+    },
+    {
+     "id": "b_pts",
+     "type": "point",
+     "inputs": {
+      "x": {
+       "from": "bx.result"
+      },
+      "y": {
+       "from": "by.result"
+      },
+      "z": 0
+     }
+    },
+    {
+     "id": "b_curve",
+     "type": "polyline",
+     "inputs": {
+      "points": {
+       "from": "b_pts.point"
+      },
+      "closed": true
+     }
+    },
+    {
+     "id": "b_slab",
+     "type": "extrude",
+     "label": "Balcony slabs",
+     "inputs": {
+      "curve": {
+       "from": "b_curve.curve"
+      },
+      "height": -220,
+      "holes": {
+       "from": "in:curve"
+      }
+     }
+    },
+    {
+     "id": "b_soft0",
+     "type": "soften",
+     "inputs": {
+      "mesh": {
+       "from": "b_slab.mesh"
+      },
+      "angle": 40
+     }
+    },
+    {
+     "id": "b_soft",
+     "type": "place_choice",
+     "label": "Balcony slabs",
+     "inputs": {
+      "shapes": {
+       "from": "b_soft0.mesh"
+      },
+      "index": {
+       "from": "in:floor_numbers"
+      },
+      "planes": {
+       "from": "in:floor_levels"
+      }
+     }
+    },
+    {
+     "id": "rail_n",
+     "type": "formula",
+     "inputs": {
+      "formula": "x - 130",
+      "x": {
+       "from": "swing.result"
+      }
+     }
+    },
+    {
+     "id": "rx",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + y * z",
+      "x": {
+       "from": "pp.x"
+      },
+      "y": {
+       "from": "nn.x"
+      },
+      "z": {
+       "from": "rail_n.result"
+      }
+     }
+    },
+    {
+     "id": "ry",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + y * z",
+      "x": {
+       "from": "pp.y"
+      },
+      "y": {
+       "from": "nn.y"
+      },
+      "z": {
+       "from": "rail_n.result"
+      }
+     }
+    },
+    {
+     "id": "r_z",
+     "type": "cross",
+     "inputs": {
+      "a": {
+       "from": "in:height_of_each_floor"
+      },
+      "b": {
+       "from": "edge_p.t"
+      }
+     }
+    },
+    {
+     "id": "r_pts",
+     "type": "point",
+     "label": "Along the railing",
+     "inputs": {
+      "x": {
+       "from": "rx.result"
+      },
+      "y": {
+       "from": "ry.result"
+      },
+      "z": {
+       "from": "r_z.a"
+      }
+     }
+    },
+    {
+     "id": "r_flat",
+     "type": "point",
+     "inputs": {
+      "x": {
+       "from": "rx.result"
+      },
+      "y": {
+       "from": "ry.result"
+      },
+      "z": 1050
+     }
+    },
+    {
+     "id": "r_top",
+     "type": "polyline",
+     "inputs": {
+      "points": {
+       "from": "r_flat.point"
+      },
+      "closed": true
+     }
+    },
+    {
+     "id": "r_bar0",
+     "type": "pipe",
+     "inputs": {
+      "curve": {
+       "from": "r_top.curve"
+      },
+      "radius": 30,
+      "sides": 3
+     }
+    },
+    {
+     "id": "r_bar",
+     "type": "place_choice",
+     "label": "Railings",
+     "inputs": {
+      "shapes": {
+       "from": "r_bar0.mesh"
+      },
+      "index": {
+       "from": "in:floor_numbers"
+      },
+      "planes": {
+       "from": "in:floor_levels"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "floor_numbers",
+     "label": "Floor numbers",
+     "type": "any",
+     "access": "list",
+     "required": true
+    },
+    {
+     "name": "balcony_waves",
+     "label": "Balcony waves",
+     "type": "number",
+     "access": "item",
+     "required": false
+    },
+    {
+     "name": "wave_drift",
+     "label": "Wave drift",
+     "type": "number",
+     "access": "item",
+     "required": false
+    },
+    {
+     "name": "curve",
+     "label": "Curve",
+     "type": "curve",
+     "access": "list",
+     "doc": "Closed curves cut through the solid. Holes that cross an edge are left out",
+     "default": [],
+     "required": false
+    },
+    {
+     "name": "floor_levels",
+     "label": "Floor levels",
+     "type": "plane",
+     "access": "list",
+     "required": true
+    },
+    {
+     "name": "height_of_each_floor",
+     "label": "Height of each floor",
+     "type": "any",
+     "access": "list",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "how_far_out",
+     "label": "How far out",
+     "type": "number",
+     "access": "item",
+     "from": "swing.result"
+    },
+    {
+     "name": "balcony_slabs",
+     "label": "Balcony slabs",
+     "type": "geometry",
+     "access": "list",
+     "from": "b_soft.copies"
+    },
+    {
+     "name": "along_the_railing",
+     "label": "Along the railing",
+     "type": "point",
+     "access": "item",
+     "from": "r_pts.point"
+    },
+    {
+     "name": "railings",
+     "label": "Railings",
+     "type": "geometry",
+     "access": "list",
+     "from": "r_bar.copies"
+    }
+   ]
+  },
+  "my:lobby": {
+   "name": "Lobby",
+   "nodes": [
+    {
+     "id": "desk_r_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        -8200,
+        0
+       ],
+       [
+        0,
+        -8200,
+        1050
+       ]
+      ],
+      "width": [
+       6500,
+       6700
+      ],
+      "depth": [
+       700,
+       900
+      ],
+      "height": [
+       1050,
+       50
+      ]
+     }
+    },
+    {
+     "id": "desk_r_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "desk_r_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "desk_r",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "desk_r_j.mesh"
+      },
+      "colour": "#c79a63"
+     }
+    },
+    {
+     "id": "desk_w_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        -6900,
+        0
+       ]
+      ],
+      "width": 7500,
+      "depth": 200,
+      "height": 2700
+     }
+    },
+    {
+     "id": "desk_w_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "desk_w_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "desk_w",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "desk_w_j.mesh"
+      },
+      "colour": "#3d4f49"
+     }
+    },
+    {
+     "id": "gates_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -9000,
+        -4300,
+        0
+       ],
+       [
+        -7900,
+        -4300,
+        0
+       ],
+       [
+        -6800,
+        -4300,
+        0
+       ],
+       [
+        -5700,
+        -4300,
+        0
+       ],
+       [
+        -4600,
+        -4300,
+        0
+       ],
+       [
+        -3500,
+        -4300,
+        0
+       ],
+       [
+        -2400,
+        -4300,
+        0
+       ],
+       [
+        -1300,
+        -4300,
+        0
+       ],
+       [
+        -200,
+        -4300,
+        0
+       ],
+       [
+        900,
+        -4300,
+        0
+       ]
+      ],
+      "width": 160,
+      "depth": 1300,
+      "height": 950
+     }
+    },
+    {
+     "id": "gates_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "gates_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "gates",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "gates_j.mesh"
+      },
+      "colour": "#8d9499"
+     }
+    },
+    {
+     "id": "lob_sofa",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:sofa_corner"
+      },
+      "planes": [
+       [
+        -16500,
+        -8500,
+        0
+       ],
+       [
+        -9000,
+        -10500,
+        0
+       ],
+       [
+        16500,
+        -8500,
+        0
+       ],
+       [
+        9500,
+        -10300,
+        0
+       ],
+       [
+        -17500,
+        8500,
+        0
+       ],
+       [
+        -9500,
+        9000,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       180,
+       90,
+       180,
+       0,
+       90
+      ]
+     }
+    },
+    {
+     "id": "lob_tab",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:table_for_four"
+      },
+      "planes": [
+       [
+        5000,
+        7500,
+        0
+       ],
+       [
+        5000,
+        10500,
+        0
+       ],
+       [
+        8000,
+        7500,
+        0
+       ],
+       [
+        8000,
+        10500,
+        0
+       ],
+       [
+        11000,
+        7500,
+        0
+       ],
+       [
+        11000,
+        10500,
+        0
+       ],
+       [
+        14000,
+        7500,
+        0
+       ],
+       [
+        14000,
+        10500,
+        0
+       ],
+       [
+        17000,
+        7500,
+        0
+       ],
+       [
+        17000,
+        10500,
+        0
+       ]
+      ],
+      "turn": [
+       25
+      ]
+     }
+    },
+    {
+     "id": "lob_bar",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:bar"
+      },
+      "planes": [
+       [
+        -1500,
+        8500,
+        0
+       ]
+      ],
+      "turn": [
+       180
+      ]
+     }
+    },
+    {
+     "id": "lob_tree",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": [
+        "in:tree_trunk",
+        "in:tree_crown"
+       ]
+      },
+      "planes": [
+       [
+        -20000,
+        -3000,
+        0
+       ],
+       [
+        -20000,
+        3000,
+        0
+       ],
+       [
+        20000,
+        -3000,
+        0
+       ],
+       [
+        20000,
+        3000,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       90,
+       30,
+       170
+      ]
+     }
+    },
+    {
+     "id": "lob_ppl",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:person_in_blue"
+      },
+      "planes": [
+       [
+        -2500,
+        -9600,
+        0
+       ],
+       [
+        600,
+        -9700,
+        0
+       ],
+       [
+        -6000,
+        -5600,
+        0
+       ],
+       [
+        -14000,
+        -4500,
+        0
+       ],
+       [
+        12000,
+        -5500,
+        0
+       ],
+       [
+        3000,
+        6300,
+        0
+       ],
+       [
+        16000,
+        0,
+        0
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "lobby_in",
+     "type": "merge",
+     "label": "Lobby things",
+     "inputs": {
+      "a": {
+       "from": [
+        "desk_r.geometry",
+        "desk_w.geometry",
+        "gates.geometry"
+       ]
+      },
+      "b": {
+       "from": "lob_sofa.copies"
+      },
+      "c": {
+       "from": [
+        "lob_tab.copies",
+        "lob_bar.copies"
+       ]
+      },
+      "d": {
+       "from": "lob_tree.copies"
+      },
+      "e": {
+       "from": "lob_ppl.copies"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "sofa_corner",
+     "label": "Sofa corner",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "table_for_four",
+     "label": "Table for four",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "bar",
+     "label": "Bar",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "tree_trunk",
+     "label": "Tree trunk",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "tree_crown",
+     "label": "Tree crown",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "person_in_blue",
+     "label": "Person in blue",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "lobby_things",
+     "label": "Lobby things",
+     "type": "any",
+     "access": "list",
+     "from": "lobby_in.list"
+    }
+   ]
+  },
+  "my:sky_garden": {
+   "name": "Sky garden",
+   "nodes": [
+    {
+     "id": "tree_l",
+     "type": "tree",
+     "inputs": {
+      "length": 900,
+      "radius": 70,
+      "levels": 4,
+      "branches": 3,
+      "spread": 34,
+      "shrink": 0.68,
+      "randomness": 0.25,
+      "seed": 3
+     }
+    },
+    {
+     "id": "tree_b",
+     "type": "strut_network",
+     "inputs": {
+      "lines": {
+       "from": "tree_l.lines"
+      },
+      "radii": {
+       "from": "tree_l.radii"
+      },
+      "end_radii": {
+       "from": "tree_l.end_radii"
+      },
+      "sides": 5
+     }
+    },
+    {
+     "id": "trunk",
+     "type": "set_colour",
+     "label": "Tree trunk",
+     "inputs": {
+      "geometry": {
+       "from": "tree_b.mesh"
+      },
+      "colour": "#6b5138"
+     }
+    },
+    {
+     "id": "tip_pick",
+     "type": "every_nth",
+     "inputs": {
+      "list": {
+       "from": "tree_l.tips"
+      },
+      "n": 3
+     }
+    },
+    {
+     "id": "crown_s",
+     "type": "sphere",
+     "inputs": {
+      "centre": {
+       "from": "tip_pick.picked"
+      },
+      "radius": 430,
+      "sides": 8
+     }
+    },
+    {
+     "id": "crown_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "crown_s.mesh"
+      }
+     }
+    },
+    {
+     "id": "crown",
+     "type": "set_colour",
+     "label": "Tree crown",
+     "inputs": {
+      "geometry": {
+       "from": "crown_j.mesh"
+      },
+      "colour": "#6f9a4d"
+     }
+    },
+    {
+     "id": "lawn_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        -10200,
+        0
+       ],
+       [
+        0,
+        10200,
+        0
+       ],
+       [
+        -19000,
+        0,
+        0
+       ],
+       [
+        19000,
+        0,
+        0
+       ]
+      ],
+      "width": [
+       40000,
+       40000,
+       4200,
+       4200
+      ],
+      "depth": [
+       4200,
+       4200,
+       10500,
+       10500
+      ],
+      "height": 350
+     }
+    },
+    {
+     "id": "lawn_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "lawn_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "lawn",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "lawn_j.mesh"
+      },
+      "colour": "#7da35a"
+     }
+    },
+    {
+     "id": "gar_a",
+     "type": "random_points",
+     "inputs": {
+      "count": 20,
+      "plane": [
+       0,
+       -10200,
+       350
+      ],
+      "size_x": 38000,
+      "size_y": 3000,
+      "spacing": 2300,
+      "centred": true,
+      "seed": 2
+     }
+    },
+    {
+     "id": "gar_b",
+     "type": "random_points",
+     "inputs": {
+      "count": 20,
+      "plane": [
+       0,
+       10200,
+       350
+      ],
+      "size_x": 38000,
+      "size_y": 3000,
+      "spacing": 2300,
+      "centred": true,
+      "seed": 9
+     }
+    },
+    {
+     "id": "gar_pts",
+     "type": "merge",
+     "inputs": {
+      "a": {
+       "from": "gar_a.points"
+      },
+      "b": {
+       "from": "gar_b.points"
+      }
+     }
+    },
+    {
+     "id": "gar_n",
+     "type": "length",
+     "inputs": {
+      "list": {
+       "from": "gar_pts.list"
+      }
+     }
+    },
+    {
+     "id": "gar_s",
+     "type": "random",
+     "inputs": {
+      "count": {
+       "from": "gar_n.count"
+      },
+      "low": 0.6,
+      "high": 0.85,
+      "seed": 5
+     }
+    },
+    {
+     "id": "gar_t",
+     "type": "random",
+     "inputs": {
+      "count": {
+       "from": "gar_n.count"
+      },
+      "low": 0,
+      "high": 360,
+      "seed": 6
+     }
+    },
+    {
+     "id": "gar_trees",
+     "type": "place",
+     "label": "Trees",
+     "inputs": {
+      "shape": {
+       "from": [
+        "trunk.geometry",
+        "crown.geometry"
+       ]
+      },
+      "planes": {
+       "from": "gar_pts.list"
+      },
+      "scale": {
+       "from": "gar_s.values"
+      },
+      "turn": {
+       "from": "gar_t.values"
+      }
+     }
+    },
+    {
+     "id": "lounger_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        -200,
+        250
+       ],
+       [
+        0,
+        650,
+        320
+       ],
+       [
+        0,
+        -600,
+        0
+       ],
+       [
+        0,
+        500,
+        0
+       ]
+      ],
+      "width": [
+       650,
+       650,
+       560,
+       560
+      ],
+      "depth": [
+       1300,
+       500,
+       60,
+       60
+      ],
+      "height": [
+       80,
+       80,
+       250,
+       250
+      ]
+     }
+    },
+    {
+     "id": "lounger_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "lounger_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "lounger",
+     "type": "set_colour",
+     "label": "Lounger",
+     "inputs": {
+      "geometry": {
+       "from": "lounger_j.mesh"
+      },
+      "colour": "#f3f1ec"
+     }
+    },
+    {
+     "id": "loungers",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "lounger.geometry"
+      },
+      "planes": [
+       [
+        -14000,
+        -7300,
+        0
+       ],
+       [
+        -12000,
+        -7300,
+        0
+       ],
+       [
+        -10000,
+        -7300,
+        0
+       ],
+       [
+        -8000,
+        -7300,
+        0
+       ],
+       [
+        -6000,
+        -7300,
+        0
+       ],
+       [
+        -4000,
+        -7300,
+        0
+       ],
+       [
+        -2000,
+        -7300,
+        0
+       ],
+       [
+        0,
+        -7300,
+        0
+       ],
+       [
+        2000,
+        -7300,
+        0
+       ],
+       [
+        4000,
+        -7300,
+        0
+       ],
+       [
+        6000,
+        -7300,
+        0
+       ],
+       [
+        8000,
+        -7300,
+        0
+       ],
+       [
+        10000,
+        -7300,
+        0
+       ],
+       [
+        12000,
+        -7300,
+        0
+       ],
+       [
+        14000,
+        -7300,
+        0
+       ]
+      ],
+      "turn": [
+       180
+      ]
+     }
+    },
+    {
+     "id": "sky_tables",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:table_for_four"
+      },
+      "planes": [
+       [
+        -13500,
+        6900,
+        0
+       ],
+       [
+        -10500,
+        6900,
+        0
+       ],
+       [
+        -7500,
+        6900,
+        0
+       ],
+       [
+        -4500,
+        6900,
+        0
+       ],
+       [
+        -1500,
+        6900,
+        0
+       ],
+       [
+        1500,
+        6900,
+        0
+       ],
+       [
+        4500,
+        6900,
+        0
+       ],
+       [
+        7500,
+        6900,
+        0
+       ],
+       [
+        10500,
+        6900,
+        0
+       ],
+       [
+        13500,
+        6900,
+        0
+       ]
+      ],
+      "turn": [
+       30
+      ]
+     }
+    },
+    {
+     "id": "sky_bar",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:bar"
+      },
+      "planes": [
+       [
+        15000,
+        0,
+        0
+       ]
+      ],
+      "turn": [
+       -90
+      ]
+     }
+    },
+    {
+     "id": "sky_ppl",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:person_in_blue"
+      },
+      "planes": [
+       [
+        -14000,
+        1000,
+        0
+       ],
+       [
+        -14800,
+        1600,
+        0
+       ],
+       [
+        13000,
+        1000,
+        0
+       ],
+       [
+        4000,
+        -6300,
+        0
+       ],
+       [
+        5200,
+        6000,
+        0
+       ],
+       [
+        -6000,
+        -6000,
+        0
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "sky_in",
+     "type": "merge",
+     "label": "Garden things",
+     "inputs": {
+      "a": {
+       "from": "lawn.geometry"
+      },
+      "b": {
+       "from": "gar_trees.copies"
+      },
+      "c": {
+       "from": "loungers.copies"
+      },
+      "d": {
+       "from": "sky_tables.copies"
+      },
+      "e": {
+       "from": "sky_bar.copies"
+      },
+      "f": {
+       "from": "sky_ppl.copies"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "table_for_four",
+     "label": "Table for four",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "bar",
+     "label": "Bar",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "person_in_blue",
+     "label": "Person in blue",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "tree_trunk",
+     "label": "Tree trunk",
+     "type": "geometry",
+     "access": "item",
+     "from": "trunk.geometry"
+    },
+    {
+     "name": "tree_crown",
+     "label": "Tree crown",
+     "type": "geometry",
+     "access": "item",
+     "from": "crown.geometry"
+    },
+    {
+     "name": "lounger",
+     "label": "Lounger",
+     "type": "geometry",
+     "access": "item",
+     "from": "lounger.geometry"
+    },
+    {
+     "name": "garden_things",
+     "label": "Garden things",
+     "type": "any",
+     "access": "list",
+     "from": "sky_in.list"
+    }
+   ]
+  },
+  "my:apartments": {
+   "name": "Apartments",
+   "nodes": [
+    {
+     "id": "apt_w_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -4450,
+        0,
+        0
+       ],
+       [
+        -950,
+        4450,
+        0
+       ],
+       [
+        4000,
+        4450,
+        0
+       ],
+       [
+        -2000,
+        2300,
+        0
+       ],
+       [
+        -1300,
+        3400,
+        0
+       ],
+       [
+        400,
+        -2900,
+        0
+       ],
+       [
+        -2700,
+        -1300,
+        0
+       ]
+      ],
+      "width": [
+       100,
+       6900,
+       1000,
+       4900,
+       80,
+       100,
+       3500
+      ],
+      "depth": [
+       9000,
+       100,
+       100,
+       80,
+       2200,
+       3200,
+       100
+      ],
+      "height": {
+       "from": "in:clear_height"
+      }
+     }
+    },
+    {
+     "id": "apt_w_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "apt_w_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "apt_w",
+     "type": "set_colour",
+     "label": "Walls",
+     "inputs": {
+      "geometry": {
+       "from": "apt_w_j.mesh"
+      },
+      "colour": "#f3f1ec"
+     }
+    },
+    {
+     "id": "apt_door_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        3000,
+        4450,
+        0
+       ]
+      ],
+      "width": 950,
+      "depth": 60,
+      "height": 2100
+     }
+    },
+    {
+     "id": "apt_door_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "apt_door_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "apt_door",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "apt_door_j.mesh"
+      },
+      "colour": "#c79a63"
+     }
+    },
+    {
+     "id": "bed_f_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -2900,
+        -3000,
+        0
+       ],
+       [
+        -3930,
+        -3000,
+        0
+       ],
+       [
+        -3750,
+        -1700,
+        0
+       ],
+       [
+        -3750,
+        -4250,
+        0
+       ]
+      ],
+      "width": [
+       2100,
+       60,
+       420,
+       420
+      ],
+      "depth": [
+       1900,
+       2000,
+       420,
+       350
+      ],
+      "height": [
+       260,
+       950,
+       450,
+       450
+      ]
+     }
+    },
+    {
+     "id": "bed_f_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "bed_f_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "bed_f",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "bed_f_j.mesh"
+      },
+      "colour": "#c79a63"
+     }
+    },
+    {
+     "id": "bed_m_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -2850,
+        -3000,
+        260
+       ],
+       [
+        -3500,
+        -3450,
+        500
+       ],
+       [
+        -3500,
+        -2550,
+        500
+       ]
+      ],
+      "width": [
+       1950,
+       420,
+       420
+      ],
+      "depth": [
+       1780,
+       700,
+       700
+      ],
+      "height": [
+       240,
+       120,
+       120
+      ]
+     }
+    },
+    {
+     "id": "bed_m_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "bed_m_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "bed_m",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "bed_m_j.mesh"
+      },
+      "colour": "#eef1f4"
+     }
+    },
+    {
+     "id": "bed_c_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -2500,
+        -3000,
+        480
+       ]
+      ],
+      "width": 1250,
+      "depth": 1820,
+      "height": 50
+     }
+    },
+    {
+     "id": "bed_c_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "bed_c_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "bed_c",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "bed_c_j.mesh"
+      },
+      "colour": "#7391a8"
+     }
+    },
+    {
+     "id": "robe_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -150,
+        -3000,
+        0
+       ]
+      ],
+      "width": 600,
+      "depth": 2900,
+      "height": 2350
+     }
+    },
+    {
+     "id": "robe_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "robe_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "robe",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "robe_j.mesh"
+      },
+      "colour": "#e6dfd2"
+     }
+    },
+    {
+     "id": "kit_a_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        800,
+        4080,
+        0
+       ],
+       [
+        -500,
+        4080,
+        0
+       ],
+       [
+        900,
+        2000,
+        0
+       ]
+      ],
+      "width": [
+       3000,
+       620,
+       1900
+      ],
+      "depth": [
+       620,
+       620,
+       800
+      ],
+      "height": [
+       880,
+       2100,
+       880
+      ]
+     }
+    },
+    {
+     "id": "kit_a_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "kit_a_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "kit_a",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "kit_a_j.mesh"
+      },
+      "colour": "#4a5b57"
+     }
+    },
+    {
+     "id": "kit_t_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        800,
+        4080,
+        880
+       ],
+       [
+        900,
+        2000,
+        880
+       ]
+      ],
+      "width": [
+       3000,
+       2000
+      ],
+      "depth": [
+       640,
+       900
+      ],
+      "height": 40
+     }
+    },
+    {
+     "id": "kit_t_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "kit_t_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "kit_t",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "kit_t_j.mesh"
+      },
+      "colour": "#f3f1ec"
+     }
+    },
+    {
+     "id": "kit_s",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:stool"
+      },
+      "planes": [
+       [
+        400,
+        1300,
+        0
+       ],
+       [
+        1000,
+        1300,
+        0
+       ],
+       [
+        1600,
+        1300,
+        0
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "apt_table",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:table_for_four"
+      },
+      "planes": [
+       [
+        -1700,
+        500,
+        0
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "apt_lounge",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:sofa_corner"
+      },
+      "planes": [
+       [
+        2300,
+        -2700,
+        0
+       ]
+      ],
+      "turn": [
+       -90
+      ]
+     }
+    },
+    {
+     "id": "tv_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        4200,
+        -2700,
+        0
+       ]
+      ],
+      "width": 350,
+      "depth": 1900,
+      "height": 450
+     }
+    },
+    {
+     "id": "tv_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "tv_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "tv",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "tv_j.mesh"
+      },
+      "colour": "#2f3338"
+     }
+    },
+    {
+     "id": "bath_t_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -3400,
+        4000,
+        0
+       ]
+      ],
+      "width": 1700,
+      "depth": 750,
+      "height": 550
+     }
+    },
+    {
+     "id": "bath_t_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "bath_t_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "bath_t",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "bath_t_j.mesh"
+      },
+      "colour": "#f3f1ec"
+     }
+    },
+    {
+     "id": "bath_wc",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:toilet"
+      },
+      "planes": [
+       [
+        -2100,
+        3900,
+        0
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "bath_b",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:basins"
+      },
+      "planes": [
+       [
+        -3600,
+        2565,
+        0
+       ]
+      ],
+      "turn": [
+       180
+      ]
+     }
+    },
+    {
+     "id": "bath_f_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -2900,
+        3400,
+        2
+       ]
+      ],
+      "width": 3100,
+      "depth": 2100,
+      "height": 8
+     }
+    },
+    {
+     "id": "bath_f_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "bath_f_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "bath_f",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "bath_f_j.mesh"
+      },
+      "colour": "#9fb3b5"
+     }
+    },
+    {
+     "id": "wood_f_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        1
+       ]
+      ],
+      "width": 8900,
+      "depth": 8900,
+      "height": 4
+     }
+    },
+    {
+     "id": "wood_f_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "wood_f_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "wood_f",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "wood_f_j.mesh"
+      },
+      "colour": "#d2b48c"
+     }
+    },
+    {
+     "id": "apt_plant",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": [
+        "in:plant_pot",
+        "in:leaves"
+       ]
+      },
+      "planes": [
+       [
+        3900,
+        -3950,
+        0
+       ],
+       [
+        900,
+        -4000,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       60
+      ]
+     }
+    },
+    {
+     "id": "apt_n1",
+     "type": "merge",
+     "inputs": {
+      "a": {
+       "from": [
+        "apt_w.geometry",
+        "apt_door.geometry"
+       ]
+      },
+      "b": {
+       "from": [
+        "bed_f.geometry",
+        "bed_m.geometry",
+        "bed_c.geometry",
+        "robe.geometry"
+       ]
+      },
+      "c": {
+       "from": [
+        "kit_a.geometry",
+        "kit_t.geometry",
+        "kit_s.copies"
+       ]
+      },
+      "d": {
+       "from": [
+        "apt_table.copies",
+        "apt_lounge.copies",
+        "tv.geometry"
+       ]
+      },
+      "e": {
+       "from": [
+        "bath_t.geometry",
+        "bath_wc.copies",
+        "bath_b.copies",
+        "bath_f.geometry"
+       ]
+      },
+      "f": {
+       "from": [
+        "wood_f.geometry",
+        "apt_plant.copies"
+       ]
+      }
+     }
+    },
+    {
+     "id": "homes",
+     "type": "place",
+     "label": "Twelve apartments",
+     "inputs": {
+      "shape": {
+       "from": "apt_n1.list"
+      },
+      "planes": [
+       [
+        -18000,
+        -9000,
+        0
+       ],
+       [
+        -9000,
+        -9000,
+        0
+       ],
+       [
+        0,
+        -9000,
+        0
+       ],
+       [
+        9000,
+        -9000,
+        0
+       ],
+       [
+        18000,
+        -9000,
+        0
+       ],
+       [
+        -18000,
+        9000,
+        0
+       ],
+       [
+        -9000,
+        9000,
+        0
+       ],
+       [
+        0,
+        9000,
+        0
+       ],
+       [
+        9000,
+        9000,
+        0
+       ],
+       [
+        18000,
+        9000,
+        0
+       ],
+       [
+        -18000,
+        0,
+        0
+       ],
+       [
+        18000,
+        0,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       180,
+       180,
+       180,
+       180,
+       180,
+       -90,
+       90
+      ]
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "clear_height",
+     "label": "Clear height",
+     "type": "number",
+     "access": "item",
+     "doc": "Size along the plane's normal. Negative goes down",
+     "default": 100,
+     "required": false
+    },
+    {
+     "name": "stool",
+     "label": "Stool",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "table_for_four",
+     "label": "Table for four",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "sofa_corner",
+     "label": "Sofa corner",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "toilet",
+     "label": "Toilet",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "basins",
+     "label": "Basins",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "plant_pot",
+     "label": "Plant pot",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "leaves",
+     "label": "Leaves",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "twelve_apartments",
+     "label": "Twelve apartments",
+     "type": "geometry",
+     "access": "list",
+     "from": "homes.copies"
+    }
+   ]
+  },
+  "my:office_floor": {
+   "name": "Office floor",
+   "nodes": [
+    {
+     "id": "row_x",
+     "type": "range",
+     "inputs": {
+      "start": -11300,
+      "end": 11300,
+      "count": {
+       "from": "in:desk_rows_per_side"
+      }
+     }
+    },
+    {
+     "id": "row_s",
+     "type": "point",
+     "inputs": {
+      "x": {
+       "from": "row_x.values"
+      },
+      "y": -9300
+     }
+    },
+    {
+     "id": "row_n",
+     "type": "point",
+     "inputs": {
+      "x": {
+       "from": "row_x.values"
+      },
+      "y": 9300
+     }
+    },
+    {
+     "id": "desks_s",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:bench_for_eight"
+      },
+      "planes": {
+       "from": "row_s.point"
+      }
+     }
+    },
+    {
+     "id": "desks_n",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:bench_for_eight"
+      },
+      "planes": {
+       "from": "row_n.point"
+      }
+     }
+    },
+    {
+     "id": "meets",
+     "type": "place",
+     "label": "Meeting rooms",
+     "inputs": {
+      "shape": {
+       "from": "in:meeting_room"
+      },
+      "planes": [
+       [
+        -19600,
+        -10900,
+        0
+       ],
+       [
+        -19600,
+        10900,
+        0
+       ],
+       [
+        19600,
+        -10900,
+        0
+       ],
+       [
+        19600,
+        10900,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       -90,
+       90,
+       180
+      ]
+     }
+    },
+    {
+     "id": "off_lounge",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:sofa_corner"
+      },
+      "planes": [
+       [
+        -17800,
+        0,
+        0
+       ]
+      ],
+      "turn": [
+       90
+      ]
+     }
+    },
+    {
+     "id": "off_bar",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:bar"
+      },
+      "planes": [
+       [
+        20000,
+        0,
+        0
+       ]
+      ],
+      "turn": [
+       -90
+      ]
+     }
+    },
+    {
+     "id": "off_tables",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:table_for_four"
+      },
+      "planes": [
+       [
+        16000,
+        -2300,
+        0
+       ],
+       [
+        16000,
+        2300,
+        0
+       ],
+       [
+        16100,
+        0,
+        0
+       ]
+      ],
+      "turn": [
+       20,
+       50,
+       0
+      ]
+     }
+    },
+    {
+     "id": "off_plants",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": [
+        "in:plant_pot",
+        "in:leaves"
+       ]
+      },
+      "planes": [
+       [
+        -14300,
+        -12500,
+        0
+       ],
+       [
+        14300,
+        -12500,
+        0
+       ],
+       [
+        -14300,
+        12500,
+        0
+       ],
+       [
+        14300,
+        12500,
+        0
+       ],
+       [
+        -21300,
+        3600,
+        0
+       ],
+       [
+        -21300,
+        -3600,
+        0
+       ],
+       [
+        -13000,
+        -3800,
+        0
+       ],
+       [
+        13000,
+        3800,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       40,
+       80,
+       120,
+       10,
+       60,
+       0,
+       30
+      ]
+     }
+    },
+    {
+     "id": "off_ppl_at",
+     "type": "random_points",
+     "inputs": {
+      "count": 16,
+      "plane": [
+       0,
+       0,
+       0
+      ],
+      "size_x": 40000,
+      "size_y": 8000,
+      "spacing": 1500,
+      "centred": true,
+      "seed": 4
+     }
+    },
+    {
+     "id": "off_free",
+     "type": "inside_curve",
+     "inputs": {
+      "points": {
+       "from": "off_ppl_at.points"
+      },
+      "curves": {
+       "from": "in:around_the_core"
+      }
+     }
+    },
+    {
+     "id": "off_people",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:person"
+      },
+      "planes": {
+       "from": "off_free.removed"
+      },
+      "colours": "#40566e"
+     }
+    },
+    {
+     "id": "carpet_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        -8900,
+        2
+       ],
+       [
+        0,
+        8900,
+        2
+       ]
+      ],
+      "width": 26500,
+      "depth": 8600,
+      "height": 6
+     }
+    },
+    {
+     "id": "carpet_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "carpet_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "carpet",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "carpet_j.mesh"
+      },
+      "colour": "#7c8791"
+     }
+    },
+    {
+     "id": "office_in",
+     "type": "merge",
+     "label": "Office furniture",
+     "inputs": {
+      "a": {
+       "from": [
+        "desks_s.copies",
+        "desks_n.copies"
+       ]
+      },
+      "b": {
+       "from": "meets.copies"
+      },
+      "c": {
+       "from": [
+        "off_lounge.copies",
+        "off_bar.copies",
+        "off_tables.copies"
+       ]
+      },
+      "d": {
+       "from": "off_plants.copies"
+      },
+      "e": {
+       "from": "off_people.copies"
+      },
+      "f": {
+       "from": "carpet.geometry"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "desk_rows_per_side",
+     "label": "Desk rows per side",
+     "type": "int",
+     "access": "item",
+     "doc": "How many numbers, not how many gaps",
+     "min": 0,
+     "max": 500000,
+     "default": 11,
+     "required": false
+    },
+    {
+     "name": "bench_for_eight",
+     "label": "Bench for eight",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "meeting_room",
+     "label": "Meeting room",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "sofa_corner",
+     "label": "Sofa corner",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "bar",
+     "label": "Bar",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "table_for_four",
+     "label": "Table for four",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "plant_pot",
+     "label": "Plant pot",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "leaves",
+     "label": "Leaves",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "around_the_core",
+     "label": "Around the core",
+     "type": "curve",
+     "access": "list",
+     "doc": "A point inside any of these counts as inside",
+     "required": true
+    },
+    {
+     "name": "person",
+     "label": "Person",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "office_furniture",
+     "label": "Office furniture",
+     "type": "any",
+     "access": "list",
+     "from": "office_in.list"
+    }
+   ]
+  },
+  "my:ceiling_lights": {
+   "name": "Ceiling lights",
+   "nodes": [
+    {
+     "id": "light_a_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "width": 1300,
+      "depth": 180,
+      "height": 40
+     }
+    },
+    {
+     "id": "light_a_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "light_a_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "light_a",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "light_a_j.mesh"
+      },
+      "colour": {
+       "from": "in:ceiling_light_glass"
+      }
+     }
+    },
+    {
+     "id": "light_grid",
+     "type": "grid_points",
+     "inputs": {
+      "nx": 14,
+      "ny": 8,
+      "sx": 3200,
+      "sy": 3300,
+      "centred": true
+     }
+    },
+    {
+     "id": "light_flat",
+     "type": "flatten",
+     "inputs": {
+      "list": {
+       "from": "light_grid.points"
+      }
+     }
+    },
+    {
+     "id": "core_out",
+     "type": "rectangle",
+     "label": "Around the core",
+     "inputs": {
+      "width": 24400,
+      "height": 6400
+     }
+    },
+    {
+     "id": "light_free",
+     "type": "inside_curve",
+     "inputs": {
+      "points": {
+       "from": "light_flat.list"
+      },
+      "curves": {
+       "from": "core_out.curve"
+      }
+     }
+    },
+    {
+     "id": "light_xyz",
+     "type": "point_parts",
+     "inputs": {
+      "point": {
+       "from": "light_free.removed"
+      }
+     }
+    },
+    {
+     "id": "light_z",
+     "type": "formula",
+     "inputs": {
+      "formula": "x - 60",
+      "x": {
+       "from": "in:clear_height"
+      }
+     }
+    },
+    {
+     "id": "light_at",
+     "type": "point",
+     "inputs": {
+      "x": {
+       "from": "light_xyz.x"
+      },
+      "y": {
+       "from": "light_xyz.y"
+      },
+      "z": {
+       "from": "light_z.result"
+      }
+     }
+    },
+    {
+     "id": "lights",
+     "type": "place",
+     "label": "Lights",
+     "inputs": {
+      "shape": {
+       "from": "light_a.geometry"
+      },
+      "planes": {
+       "from": "light_at.point"
+      }
+     }
+    },
+    {
+     "id": "home_l0_c",
+     "type": "cylinder",
+     "inputs": {
+      "plane": [
+       [
+        -19500,
+        -5600,
+        0
+       ],
+       [
+        -19500,
+        5600,
+        0
+       ],
+       [
+        -19500,
+        -10300,
+        0
+       ],
+       [
+        -19500,
+        10300,
+        0
+       ],
+       [
+        -15500,
+        -5600,
+        0
+       ],
+       [
+        -15500,
+        5600,
+        0
+       ],
+       [
+        -15500,
+        -10300,
+        0
+       ],
+       [
+        -15500,
+        10300,
+        0
+       ],
+       [
+        -9500,
+        -5600,
+        0
+       ],
+       [
+        -9500,
+        5600,
+        0
+       ],
+       [
+        -9500,
+        -10300,
+        0
+       ],
+       [
+        -9500,
+        10300,
+        0
+       ],
+       [
+        -5500,
+        -5600,
+        0
+       ],
+       [
+        -5500,
+        5600,
+        0
+       ],
+       [
+        -5500,
+        -10300,
+        0
+       ],
+       [
+        -5500,
+        10300,
+        0
+       ],
+       [
+        -1500,
+        -5600,
+        0
+       ],
+       [
+        -1500,
+        5600,
+        0
+       ],
+       [
+        -1500,
+        -10300,
+        0
+       ],
+       [
+        -1500,
+        10300,
+        0
+       ],
+       [
+        2500,
+        -5600,
+        0
+       ],
+       [
+        2500,
+        5600,
+        0
+       ],
+       [
+        2500,
+        -10300,
+        0
+       ],
+       [
+        2500,
+        10300,
+        0
+       ],
+       [
+        6500,
+        -5600,
+        0
+       ],
+       [
+        6500,
+        5600,
+        0
+       ],
+       [
+        6500,
+        -10300,
+        0
+       ],
+       [
+        6500,
+        10300,
+        0
+       ],
+       [
+        10500,
+        -5600,
+        0
+       ],
+       [
+        10500,
+        5600,
+        0
+       ],
+       [
+        10500,
+        -10300,
+        0
+       ],
+       [
+        10500,
+        10300,
+        0
+       ],
+       [
+        15500,
+        -5600,
+        0
+       ],
+       [
+        15500,
+        5600,
+        0
+       ],
+       [
+        15500,
+        -10300,
+        0
+       ],
+       [
+        15500,
+        10300,
+        0
+       ],
+       [
+        19500,
+        -5600,
+        0
+       ],
+       [
+        19500,
+        5600,
+        0
+       ],
+       [
+        19500,
+        -10300,
+        0
+       ],
+       [
+        19500,
+        10300,
+        0
+       ]
+      ],
+      "radius": 260,
+      "height": 50,
+      "sides": 16
+     }
+    },
+    {
+     "id": "home_l0_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "home_l0_c.mesh"
+      }
+     }
+    },
+    {
+     "id": "home_l0",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "home_l0_j.mesh"
+      },
+      "colour": {
+       "from": "in:home_lamp_glass"
+      }
+     }
+    },
+    {
+     "id": "home_l",
+     "type": "move",
+     "label": "Lamps in the apartments",
+     "inputs": {
+      "geometry": {
+       "from": "home_l0.geometry"
+      },
+      "by": {
+       "from": "light_z.result"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "ceiling_light_glass",
+     "label": "Ceiling light glass",
+     "type": "color",
+     "access": "item",
+     "doc": "A colour (#rrggbb) or the name of a material in the model",
+     "default": "#c8a26a",
+     "required": false
+    },
+    {
+     "name": "clear_height",
+     "label": "Clear height",
+     "type": "number",
+     "access": "item",
+     "required": false
+    },
+    {
+     "name": "home_lamp_glass",
+     "label": "Home lamp glass",
+     "type": "color",
+     "access": "item",
+     "doc": "A colour (#rrggbb) or the name of a material in the model",
+     "default": "#c8a26a",
+     "required": false
+    }
+   ],
+   "outputs": [
+    {
+     "name": "around_the_core",
+     "label": "Around the core",
+     "type": "curve",
+     "access": "item",
+     "from": "core_out.curve"
+    },
+    {
+     "name": "lights",
+     "label": "Lights",
+     "type": "geometry",
+     "access": "list",
+     "from": "lights.copies"
+    },
+    {
+     "name": "lamps_in_the_apartments",
+     "label": "Lamps in the apartments",
+     "type": "geometry",
+     "access": "item",
+     "from": "home_l.geometry"
+    }
+   ]
+  },
+  "my:core_and_shell": {
+   "name": "Core and shell",
+   "nodes": [
+    {
+     "id": "plate_c",
+     "type": "rectangle",
+     "inputs": {
+      "width": 45000,
+      "height": 27000
+     }
+    },
+    {
+     "id": "hole_c",
+     "type": "rectangle",
+     "inputs": {
+      "plane": [
+       [
+        -10650,
+        0,
+        0
+       ],
+       [
+        10650,
+        0,
+        0
+       ],
+       [
+        -7900,
+        -1500,
+        0
+       ],
+       [
+        -7900,
+        1500,
+        0
+       ],
+       [
+        -5500,
+        -1500,
+        0
+       ],
+       [
+        -5500,
+        1500,
+        0
+       ],
+       [
+        -3100,
+        -1500,
+        0
+       ],
+       [
+        -3100,
+        1500,
+        0
+       ],
+       [
+        -700,
+        -1500,
+        0
+       ],
+       [
+        -700,
+        1500,
+        0
+       ]
+      ],
+      "width": [
+       2400,
+       2400,
+       2100,
+       2100,
+       2100,
+       2100,
+       2100,
+       2100,
+       2100,
+       2100
+      ],
+      "height": [
+       5400,
+       5400,
+       2300,
+       2300,
+       2300,
+       2300,
+       2300,
+       2300,
+       2300,
+       2300
+      ]
+     }
+    },
+    {
+     "id": "plate_m",
+     "type": "extrude",
+     "inputs": {
+      "curve": {
+       "from": "plate_c.curve"
+      },
+      "height": -300,
+      "holes": {
+       "from": "hole_c.curve"
+      }
+     }
+    },
+    {
+     "id": "plate",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "plate_m.mesh"
+      },
+      "colour": "#d9d5cc"
+     }
+    },
+    {
+     "id": "core_w_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        -2925,
+        0
+       ],
+       [
+        0,
+        2925,
+        0
+       ],
+       [
+        -11925,
+        0,
+        0
+       ],
+       [
+        11925,
+        0,
+        0
+       ],
+       [
+        -9300,
+        0,
+        0
+       ],
+       [
+        9300,
+        0,
+        0
+       ],
+       [
+        600,
+        0,
+        0
+       ],
+       [
+        6600,
+        0,
+        0
+       ],
+       [
+        -4350,
+        0,
+        0
+       ],
+       [
+        3600,
+        0,
+        0
+       ],
+       [
+        -6700,
+        -1500,
+        0
+       ],
+       [
+        -6700,
+        1500,
+        0
+       ],
+       [
+        -4300,
+        -1500,
+        0
+       ],
+       [
+        -4300,
+        1500,
+        0
+       ],
+       [
+        -1900,
+        -1500,
+        0
+       ],
+       [
+        -1900,
+        1500,
+        0
+       ]
+      ],
+      "width": [
+       24000,
+       24000,
+       150,
+       150,
+       150,
+       150,
+       150,
+       150,
+       9900,
+       6000,
+       120,
+       120,
+       120,
+       120,
+       120,
+       120
+      ],
+      "depth": [
+       150,
+       150,
+       6000,
+       6000,
+       5700,
+       5700,
+       5700,
+       5700,
+       150,
+       150,
+       2700,
+       2700,
+       2700,
+       2700,
+       2700,
+       2700
+      ],
+      "height": {
+       "from": "in:clear_height"
+      }
+     }
+    },
+    {
+     "id": "core_w_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "core_w_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "core_w",
+     "type": "set_colour",
+     "label": "Core walls",
+     "inputs": {
+      "geometry": {
+       "from": "core_w_j.mesh"
+      },
+      "colour": "#b9b4aa"
+     }
+    },
+    {
+     "id": "lift_door_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -7900,
+        -3010,
+        0
+       ],
+       [
+        -7900,
+        3010,
+        0
+       ],
+       [
+        -5500,
+        -3010,
+        0
+       ],
+       [
+        -5500,
+        3010,
+        0
+       ],
+       [
+        -3100,
+        -3010,
+        0
+       ],
+       [
+        -3100,
+        3010,
+        0
+       ],
+       [
+        -700,
+        -3010,
+        0
+       ],
+       [
+        -700,
+        3010,
+        0
+       ],
+       [
+        -10650,
+        -3010,
+        0
+       ],
+       [
+        -10650,
+        3010,
+        0
+       ],
+       [
+        10650,
+        -3010,
+        0
+       ],
+       [
+        10650,
+        3010,
+        0
+       ],
+       [
+        2100,
+        -3010,
+        0
+       ],
+       [
+        2100,
+        3010,
+        0
+       ]
+      ],
+      "width": [
+       1100,
+       1100,
+       1100,
+       1100,
+       1100,
+       1100,
+       1100,
+       1100,
+       950,
+       950,
+       950,
+       950,
+       900,
+       900
+      ],
+      "depth": 30,
+      "height": [
+       2200,
+       2200,
+       2200,
+       2200,
+       2200,
+       2200,
+       2200,
+       2200,
+       2100,
+       2100,
+       2100,
+       2100,
+       2100,
+       2100
+      ]
+     }
+    },
+    {
+     "id": "lift_door_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "lift_door_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "lift_door",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "lift_door_j.mesh"
+      },
+      "colour": "#8d9499"
+     }
+    },
+    {
+     "id": "lift_frame_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -8490,
+        -3015,
+        0
+       ],
+       [
+        -7310,
+        -3015,
+        0
+       ],
+       [
+        -8490,
+        3015,
+        0
+       ],
+       [
+        -7310,
+        3015,
+        0
+       ],
+       [
+        -6090,
+        -3015,
+        0
+       ],
+       [
+        -4910,
+        -3015,
+        0
+       ],
+       [
+        -6090,
+        3015,
+        0
+       ],
+       [
+        -4910,
+        3015,
+        0
+       ],
+       [
+        -3690,
+        -3015,
+        0
+       ],
+       [
+        -2510,
+        -3015,
+        0
+       ],
+       [
+        -3690,
+        3015,
+        0
+       ],
+       [
+        -2510,
+        3015,
+        0
+       ],
+       [
+        -1290,
+        -3015,
+        0
+       ],
+       [
+        -110,
+        -3015,
+        0
+       ],
+       [
+        -1290,
+        3015,
+        0
+       ],
+       [
+        -110,
+        3015,
+        0
+       ]
+      ],
+      "width": 60,
+      "depth": 60,
+      "height": 2260
+     }
+    },
+    {
+     "id": "lift_frame_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "lift_frame_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "lift_frame",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "lift_frame_j.mesh"
+      },
+      "colour": "#2f3338"
+     }
+    },
+    {
+     "id": "step_z",
+     "type": "formula",
+     "inputs": {
+      "formula": "(x + 1) * y / 22 - 175",
+      "x": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21
+      ],
+      "y": {
+       "from": "in:floor_height"
+      }
+     }
+    },
+    {
+     "id": "step_at",
+     "type": "point",
+     "inputs": {
+      "x": [
+       -650,
+       -650,
+       -650,
+       -650,
+       -650,
+       -650,
+       -650,
+       -650,
+       -650,
+       -650,
+       -650,
+       650,
+       650,
+       650,
+       650,
+       650,
+       650,
+       650,
+       650,
+       650,
+       650,
+       650
+      ],
+      "y": [
+       -1500,
+       -1230,
+       -960,
+       -690,
+       -420,
+       -150,
+       120,
+       390,
+       660,
+       930,
+       1200,
+       1200,
+       930,
+       660,
+       390,
+       120,
+       -150,
+       -420,
+       -690,
+       -960,
+       -1230,
+       -1500
+      ],
+      "z": {
+       "from": "step_z.result"
+      }
+     }
+    },
+    {
+     "id": "step_a_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "width": 1150,
+      "depth": 290,
+      "height": 175
+     }
+    },
+    {
+     "id": "step_a_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "step_a_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "step_a",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "step_a_j.mesh"
+      },
+      "colour": "#a7a299"
+     }
+    },
+    {
+     "id": "steps",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "step_a.geometry"
+      },
+      "planes": {
+       "from": "step_at.point"
+      }
+     }
+    },
+    {
+     "id": "land_z",
+     "type": "formula",
+     "inputs": {
+      "formula": "x / 2 - 150",
+      "x": {
+       "from": "in:floor_height"
+      }
+     }
+    },
+    {
+     "id": "land_at",
+     "type": "point",
+     "inputs": {
+      "x": 0,
+      "y": 2072.5,
+      "z": {
+       "from": "land_z.result"
+      }
+     }
+    },
+    {
+     "id": "land_a_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "width": 2450,
+      "depth": 1455,
+      "height": 150
+     }
+    },
+    {
+     "id": "land_a_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "land_a_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "land_a",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "land_a_j.mesh"
+      },
+      "colour": "#a7a299"
+     }
+    },
+    {
+     "id": "landing",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "land_a.geometry"
+      },
+      "planes": {
+       "from": "land_at.point"
+      }
+     }
+    },
+    {
+     "id": "stairs",
+     "type": "place",
+     "label": "Two stairs",
+     "inputs": {
+      "shape": {
+       "from": [
+        "steps.copies",
+        "landing.copies"
+       ]
+      },
+      "planes": [
+       [
+        -10620,
+        0,
+        0
+       ],
+       [
+        10620,
+        0,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       180
+      ]
+     }
+    },
+    {
+     "id": "wcs",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:toilet"
+      },
+      "planes": [
+       [
+        1450,
+        -600,
+        0
+       ],
+       [
+        1450,
+        600,
+        0
+       ],
+       [
+        2400,
+        -600,
+        0
+       ],
+       [
+        2400,
+        600,
+        0
+       ],
+       [
+        3350,
+        -600,
+        0
+       ],
+       [
+        3350,
+        600,
+        0
+       ],
+       [
+        4300,
+        -600,
+        0
+       ],
+       [
+        4300,
+        600,
+        0
+       ],
+       [
+        5250,
+        -600,
+        0
+       ],
+       [
+        5250,
+        600,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       180,
+       0,
+       180,
+       0,
+       180,
+       0,
+       180,
+       0,
+       180
+      ]
+     }
+    },
+    {
+     "id": "wc_div_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        1925,
+        -850,
+        0
+       ],
+       [
+        1925,
+        850,
+        0
+       ],
+       [
+        2875,
+        -850,
+        0
+       ],
+       [
+        2875,
+        850,
+        0
+       ],
+       [
+        3825,
+        -850,
+        0
+       ],
+       [
+        3825,
+        850,
+        0
+       ],
+       [
+        4775,
+        -850,
+        0
+       ],
+       [
+        4775,
+        850,
+        0
+       ],
+       [
+        5725,
+        -850,
+        0
+       ],
+       [
+        5725,
+        850,
+        0
+       ]
+      ],
+      "width": 40,
+      "depth": 1500,
+      "height": 2000
+     }
+    },
+    {
+     "id": "wc_div_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "wc_div_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "wc_div",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "wc_div_j.mesh"
+      },
+      "colour": "#cfd6d6"
+     }
+    },
+    {
+     "id": "basin_p",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:basins"
+      },
+      "planes": [
+       [
+        3300,
+        -2625,
+        0
+       ],
+       [
+        3300,
+        2625,
+        0
+       ],
+       [
+        4100,
+        -2625,
+        0
+       ],
+       [
+        4100,
+        2625,
+        0
+       ],
+       [
+        4900,
+        -2625,
+        0
+       ],
+       [
+        4900,
+        2625,
+        0
+       ],
+       [
+        5700,
+        -2625,
+        0
+       ],
+       [
+        5700,
+        2625,
+        0
+       ]
+      ],
+      "turn": [
+       180,
+       0,
+       180,
+       0,
+       180,
+       0,
+       180,
+       0
+      ]
+     }
+    },
+    {
+     "id": "col_m",
+     "type": "cylinder",
+     "inputs": {
+      "plane": [
+       0,
+       0,
+       0
+      ],
+      "radius": 300,
+      "height": {
+       "from": "in:clear_height"
+      },
+      "sides": 20
+     }
+    },
+    {
+     "id": "col_a",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "col_m.mesh"
+      },
+      "colour": "#f3f1ec"
+     }
+    },
+    {
+     "id": "columns",
+     "type": "place",
+     "label": "Columns",
+     "inputs": {
+      "shape": {
+       "from": "col_a.geometry"
+      },
+      "planes": [
+       [
+        -22050,
+        -13050,
+        0
+       ],
+       [
+        -22050,
+        13050,
+        0
+       ],
+       [
+        -13500,
+        -13050,
+        0
+       ],
+       [
+        -13500,
+        13050,
+        0
+       ],
+       [
+        -4500,
+        -13050,
+        0
+       ],
+       [
+        -4500,
+        13050,
+        0
+       ],
+       [
+        4500,
+        -13050,
+        0
+       ],
+       [
+        4500,
+        13050,
+        0
+       ],
+       [
+        13500,
+        -13050,
+        0
+       ],
+       [
+        13500,
+        13050,
+        0
+       ],
+       [
+        22050,
+        -13050,
+        0
+       ],
+       [
+        22050,
+        13050,
+        0
+       ],
+       [
+        -22050,
+        -4500,
+        0
+       ],
+       [
+        -22050,
+        4500,
+        0
+       ],
+       [
+        22050,
+        -4500,
+        0
+       ],
+       [
+        22050,
+        4500,
+        0
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "glass_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        -13480,
+        0
+       ],
+       [
+        0,
+        13480,
+        0
+       ],
+       [
+        -22480,
+        0,
+        0
+       ],
+       [
+        22480,
+        0,
+        0
+       ]
+      ],
+      "width": [
+       44960,
+       44960,
+       24,
+       24
+      ],
+      "depth": [
+       24,
+       24,
+       26940,
+       26940
+      ],
+      "height": {
+       "from": "in:clear_height"
+      }
+     }
+    },
+    {
+     "id": "glass_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "glass_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "glass",
+     "type": "set_colour",
+     "label": "Glass",
+     "inputs": {
+      "geometry": {
+       "from": "glass_j.mesh"
+      },
+      "colour": "#9cc7d84d"
+     }
+    },
+    {
+     "id": "mull_at",
+     "type": "divide_curve",
+     "inputs": {
+      "curve": {
+       "from": "plate_c.curve"
+      },
+      "count": 96
+     }
+    },
+    {
+     "id": "mull_m",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       0,
+       0,
+       0
+      ],
+      "width": 70,
+      "depth": 70,
+      "height": {
+       "from": "in:clear_height"
+      }
+     }
+    },
+    {
+     "id": "mull_a",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "mull_m.mesh"
+      },
+      "colour": "#2f3338"
+     }
+    },
+    {
+     "id": "mullions",
+     "type": "place",
+     "label": "Window frames",
+     "inputs": {
+      "shape": {
+       "from": "mull_a.geometry"
+      },
+      "planes": {
+       "from": "mull_at.points"
+      }
+     }
+    },
+    {
+     "id": "shell_a",
+     "type": "merge",
+     "label": "Core and floor",
+     "inputs": {
+      "a": {
+       "from": "core_w.geometry"
+      },
+      "b": {
+       "from": [
+        "lift_door.geometry",
+        "lift_frame.geometry"
+       ]
+      },
+      "c": {
+       "from": "stairs.copies"
+      },
+      "d": {
+       "from": [
+        "wcs.copies",
+        "wc_div.geometry",
+        "basin_p.copies"
+       ]
+      },
+      "e": {
+       "from": "columns.copies"
+      },
+      "f": {
+       "from": "plate.geometry"
+      }
+     }
+    },
+    {
+     "id": "skin",
+     "type": "merge",
+     "label": "Glass and frames",
+     "inputs": {
+      "a": {
+       "from": "glass.geometry"
+      },
+      "b": {
+       "from": "mullions.copies"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "clear_height",
+     "label": "Clear height",
+     "type": "number",
+     "access": "item",
+     "doc": "Size along the plane's normal. Negative goes down",
+     "default": 100,
+     "required": false
+    },
+    {
+     "name": "floor_height",
+     "label": "Floor height",
+     "type": "number",
+     "access": "item",
+     "required": false
+    },
+    {
+     "name": "toilet",
+     "label": "Toilet",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "basins",
+     "label": "Basins",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "curve",
+     "label": "Curve",
+     "type": "curve",
+     "access": "item",
+     "from": "plate_c.curve"
+    },
+    {
+     "name": "core_and_floor",
+     "label": "Core and floor",
+     "type": "any",
+     "access": "list",
+     "from": "shell_a.list"
+    },
+    {
+     "name": "glass_and_frames",
+     "label": "Glass and frames",
+     "type": "any",
+     "access": "list",
+     "from": "skin.list"
+    }
+   ]
+  },
+  "my:cafe_and_bathroom": {
+   "name": "Cafe and bathroom",
+   "nodes": [
+    {
+     "id": "rt_top_c",
+     "type": "cylinder",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        720
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "radius": [
+       420,
+       40,
+       240
+      ],
+      "height": [
+       30,
+       720,
+       20
+      ],
+      "sides": 16
+     }
+    },
+    {
+     "id": "rt_top_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "rt_top_c.mesh"
+      }
+     }
+    },
+    {
+     "id": "rt_top",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "rt_top_j.mesh"
+      },
+      "colour": "#f3f1ec"
+     }
+    },
+    {
+     "id": "rt_ch",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "in:dining_chair"
+      },
+      "planes": [
+       [
+        0,
+        -650,
+        0
+       ],
+       [
+        0,
+        650,
+        0
+       ],
+       [
+        -650,
+        0,
+        0
+       ],
+       [
+        650,
+        0,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       180,
+       -90,
+       90
+      ]
+     }
+    },
+    {
+     "id": "round_table",
+     "type": "merge",
+     "label": "Table for four",
+     "inputs": {
+      "a": {
+       "from": "rt_top.geometry"
+      },
+      "b": {
+       "from": "rt_ch.copies"
+      }
+     }
+    },
+    {
+     "id": "wc_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        60,
+        0
+       ],
+       [
+        0,
+        300,
+        400
+       ]
+      ],
+      "width": [
+       360,
+       380
+      ],
+      "depth": [
+       480,
+       160
+      ],
+      "height": [
+       400,
+       380
+      ]
+     }
+    },
+    {
+     "id": "wc_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "wc_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "wc",
+     "type": "set_colour",
+     "label": "Toilet",
+     "inputs": {
+      "geometry": {
+       "from": "wc_j.mesh"
+      },
+      "colour": "#f3f1ec"
+     }
+    },
+    {
+     "id": "basin_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        800
+       ],
+       [
+        0,
+        20,
+        0
+       ]
+      ],
+      "width": [
+       560,
+       520
+      ],
+      "depth": [
+       440,
+       380
+      ],
+      "height": [
+       130,
+       800
+      ]
+     }
+    },
+    {
+     "id": "basin_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "basin_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "basin",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "basin_j.mesh"
+      },
+      "colour": "#f3f1ec"
+     }
+    },
+    {
+     "id": "basin_m_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        215,
+        1100
+       ]
+      ],
+      "width": 560,
+      "depth": 15,
+      "height": 800
+     }
+    },
+    {
+     "id": "basin_m_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "basin_m_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "basin_m",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "basin_m_j.mesh"
+      },
+      "colour": "#a9c4cf"
+     }
+    },
+    {
+     "id": "basins",
+     "type": "merge",
+     "label": "Basins",
+     "inputs": {
+      "a": {
+       "from": "basin.geometry"
+      },
+      "b": {
+       "from": "basin_m.geometry"
+      }
+     }
+    },
+    {
+     "id": "bar_w_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1500,
+        0
+       ]
+      ],
+      "width": 4200,
+      "depth": [
+       650,
+       350
+      ],
+      "height": [
+       1050,
+       2100
+      ]
+     }
+    },
+    {
+     "id": "bar_w_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "bar_w_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "bar_w",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "bar_w_j.mesh"
+      },
+      "colour": "#2f3338"
+     }
+    },
+    {
+     "id": "bar_t_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        1050
+       ]
+      ],
+      "width": 4400,
+      "depth": 800,
+      "height": 50
+     }
+    },
+    {
+     "id": "bar_t_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "bar_t_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "bar_t",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "bar_t_j.mesh"
+      },
+      "colour": "#c79a63"
+     }
+    },
+    {
+     "id": "stool_c",
+     "type": "cylinder",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        680
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "radius": [
+       170,
+       30,
+       170
+      ],
+      "height": [
+       50,
+       680,
+       20
+      ],
+      "sides": 8
+     }
+    },
+    {
+     "id": "stool_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "stool_c.mesh"
+      }
+     }
+    },
+    {
+     "id": "stool",
+     "type": "set_colour",
+     "label": "Stool",
+     "inputs": {
+      "geometry": {
+       "from": "stool_j.mesh"
+      },
+      "colour": "#c79a63"
+     }
+    },
+    {
+     "id": "stools",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "stool.geometry"
+      },
+      "planes": [
+       [
+        -1750,
+        -750,
+        0
+       ],
+       [
+        -1050,
+        -750,
+        0
+       ],
+       [
+        -350,
+        -750,
+        0
+       ],
+       [
+        350,
+        -750,
+        0
+       ],
+       [
+        1050,
+        -750,
+        0
+       ],
+       [
+        1750,
+        -750,
+        0
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "bar",
+     "type": "merge",
+     "label": "Bar",
+     "inputs": {
+      "a": {
+       "from": "bar_w.geometry"
+      },
+      "b": {
+       "from": "bar_t.geometry"
+      },
+      "c": {
+       "from": "stools.copies"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "dining_chair",
+     "label": "Dining chair",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "table_for_four",
+     "label": "Table for four",
+     "type": "any",
+     "access": "list",
+     "from": "round_table.list"
+    },
+    {
+     "name": "toilet",
+     "label": "Toilet",
+     "type": "geometry",
+     "access": "item",
+     "from": "wc.geometry"
+    },
+    {
+     "name": "basins",
+     "label": "Basins",
+     "type": "any",
+     "access": "list",
+     "from": "basins.list"
+    },
+    {
+     "name": "stool",
+     "label": "Stool",
+     "type": "geometry",
+     "access": "item",
+     "from": "stool.geometry"
+    },
+    {
+     "name": "bar",
+     "label": "Bar",
+     "type": "any",
+     "access": "list",
+     "from": "bar.list"
+    }
+   ]
+  },
+  "my:meeting_room": {
+   "name": "Meeting room",
+   "nodes": [
+    {
+     "id": "meet_glass_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        2200,
+        0
+       ],
+       [
+        -2500,
+        0,
+        0
+       ]
+      ],
+      "width": [
+       5000,
+       40
+      ],
+      "depth": [
+       40,
+       4400
+      ],
+      "height": 2700
+     }
+    },
+    {
+     "id": "meet_glass_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "meet_glass_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "meet_glass",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "meet_glass_j.mesh"
+      },
+      "colour": "#9cc7d84d"
+     }
+    },
+    {
+     "id": "meet_frame_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        2200,
+        2700
+       ],
+       [
+        -2500,
+        0,
+        2700
+       ],
+       [
+        -2500,
+        2200,
+        0
+       ],
+       [
+        900,
+        2200,
+        0
+       ],
+       [
+        1900,
+        2200,
+        0
+       ],
+       [
+        -2470,
+        0,
+        1100
+       ]
+      ],
+      "width": [
+       5060,
+       80,
+       80,
+       60,
+       60,
+       40
+      ],
+      "depth": [
+       80,
+       4440,
+       80,
+       80,
+       80,
+       1700
+      ],
+      "height": [
+       80,
+       80,
+       2700,
+       2700,
+       2700,
+       950
+      ]
+     }
+    },
+    {
+     "id": "meet_frame_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "meet_frame_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "meet_frame",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "meet_frame_j.mesh"
+      },
+      "colour": "#2f3338"
+     }
+    },
+    {
+     "id": "meet_top_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        -100,
+        720
+       ],
+       [
+        -900,
+        -100,
+        0
+       ],
+       [
+        900,
+        -100,
+        0
+       ]
+      ],
+      "width": [
+       3000,
+       120,
+       120
+      ],
+      "depth": [
+       1200,
+       700,
+       700
+      ],
+      "height": [
+       40,
+       720,
+       720
+      ]
+     }
+    },
+    {
+     "id": "meet_top_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "meet_top_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "meet_top",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "meet_top_j.mesh"
+      },
+      "colour": "#6d4a33"
+     }
+    },
+    {
+     "id": "meet_ch",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": [
+        "in:office_chair",
+        "in:office_chair_foot"
+       ]
+      },
+      "planes": [
+       [
+        -1050,
+        -1000,
+        0
+       ],
+       [
+        -350,
+        -1000,
+        0
+       ],
+       [
+        350,
+        -1000,
+        0
+       ],
+       [
+        1050,
+        -1000,
+        0
+       ],
+       [
+        -1050,
+        800,
+        0
+       ],
+       [
+        -350,
+        800,
+        0
+       ],
+       [
+        350,
+        800,
+        0
+       ],
+       [
+        1050,
+        800,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       0,
+       0,
+       0,
+       180,
+       180,
+       180,
+       180
+      ]
+     }
+    },
+    {
+     "id": "meeting",
+     "type": "merge",
+     "label": "Meeting room",
+     "inputs": {
+      "a": {
+       "from": "meet_glass.geometry"
+      },
+      "b": {
+       "from": "meet_frame.geometry"
+      },
+      "c": {
+       "from": "meet_top.geometry"
+      },
+      "d": {
+       "from": "meet_ch.copies"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "office_chair",
+     "label": "Office chair",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "office_chair_foot",
+     "label": "Office chair foot",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "meeting_room",
+     "label": "Meeting room",
+     "type": "any",
+     "access": "list",
+     "from": "meeting.list"
+    }
+   ]
+  },
+  "my:desks_for_eight": {
+   "name": "Desks for eight",
+   "nodes": [
+    {
+     "id": "desk_top_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        720
+       ]
+      ],
+      "width": 1580,
+      "depth": 790,
+      "height": 30
+     }
+    },
+    {
+     "id": "desk_top_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "desk_top_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "desk_top",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "desk_top_j.mesh"
+      },
+      "colour": "#c79a63"
+     }
+    },
+    {
+     "id": "desk_leg_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        -740,
+        -340,
+        0
+       ],
+       [
+        -740,
+        340,
+        0
+       ],
+       [
+        740,
+        -340,
+        0
+       ],
+       [
+        740,
+        340,
+        0
+       ],
+       [
+        0,
+        150,
+        750
+       ],
+       [
+        0,
+        190,
+        750
+       ],
+       [
+        0,
+        170,
+        900
+       ]
+      ],
+      "width": [
+       50,
+       50,
+       50,
+       50,
+       220,
+       40,
+       620
+      ],
+      "depth": [
+       50,
+       50,
+       50,
+       50,
+       160,
+       30,
+       30
+      ],
+      "height": [
+       720,
+       720,
+       720,
+       720,
+       15,
+       250,
+       370
+      ]
+     }
+    },
+    {
+     "id": "desk_leg_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "desk_leg_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "desk_leg",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "desk_leg_j.mesh"
+      },
+      "colour": "#2f3338"
+     }
+    },
+    {
+     "id": "keys_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        -130,
+        750
+       ],
+       [
+        560,
+        40,
+        0
+       ],
+       [
+        320,
+        -130,
+        750
+       ]
+      ],
+      "width": [
+       430,
+       380,
+       70
+      ],
+      "depth": [
+       140,
+       500,
+       110
+      ],
+      "height": [
+       15,
+       560,
+       20
+      ]
+     }
+    },
+    {
+     "id": "keys_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "keys_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "keys",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "keys_j.mesh"
+      },
+      "colour": "#c9ccd0"
+     }
+    },
+    {
+     "id": "desk_chair",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": [
+        "in:office_chair",
+        "in:office_chair_foot"
+       ]
+      },
+      "planes": [
+       [
+        0,
+        -620,
+        0
+       ]
+      ],
+      "turn": [
+       0
+      ]
+     }
+    },
+    {
+     "id": "station",
+     "type": "merge",
+     "inputs": {
+      "a": {
+       "from": "desk_top.geometry"
+      },
+      "b": {
+       "from": "desk_leg.geometry"
+      },
+      "c": {
+       "from": "keys.geometry"
+      },
+      "d": {
+       "from": "desk_chair.copies"
+      }
+     }
+    },
+    {
+     "id": "screen_div_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        700
+       ]
+      ],
+      "width": 30,
+      "depth": 6300,
+      "height": 420
+     }
+    },
+    {
+     "id": "screen_div_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "screen_div_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "screen_div",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "screen_div_j.mesh"
+      },
+      "colour": "#7f9aa6"
+     }
+    },
+    {
+     "id": "bench_p",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": "station.list"
+      },
+      "planes": [
+       [
+        -410,
+        -2400,
+        0
+       ],
+       [
+        -410,
+        -800,
+        0
+       ],
+       [
+        -410,
+        800,
+        0
+       ],
+       [
+        -410,
+        2400,
+        0
+       ],
+       [
+        410,
+        -2400,
+        0
+       ],
+       [
+        410,
+        -800,
+        0
+       ],
+       [
+        410,
+        800,
+        0
+       ],
+       [
+        410,
+        2400,
+        0
+       ]
+      ],
+      "turn": [
+       -90,
+       -90,
+       -90,
+       -90,
+       90,
+       90,
+       90,
+       90
+      ]
+     }
+    },
+    {
+     "id": "bench",
+     "type": "merge",
+     "label": "Bench for eight",
+     "inputs": {
+      "a": {
+       "from": "bench_p.copies"
+      },
+      "b": {
+       "from": "screen_div.geometry"
+      }
+     }
+    }
+   ],
+   "inputs": [
+    {
+     "name": "office_chair",
+     "label": "Office chair",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    },
+    {
+     "name": "office_chair_foot",
+     "label": "Office chair foot",
+     "type": "geometry",
+     "access": "tree",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "bench_for_eight",
+     "label": "Bench for eight",
+     "type": "any",
+     "access": "list",
+     "from": "bench.list"
+    }
+   ]
+  },
+  "my:small_furniture": {
+   "name": "Small furniture",
+   "nodes": [
+    {
+     "id": "chair_seat_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        440
+       ],
+       [
+        0,
+        -225,
+        495
+       ]
+      ],
+      "width": [
+       480,
+       460
+      ],
+      "depth": [
+       470,
+       50
+      ],
+      "height": [
+       60,
+       445
+      ]
+     }
+    },
+    {
+     "id": "chair_seat_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "chair_seat_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "chair_seat",
+     "type": "set_colour",
+     "label": "Office chair",
+     "inputs": {
+      "geometry": {
+       "from": "chair_seat_j.mesh"
+      },
+      "colour": "#35506b"
+     }
+    },
+    {
+     "id": "chair_leg_c",
+     "type": "cylinder",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        30
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "radius": [
+       30,
+       260
+      ],
+      "height": [
+       410,
+       30
+      ],
+      "sides": 8
+     }
+    },
+    {
+     "id": "chair_leg_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "chair_leg_c.mesh"
+      }
+     }
+    },
+    {
+     "id": "chair_leg",
+     "type": "set_colour",
+     "label": "Office chair foot",
+     "inputs": {
+      "geometry": {
+       "from": "chair_leg_j.mesh"
+      },
+      "colour": "#2f3338"
+     }
+    },
+    {
+     "id": "dchair_a_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        430
+       ],
+       [
+        0,
+        -200,
+        470
+       ],
+       [
+        -190,
+        -190,
+        0
+       ],
+       [
+        -190,
+        190,
+        0
+       ],
+       [
+        190,
+        -190,
+        0
+       ],
+       [
+        190,
+        190,
+        0
+       ]
+      ],
+      "width": [
+       430,
+       430,
+       35,
+       35,
+       35,
+       35
+      ],
+      "depth": [
+       430,
+       30,
+       35,
+       35,
+       35,
+       35
+      ],
+      "height": [
+       40,
+       400,
+       430,
+       430,
+       430,
+       430
+      ]
+     }
+    },
+    {
+     "id": "dchair_a_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "dchair_a_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "dchair_a",
+     "type": "set_colour",
+     "label": "Dining chair",
+     "inputs": {
+      "geometry": {
+       "from": "dchair_a_j.mesh"
+      },
+      "colour": "#c79a63"
+     }
+    },
+    {
+     "id": "pot_c",
+     "type": "cylinder",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "radius": 190,
+      "height": 420,
+      "sides": 10
+     }
+    },
+    {
+     "id": "pot_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "pot_c.mesh"
+      }
+     }
+    },
+    {
+     "id": "pot",
+     "type": "set_colour",
+     "label": "Plant pot",
+     "inputs": {
+      "geometry": {
+       "from": "pot_j.mesh"
+      },
+      "colour": "#d9d4c8"
+     }
+    },
+    {
+     "id": "leaf_pts",
+     "type": "point",
+     "inputs": {
+      "x": [
+       0,
+       150,
+       -140,
+       60,
+       -60
+      ],
+      "y": [
+       0,
+       60,
+       40,
+       -150,
+       -90
+      ],
+      "z": [
+       1080,
+       820,
+       850,
+       760,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "leaf_b",
+     "type": "sphere",
+     "inputs": {
+      "centre": {
+       "from": "leaf_pts.point"
+      },
+      "radius": [
+       300,
+       230,
+       240,
+       220,
+       260
+      ],
+      "sides": 8
+     }
+    },
+    {
+     "id": "stem",
+     "type": "cylinder",
+     "inputs": {
+      "plane": [
+       0,
+       0,
+       400
+      ],
+      "radius": 35,
+      "height": 600,
+      "sides": 6
+     }
+    },
+    {
+     "id": "leaf_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": [
+        "leaf_b.mesh",
+        "stem.mesh"
+       ]
+      }
+     }
+    },
+    {
+     "id": "leaves",
+     "type": "set_colour",
+     "label": "Leaves",
+     "inputs": {
+      "geometry": {
+       "from": "leaf_j.mesh"
+      },
+      "colour": "#5d8a4a"
+     }
+    },
+    {
+     "id": "body_a",
+     "type": "cone",
+     "inputs": {
+      "plane": [
+       0,
+       0,
+       0
+      ],
+      "radius": 170,
+      "top_radius": 230,
+      "height": 1450,
+      "sides": 8
+     }
+    },
+    {
+     "id": "head_a",
+     "type": "sphere",
+     "inputs": {
+      "centre": [
+       0,
+       0,
+       1560
+      ],
+      "radius": 125,
+      "sides": 8
+     }
+    },
+    {
+     "id": "person",
+     "type": "merge",
+     "label": "Person",
+     "inputs": {
+      "a": {
+       "from": "body_a.mesh"
+      },
+      "b": {
+       "from": "head_a.mesh"
+      }
+     }
+    },
+    {
+     "id": "person_c",
+     "type": "set_colour",
+     "label": "Person in blue",
+     "inputs": {
+      "geometry": {
+       "from": "person.list"
+      },
+      "colour": "#4d6076"
+     }
+    },
+    {
+     "id": "sofa_a_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        120
+       ],
+       [
+        0,
+        350,
+        440
+       ],
+       [
+        -960,
+        0,
+        440
+       ],
+       [
+        960,
+        0,
+        440
+       ]
+      ],
+      "width": [
+       1900,
+       2100,
+       2100,
+       180,
+       180
+      ],
+      "depth": [
+       760,
+       880,
+       180,
+       880,
+       880
+      ],
+      "height": [
+       120,
+       320,
+       380,
+       180,
+       180
+      ]
+     }
+    },
+    {
+     "id": "sofa_a_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "sofa_a_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "sofa_a",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "sofa_a_j.mesh"
+      },
+      "colour": "#8a5a44"
+     }
+    },
+    {
+     "id": "ctable_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        330
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "width": [
+       1100,
+       900
+      ],
+      "depth": [
+       600,
+       400
+      ],
+      "height": [
+       50,
+       330
+      ]
+     }
+    },
+    {
+     "id": "ctable_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "ctable_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "ctable",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "ctable_j.mesh"
+      },
+      "colour": "#c79a63"
+     }
+    },
+    {
+     "id": "rug_b",
+     "type": "box",
+     "inputs": {
+      "plane": [
+       [
+        0,
+        0,
+        2
+       ]
+      ],
+      "width": 2800,
+      "depth": 2100,
+      "height": 10
+     }
+    },
+    {
+     "id": "rug_j",
+     "type": "join_meshes",
+     "inputs": {
+      "meshes": {
+       "from": "rug_b.mesh"
+      }
+     }
+    },
+    {
+     "id": "rug",
+     "type": "set_colour",
+     "inputs": {
+      "geometry": {
+       "from": "rug_j.mesh"
+      },
+      "colour": "#d8cbb3"
+     }
+    },
+    {
+     "id": "sofa_set",
+     "type": "place",
+     "inputs": {
+      "shape": {
+       "from": [
+        "sofa_a.geometry"
+       ]
+      },
+      "planes": [
+       [
+        0,
+        1350,
+        0
+       ],
+       [
+        -1950,
+        0,
+        0
+       ]
+      ],
+      "turn": [
+       0,
+       90
+      ]
+     }
+    },
+    {
+     "id": "lounge",
+     "type": "merge",
+     "label": "Sofa corner",
+     "inputs": {
+      "a": {
+       "from": "sofa_set.copies"
+      },
+      "b": {
+       "from": "ctable.geometry"
+      },
+      "c": {
+       "from": "rug.geometry"
+      }
+     }
+    }
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "office_chair",
+     "label": "Office chair",
+     "type": "geometry",
+     "access": "item",
+     "from": "chair_seat.geometry"
+    },
+    {
+     "name": "office_chair_foot",
+     "label": "Office chair foot",
+     "type": "geometry",
+     "access": "item",
+     "from": "chair_leg.geometry"
+    },
+    {
+     "name": "dining_chair",
+     "label": "Dining chair",
+     "type": "geometry",
+     "access": "item",
+     "from": "dchair_a.geometry"
+    },
+    {
+     "name": "plant_pot",
+     "label": "Plant pot",
+     "type": "geometry",
+     "access": "item",
+     "from": "pot.geometry"
+    },
+    {
+     "name": "leaves",
+     "label": "Leaves",
+     "type": "geometry",
+     "access": "item",
+     "from": "leaves.geometry"
+    },
+    {
+     "name": "person",
+     "label": "Person",
+     "type": "any",
+     "access": "list",
+     "from": "person.list"
+    },
+    {
+     "name": "person_in_blue",
+     "label": "Person in blue",
+     "type": "geometry",
+     "access": "item",
+     "from": "person_c.geometry"
+    },
+    {
+     "name": "sofa_corner",
+     "label": "Sofa corner",
+     "type": "any",
+     "access": "list",
+     "from": "lounge.list"
+    }
+   ]
+  }
+ }
+}

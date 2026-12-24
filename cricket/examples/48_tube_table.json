@@ -1,0 +1,603 @@
+{
+ "cricket": 1,
+ "name": "Tube table",
+ "doc": "A table of bent steel tube with an oak top. The bars are cut round to fit the legs. Export gives the bending table, paper templates for the tube ends, the router file for the top, stickers and drawings.",
+ "nodes": [
+  {
+   "id": "w",
+   "type": "slider",
+   "label": "Length",
+   "publish": true,
+   "inputs": {
+    "value": 1200,
+    "min": 600,
+    "max": 2200,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "d",
+   "type": "slider",
+   "label": "Depth",
+   "publish": true,
+   "inputs": {
+    "value": 600,
+    "min": 350,
+    "max": 1000,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "h",
+   "type": "slider",
+   "label": "Height",
+   "publish": true,
+   "inputs": {
+    "value": 740,
+    "min": 350,
+    "max": 1100,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "dia",
+   "type": "slider",
+   "label": "Tube",
+   "publish": true,
+   "inputs": {
+    "value": 28,
+    "min": 16,
+    "max": 48,
+    "step": 1,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "rad",
+   "type": "slider",
+   "label": "Bend radius",
+   "publish": true,
+   "inputs": {
+    "value": 90,
+    "min": 50,
+    "max": 200,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "sx",
+   "type": "slider",
+   "label": "Legs apart",
+   "publish": true,
+   "inputs": {
+    "value": 860,
+    "min": 300,
+    "max": 1900,
+    "step": 10,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "steps",
+   "type": "toggle",
+   "label": "Show the steps",
+   "publish": true,
+   "inputs": {
+    "value": false
+   }
+  },
+  {
+   "id": "normal",
+   "type": "formula",
+   "inputs": {
+    "formula": "x < 0.5",
+    "x": "@steps"
+   }
+  },
+  {
+   "id": "zt",
+   "type": "formula",
+   "inputs": {
+    "formula": "a - 18 - b/2",
+    "a": "@h",
+    "b": "@dia"
+   }
+  },
+  {
+   "id": "y1",
+   "type": "formula",
+   "inputs": {
+    "formula": "d/2 - 50",
+    "d": "@d"
+   }
+  },
+  {
+   "id": "y0",
+   "type": "formula",
+   "inputs": {
+    "formula": "0 - y",
+    "y": "@y1"
+   }
+  },
+  {
+   "id": "x1",
+   "type": "formula",
+   "inputs": {
+    "formula": "c/2",
+    "c": "@sx"
+   }
+  },
+  {
+   "id": "x0",
+   "type": "formula",
+   "inputs": {
+    "formula": "0 - x",
+    "x": "@x1"
+   }
+  },
+  {
+   "id": "zb",
+   "type": "formula",
+   "inputs": {
+    "formula": "a * 0.22",
+    "a": "@h"
+   }
+  },
+  {
+   "id": "a0",
+   "type": "point",
+   "inputs": {
+    "x": "@x0",
+    "y": "@y0",
+    "z": 0
+   }
+  },
+  {
+   "id": "a1",
+   "type": "point",
+   "inputs": {
+    "x": "@x0",
+    "y": "@y0",
+    "z": "@zt"
+   }
+  },
+  {
+   "id": "a2",
+   "type": "point",
+   "inputs": {
+    "x": "@x0",
+    "y": "@y1",
+    "z": "@zt"
+   }
+  },
+  {
+   "id": "a3",
+   "type": "point",
+   "inputs": {
+    "x": "@x0",
+    "y": "@y1",
+    "z": 0
+   }
+  },
+  {
+   "id": "a_line",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     "@a0",
+     "@a1",
+     "@a2",
+     "@a3"
+    ]
+   }
+  },
+  {
+   "id": "al",
+   "type": "point",
+   "inputs": {
+    "x": "@x0",
+    "y": "@y0",
+    "z": "@zb"
+   }
+  },
+  {
+   "id": "ar",
+   "type": "point",
+   "inputs": {
+    "x": "@x0",
+    "y": "@y1",
+    "z": "@zb"
+   }
+  },
+  {
+   "id": "b0",
+   "type": "point",
+   "inputs": {
+    "x": "@x1",
+    "y": "@y0",
+    "z": 0
+   }
+  },
+  {
+   "id": "b1",
+   "type": "point",
+   "inputs": {
+    "x": "@x1",
+    "y": "@y0",
+    "z": "@zt"
+   }
+  },
+  {
+   "id": "b2",
+   "type": "point",
+   "inputs": {
+    "x": "@x1",
+    "y": "@y1",
+    "z": "@zt"
+   }
+  },
+  {
+   "id": "b3",
+   "type": "point",
+   "inputs": {
+    "x": "@x1",
+    "y": "@y1",
+    "z": 0
+   }
+  },
+  {
+   "id": "b_line",
+   "type": "polyline",
+   "inputs": {
+    "points": [
+     "@b0",
+     "@b1",
+     "@b2",
+     "@b3"
+    ]
+   }
+  },
+  {
+   "id": "bl",
+   "type": "point",
+   "inputs": {
+    "x": "@x1",
+    "y": "@y0",
+    "z": "@zb"
+   }
+  },
+  {
+   "id": "br",
+   "type": "point",
+   "inputs": {
+    "x": "@x1",
+    "y": "@y1",
+    "z": "@zb"
+   }
+  },
+  {
+   "id": "frames",
+   "type": "bent_tube",
+   "label": "Bent frames",
+   "inputs": {
+    "curve": [
+     "@a_line",
+     "@b_line"
+    ],
+    "diameter": "@dia",
+    "wall": 2,
+    "radius": "@rad"
+   }
+  },
+  {
+   "id": "legz",
+   "type": "formula",
+   "inputs": {
+    "formula": "z - a",
+    "z": "@zt",
+    "a": "@rad"
+   }
+  },
+  {
+   "id": "u0",
+   "type": "point",
+   "inputs": {
+    "x": "@x0",
+    "y": "@y0",
+    "z": "@legz"
+   }
+  },
+  {
+   "id": "leg0",
+   "type": "line",
+   "label": "Leg, only to fit the bars",
+   "inputs": {
+    "from": "@a0",
+    "to": "@u0"
+   }
+  },
+  {
+   "id": "u1",
+   "type": "point",
+   "inputs": {
+    "x": "@x1",
+    "y": "@y0",
+    "z": "@legz"
+   }
+  },
+  {
+   "id": "leg1",
+   "type": "line",
+   "label": "Leg, only to fit the bars",
+   "inputs": {
+    "from": "@b0",
+    "to": "@u1"
+   }
+  },
+  {
+   "id": "u2",
+   "type": "point",
+   "inputs": {
+    "x": "@x0",
+    "y": "@y1",
+    "z": "@legz"
+   }
+  },
+  {
+   "id": "leg2",
+   "type": "line",
+   "label": "Leg, only to fit the bars",
+   "inputs": {
+    "from": "@a3",
+    "to": "@u2"
+   }
+  },
+  {
+   "id": "u3",
+   "type": "point",
+   "inputs": {
+    "x": "@x1",
+    "y": "@y1",
+    "z": "@legz"
+   }
+  },
+  {
+   "id": "leg3",
+   "type": "line",
+   "label": "Leg, only to fit the bars",
+   "inputs": {
+    "from": "@b3",
+    "to": "@u3"
+   }
+  },
+  {
+   "id": "bar0",
+   "type": "line",
+   "inputs": {
+    "from": "@al",
+    "to": "@bl"
+   }
+  },
+  {
+   "id": "bar1",
+   "type": "line",
+   "inputs": {
+    "from": "@ar",
+    "to": "@br"
+   }
+  },
+  {
+   "id": "fit",
+   "type": "tube_joints",
+   "label": "Bars that fit the legs",
+   "inputs": {
+    "lines": [
+     "@leg0",
+     "@leg1",
+     "@leg2",
+     "@leg3",
+     "@bar0",
+     "@bar1"
+    ],
+    "diameter": [
+     "@dia"
+    ],
+    "wall": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "bars",
+   "type": "item",
+   "label": "Only the bars",
+   "inputs": {
+    "list": "@fit.tubes",
+    "index": [
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": "mid",
+   "type": "point",
+   "inputs": {
+    "x": 0,
+    "y": 0,
+    "z": "@h"
+   }
+  },
+  {
+   "id": "rim",
+   "type": "rectangle",
+   "inputs": {
+    "plane": "@mid",
+    "width": "@w",
+    "height": "@d",
+    "corner_radius": 60
+   }
+  },
+  {
+   "id": "top",
+   "type": "slab",
+   "label": "Top",
+   "inputs": {
+    "curve": "@rim",
+    "thickness": 18
+   }
+  },
+  {
+   "id": "order",
+   "type": "assembly_steps",
+   "label": "Steps",
+   "inputs": {
+    "parts": [
+     "@frames",
+     "@bars",
+     "@top"
+    ],
+    "step": 1,
+    "from": [
+     [
+      -250,
+      0,
+      0
+     ],
+     [
+      250,
+      0,
+      0
+     ],
+     [
+      0,
+      -250,
+      0
+     ],
+     [
+      0,
+      250,
+      0
+     ],
+     [
+      0,
+      0,
+      250
+     ]
+    ]
+   }
+  },
+  {
+   "id": "out_frames",
+   "type": "output",
+   "inputs": {
+    "geometry": "@frames",
+    "name": "Frame",
+    "material": "#2f3a40",
+    "enabled": "@normal"
+   }
+  },
+  {
+   "id": "out_bars",
+   "type": "output",
+   "inputs": {
+    "geometry": "@bars",
+    "name": "Bar",
+    "material": "#2f3a40",
+    "enabled": "@normal"
+   }
+  },
+  {
+   "id": "out_top",
+   "type": "output",
+   "inputs": {
+    "geometry": "@top",
+    "name": "Top",
+    "material": "#c99b62",
+    "enabled": "@normal"
+   }
+  },
+  {
+   "id": "out_steps",
+   "type": "output",
+   "inputs": {
+    "geometry": "@order.row",
+    "name": "Steps",
+    "material": "#c99b62",
+    "enabled": "@steps"
+   }
+  },
+  {
+   "id": "made_f",
+   "type": "how_made",
+   "label": "How frames are made",
+   "inputs": {
+    "parts": "@frames",
+    "way": "saw to length",
+    "name": "Frame",
+    "material": "Steel tube"
+   }
+  },
+  {
+   "id": "made_b",
+   "type": "how_made",
+   "label": "How bars are made",
+   "inputs": {
+    "parts": "@bars",
+    "way": "saw to length",
+    "name": "Bar",
+    "material": "Steel tube"
+   }
+  },
+  {
+   "id": "made_t",
+   "type": "how_made",
+   "label": "How the top is made",
+   "inputs": {
+    "parts": "@top",
+    "way": "CNC router",
+    "name": "Top",
+    "material": "Oak"
+   }
+  },
+  {
+   "id": "draw",
+   "type": "part_drawings",
+   "inputs": {
+    "made": [
+     "@made_f",
+     "@made_b",
+     "@made_t"
+    ]
+   }
+  },
+  {
+   "id": "sheet",
+   "type": "drawing_set",
+   "inputs": {
+    "parts": "@draw.drawings",
+    "table": "@draw.table",
+    "title": "Tube table"
+   }
+  },
+  {
+   "id": "save",
+   "type": "export",
+   "label": "Save for the workshop",
+   "inputs": {
+    "made": [
+     "@made_f",
+     "@made_b",
+     "@made_t"
+    ],
+    "drawings": "@sheet",
+    "step": true,
+    "stickers": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,289 @@
+{
+ "cricket": 1,
+ "name": "Hanging pavilion",
+ "nodes": [
+  {
+   "id": "len",
+   "type": "slider",
+   "label": "Length",
+   "publish": true,
+   "inputs": {
+    "value": 14000,
+    "min": 6000,
+    "max": 24000,
+    "step": 100,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "wid",
+   "type": "slider",
+   "label": "Width",
+   "publish": true,
+   "inputs": {
+    "value": 10000,
+    "min": 5000,
+    "max": 16000,
+    "step": 100,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "slack",
+   "type": "slider",
+   "label": "Height (slack in the net)",
+   "publish": true,
+   "inputs": {
+    "value": 1.22,
+    "min": 1.03,
+    "max": 1.6,
+    "step": 0.01
+   }
+  },
+  {
+   "id": "cells",
+   "type": "slider",
+   "label": "Bays",
+   "publish": true,
+   "inputs": {
+    "value": 28,
+    "min": 12,
+    "max": 40,
+    "step": 2
+   }
+  },
+  {
+   "id": "beam",
+   "type": "slider",
+   "label": "Timber width",
+   "publish": true,
+   "inputs": {
+    "value": 120,
+    "min": 60,
+    "max": 250,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "deep",
+   "type": "slider",
+   "label": "Timber depth",
+   "publish": true,
+   "inputs": {
+    "value": 140,
+    "min": 60,
+    "max": 300,
+    "step": 5,
+    "unit": "mm"
+   }
+  },
+  {
+   "id": "glazed",
+   "type": "toggle",
+   "label": "Glass",
+   "publish": true,
+   "inputs": {
+    "value": true
+   }
+  },
+  {
+   "id": "ny",
+   "type": "formula",
+   "inputs": {
+    "formula": "max(6, 2 * round(a * b / c / 2))",
+    "a": "@cells",
+    "b": "@wid",
+    "c": "@len"
+   }
+  },
+  {
+   "id": "half",
+   "type": "formula",
+   "inputs": {
+    "formula": "a / 2",
+    "a": "@beam"
+   }
+  },
+  {
+   "id": "ax",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * a",
+    "x": [
+     0,
+     1,
+     1,
+     0,
+     0.5,
+     0.5
+    ],
+    "a": "@len"
+   }
+  },
+  {
+   "id": "ay",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * a",
+    "x": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "a": "@wid"
+   }
+  },
+  {
+   "id": "anchor",
+   "type": "point",
+   "inputs": {
+    "x": "@ax",
+    "y": "@ay",
+    "z": 0
+   }
+  },
+  {
+   "id": "hx",
+   "type": "formula",
+   "inputs": {
+    "formula": "a / 2",
+    "a": "@len"
+   }
+  },
+  {
+   "id": "hy",
+   "type": "formula",
+   "inputs": {
+    "formula": "a / 2",
+    "a": "@wid"
+   }
+  },
+  {
+   "id": "mid",
+   "type": "point",
+   "inputs": {
+    "x": "@hx",
+    "y": "@hy",
+    "z": -400
+   }
+  },
+  {
+   "id": "gw",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 5000",
+    "a": "@len"
+   }
+  },
+  {
+   "id": "gd",
+   "type": "formula",
+   "inputs": {
+    "formula": "a + 5000",
+    "a": "@wid"
+   }
+  },
+  {
+   "id": "flat",
+   "type": "surface_from_function",
+   "inputs": {
+    "formula": "0",
+    "width": "@len",
+    "depth": "@wid",
+    "nx": "@cells",
+    "ny": "@ny"
+   }
+  },
+  {
+   "id": "net",
+   "type": "form_find",
+   "label": "Hanging net",
+   "inputs": {
+    "mesh": "@flat.surface",
+    "kind": "shell",
+    "stretch": "@slack",
+    "anchors": "@anchor"
+   }
+  },
+  {
+   "id": "frame",
+   "type": "mesh_frame",
+   "label": "Timber frame",
+   "inputs": {
+    "mesh": "@net.mesh",
+    "amount": "@half",
+    "measure": "distance",
+    "thickness": "@deep"
+   }
+  },
+  {
+   "id": "foot",
+   "type": "cylinder",
+   "inputs": {
+    "radius": 350,
+    "height": -300
+   }
+  },
+  {
+   "id": "feet",
+   "type": "place",
+   "inputs": {
+    "shape": "@foot",
+    "planes": "@net.held"
+   }
+  },
+  {
+   "id": "ground",
+   "type": "box",
+   "inputs": {
+    "plane": "@mid",
+    "width": "@gw",
+    "depth": "@gd",
+    "height": 100
+   }
+  },
+  {
+   "id": "o1",
+   "type": "output",
+   "inputs": {
+    "geometry": "@frame.mesh",
+    "name": "Frame",
+    "material": "#c8a26a"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "output",
+   "inputs": {
+    "geometry": "@net.mesh",
+    "name": "Glass",
+    "material": "#8fc3d6",
+    "enabled": "@glazed",
+    "see_through": 55
+   }
+  },
+  {
+   "id": "o3",
+   "type": "output",
+   "inputs": {
+    "geometry": "@feet",
+    "name": "Feet",
+    "material": "#8b8b88"
+   }
+  },
+  {
+   "id": "o4",
+   "type": "output",
+   "inputs": {
+    "geometry": "@ground",
+    "name": "Ground",
+    "material": "#dddad2"
+   }
+  }
+ ],
+ "doc": "A net is hung from its feet until it is in balance, then turned upside down: a timber shell that carries its own weight mostly in compression. Glass fills the openings."
+}
