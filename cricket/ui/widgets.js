@@ -21,7 +21,9 @@
     const give = (v, final) => { value = v; o.onInput(v, final); };
     const read = () => {
       if (!editing) return;
+      if (o.many && o.many(input.value)) { show(); return; }
       const s = CK.sum(input.value);
+      if (s == null && input.value.trim() !== '' && input.value !== CK.num(value)) { input.classList.remove('refused'); void input.offsetWidth; input.classList.add('refused'); }
       if (input.value.trim() === '' && o.clear) { value = null; o.clear(); } else if (s != null && lim(s) !== value) give(lim(s), true);
       show();
     };
@@ -284,9 +286,18 @@
     return m && m.length === 3 ? m.map(Number) : null;
   };
   W.triple = triple;
+  // "6000, 0, 0" typed or pasted into one of the three boxes fills them all. Commas may be decimal when spaces or ; part the numbers.
+  const three = (text) => {
+    const s = String(text).trim().replace(/^[[(]\s*(.*?)\s*[\])]$/, '$1');
+    for (const by of [/\s*;\s*|\s*,\s+|\s+/, /\s*[,;]\s*/]) {
+      const n = s.split(by).map(CK.sum);
+      if (n.length === 3 && n.every((x) => x != null)) return n;
+    }
+    return null;
+  };
   W.xyz = (o) => {
     let v = triple(o.value);
-    const parts = ['X', 'Y', 'Z'].map((a, i) => W.number({ value: v ? v[i] : null, label: `${o.label} ${a}`, faded: o.faded, placeholder: a.toLowerCase(), onInput: (n, final) => { v = (v || [0, 0, 0]).slice(); v[i] = n; o.onInput(v, final); } }));
+    const parts = ['X', 'Y', 'Z'].map((a, i) => W.number({ value: v ? v[i] : null, label: `${o.label} ${a}`, faded: o.faded, many: (text) => { const t = three(text); if (!t) return false; v = t; parts.forEach((p, k) => p.set(t[k])); o.onInput(v, true); return true; }, placeholder: a.toLowerCase(), onInput: (n, final) => { v = (v || [0, 0, 0]).slice(); v[i] = n; o.onInput(v, final); } }));
     return { el: el('div', { class: 'xyz' }, parts.map((p) => p.el)), set: (x) => { v = triple(x); parts.forEach((p, i) => p.set(v ? v[i] : null)); } };
   };
 

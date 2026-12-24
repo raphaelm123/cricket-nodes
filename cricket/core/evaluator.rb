@@ -343,12 +343,13 @@ module Cricket
       single && !(out.is_a?(Hash) && out.key?(single)) ? { single => out } : out
     end
 
-    # Every Output node becomes a Part. With no Output node, show loose ends.
+    # Every Output node becomes a Part. With no Output node, show loose ends. An Output with nothing connected does not count
+    # yet: placing one must not make the model disappear.
     def collect_parts(graph, values, order)
-      outs = graph.nodes.values.select { |n| n.type == 'output' }
+      outs = graph.nodes.values.select { |n| n.type == 'output' && !n.inputs['geometry'].nil? }
       return outs.filter_map { |n| values[n.id] && values[n.id][:part] }.flatten.compact if outs.any?
 
-      (ends(graph) & order).map { |id| graph[id] }.reject(&:off).filter_map do |n|
+      (ends(graph) & order).map { |id| graph[id] }.reject { |n| n.off || n.type == 'output' }.filter_map do |n|
         v = values[n.id] or next
         port = n.spec.outputs.values.find { |p| %i[geometry mesh curve surface].include?(p.type) } or next
         Part.new(name: n.label || n.spec.name, geometry: [v[port.name]].flatten.compact)

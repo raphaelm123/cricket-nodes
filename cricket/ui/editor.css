@@ -135,6 +135,7 @@ kbd { font: 11px var(--body); color: var(--ink3); }
 .node.err.picked, .node.warn.picked { box-shadow: 0 0 0 1.5px var(--accent), var(--shadow); }
 .wait { border-style: dashed; } .wait .head > .icon, .wait .title, .wait .pname { opacity: .6; }
 .broken { border: 1.5px dashed var(--err); }
+.num.refused { animation: refused .9s ease-out; } @keyframes refused { 0%, 40% { border-color: var(--err); background: var(--err-soft); } }
 .flash { animation: flash 1.7s ease-out; } @keyframes flash { 0%, 30% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
 .big { display: none; }
 .far .big { display: flex; position: absolute; inset: 0; align-items: center; justify-content: center; background: var(--paper); border-radius: 5px; padding: 4px 10px; text-align: center; overflow: hidden; }

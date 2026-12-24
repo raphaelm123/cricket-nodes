@@ -2,6 +2,11 @@
 
 Newest first. The node names are the ones you see on the canvas; [docs/NODES.md](docs/NODES.md) describes them all.
 
+## 0.9.3
+- Placing an *Output* with nothing connected no longer makes the rest of the model disappear.
+- `6000, 0, 0` typed in one of the three boxes of a point or direction fills them all. Before, it was ignored without a word.
+- A decimal comma works: `1,5` is one and a half. A box flashes red when it cannot use what you typed.
+
 ## 0.9.2
 - A guide for the first ten minutes, with a picture for every step: [docs/FIRST_STEPS.md](docs/FIRST_STEPS.md).
 - Exact cuts in rounded shapes are many times faster, and no longer leave a gap where a hole has many narrow sides. The smoother

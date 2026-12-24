@@ -48,9 +48,9 @@
   CK.plural = (n, one, many) => `${CK.big(n)} ${n === 1 ? one : many || one + 's'}`;
   CK.ms = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + ' s' : (n >= 10 ? Math.round(n) : +(+n).toFixed(1)) + ' ms');
 
-  // Sums typed in a number field: 1200/3, 2*(40+5). Returns null when it is not a sum.
+  // Sums typed in a number field: 1200/3, 2*(40+5). 1,5 is one and a half; 1,500 is fifteen hundred. Returns null when it is not a sum.
   CK.sum = (text) => {
-    const s = String(text).replace(/\s+/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(/(mm|deg|°|%)$/i, '');
+    const s = String(text).replace(/\s+/g, '').replace(/^([^,]*\d),(\d{1,2}|\d{4,})(?=\D|$)(?!.*,)/, '$1.$2').replace(/,(?=\d{3}(\D|$))/g, '').replace(/(mm|deg|°|%)$/i, '');
     if (!s || !/^[-+*/^%().\de]+$/i.test(s)) return null;
     let i = 0;
     const atom = () => {

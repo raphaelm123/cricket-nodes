@@ -142,6 +142,27 @@ await check('picked things are listed, added and taken out', async () => {
   assert.equal(await p.eval("CK.sent.filter((m) => m.t.startsWith('pick')).map((m) => [m.t, m.mode, m.index].join(':')).join()"), 'pick:remove:1,pick:add:,pick:clear:,picked::0');
 });
 
+await check('three numbers can be typed in one box, and 1,5 is one and a half', async () => {
+  await fresh();
+  await p.eval("CK.M.load({ name: 'Typed', nodes: [{ id: 'w', type: 'wave', inputs: {}, pos: [80, 80] }] }, { keep: true }); CK.V.sync()");
+  await settle();
+  const put = async (port, text) => {
+    await p.click(...(await p.at(`.node[data-id="w"] .port.in[data-port="${port}"] input`)));
+    await p.key('a', { ctrl: true });
+    await p.type(text);
+    await p.key('Enter');
+    await settle();
+    const no = await p.eval(`document.querySelector('.node[data-id="w"] .port.in[data-port="${port}"] input').classList.contains('refused')`);
+    await p.key('Escape');
+    return [JSON.stringify(await p.eval(`CK.S.nodes.get('w').inputs.${port}`)), no];
+  };
+  for (const t of ['6000, 0, 0', '6000,0,0', '6000 0 0', '6000; 0; 0', '[6000, 0, 0]', '(6000 0 0)']) { await put('to', '7'); assert.deepEqual(await put('to', t), ['[6000,0,0]', false], t); }
+  assert.deepEqual(await put('to', '0,5 -1,25 2'), ['[0.5,-1.25,2]', false]);
+  assert.deepEqual(await put('to', '12/4'), ['[3,-1.25,2]', false]);
+  for (const [t, v] of [['1,5', 1.5], ['1.5', 1.5], ['1,500', 1500], ['1 500', 1500], ['2*1,5', 3]]) assert.equal((await put('waves', t))[0], String(v), t);
+  assert.deepEqual(await put('waves', 'many'), ['3', true]);
+});
+
 await check('a new surface from formula shows hills, unless its heights are wired', async () => {
   await fresh();
   const inputs = (wire) => p.eval(`(() => { const id = CK.C.place('surface_from_function', [80, 80], {}, undefined, ${wire}); const n = CK.S.nodes.get(typeof id === 'string' ? id : id?.id) || [...CK.S.nodes.values()].pop(); return n.inputs.formula || ''; })()`);

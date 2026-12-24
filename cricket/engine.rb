@@ -2,7 +2,7 @@
 
 # Loads the whole engine. Works with plain Ruby and inside SketchUp.
 module Cricket
-  VERSION = '0.9.2'
+  VERSION = '0.9.3'
   ROOT = __dir__
 end
 %w[types gallery registry menu coerce matter port_lists graph rounds blocks library script script_examples draft finer canvas_commands states expose evaluator search searching expression report].each { |f| require_relative "core/#{f}" }

@@ -23,6 +23,18 @@ class FirstStepsTest < Minitest::Test
     end
   end
 
+  # Somebody places the Output first and connects it a moment later.
+  def test_an_empty_output_hides_nothing
+    d = JSON.parse(File.read(File.join(DOCS, 'first_steps/fence.json'), encoding: 'UTF-8'))
+    shown = ->(nodes) { Cricket::Evaluator.new.run(Cricket::Graph.load(d.merge('nodes' => nodes))).parts.map(&:name).sort }
+    empty = { 'id' => 'new', 'type' => 'output', 'inputs' => { 'name' => 'New' } }
+    loose = d['nodes'].reject { |n| n['type'] == 'output' }
+    assert_equal ['Pipe', 'Place copies'], shown.(loose)
+    assert_equal ['Pipe', 'Place copies'], shown.(loose + [empty])
+    assert_equal %w[Posts Rail], shown.(d['nodes'] + [empty])
+    assert_equal %w[New], shown.(loose + [empty.merge('inputs' => { 'name' => 'New', 'geometry' => { 'from' => 'box_1.mesh' } })])
+  end
+
   def test_pictures_and_links_exist
     links = GUIDE.scan(/\]\(([^)]+)\)/).flatten.reject { |l| l.start_with?('http') }
     assert_operator links.size, :>, 12

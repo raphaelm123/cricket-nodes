@@ -37,9 +37,10 @@ Drag the slider and watch the post grow.
 ![One post](first_steps/model_2.jpg)
 
 ## 3. A path with points on it
-1. Add a `wave line`. Set **To** to 6000, 0, 0, **Amplitude** to 500 and **Waves** to 1.5.
-2. Click **4 more** at the bottom of the node to see the other inputs. Set **Direction** to 0, 1, 0, so the wave swings sideways
-   instead of up and down.
+1. Add a `wave line`. Set the first box of **To** to 6000: the wave is now 6 metres long. Set **Amplitude** to 500, so it swings
+   half a metre to each side, and **Waves** to 1.5.
+2. Click **4 more** at the bottom of the node to see the other inputs. The three boxes of **Direction** are x, y and z. Make them
+   0, 1 and 0, so the wave swings sideways instead of up and down.
 3. Add a slider: `Posts = 40`.
 4. Add `divide curve`. Join the wave's **Curve** to **Curve**, and the slider to **Count**.
 
@@ -96,6 +97,7 @@ component; use **Make Unique** on the copy if it should get its own settings.
 
 ## If something is wrong
 - **A node is red:** read the line at its bottom. *curve needs a value or a wire* means that nothing is joined to **Curve** yet.
+- **The fence is short and wild, or goes up and down:** look at the *Wave line*. **To** must be 6000, 0, 0 and **Direction** 0, 1, 0.
 - **Nothing in the model:** check that the last node is joined to an *Output*.
 - **You wonder what comes out of a node:** hold the mouse over a dot, or click the node and look under **Results** on the right.
 - **You do not know which node fits:** click a dot. Cricket shows the nodes that can go there.
