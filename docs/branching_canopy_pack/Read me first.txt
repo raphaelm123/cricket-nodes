@@ -21,6 +21,3 @@ What is in this folder
 
 Cutting files: CUT (red) is cut, ENGRAVE (blue) is only marked, SHEET (grey) is the edge of the sheet and must not be cut.
 The outlines have the true size: the machine must correct for the width of its cut.
-
-Look at these first
-  - The finer shapes could not be worked out, so the files for printing and CAD have the shapes as you see them.

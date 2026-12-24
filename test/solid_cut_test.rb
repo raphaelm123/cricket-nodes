@@ -64,6 +64,41 @@ class SolidCutTest < Minitest::Test
     end
   end
 
+  # Holes with many narrow sides in a shape without one flat face. Neighbouring sides almost lie in line, so their corners
+  # lie a hair apart; that used to leave gaps, and to take minutes.
+  def test_fine_holes_in_a_rounded_shape
+    ball = node('sphere', radius: 40, sides: 60)
+    luck = Random.new(3)
+    tries = 0
+    carve = Cricket::SolidCut.method(:carve)
+    count = ->(*a) { tries += 1; carve.unbind.bind(Cricket::SolidCut).call(*a) }
+    Cricket::SolidCut.define_singleton_method(:carve, &count)
+    rounds = 0
+    8.times do |k|
+      tools = [2.75, 4.5].map do |r|
+        d = k.even? ? Cricket::V3::Z : Cricket::V3[luck.rand - 0.5, luck.rand - 0.5, luck.rand - 0.5].normalize
+        c = Cricket::V3[luck.rand(-25.0..25.0), luck.rand(-25.0..25.0), luck.rand(-15.0..15.0)]
+        node('cylinder', plane: Cricket::Frame.from_normal(c - (d * 80), d), radius: r, height: 160, sides: 96)
+      end
+      rounds += Cricket::SolidCut.rounds(tools).size
+      assert Cricket::SolidCut.cut(ball, tools).closed?, "try #{k}"
+    end
+    assert_operator tries, :<, rounds * 2
+  ensure
+    Cricket::SolidCut.define_singleton_method(:carve, carve)
+  end
+
+  # Is a point inside? Also when the ray from it runs along edges and through corners.
+  def test_inside
+    skin = Cricket::SolidCut::Skin.new(node('sphere', radius: 40, sides: 48))
+    luck = Random.new(5)
+    4000.times do
+      q = Cricket::V3[luck.rand(-45.0..45.0), luck.rand(-45.0..45.0), luck.rand(-45.0..45.0)]
+      assert_equal q.length < 40, skin.inside?(q) if (q.length - 40).abs > 0.5
+    end
+    skin.instance_variable_get(:@tris).each { |t| assert skin.inside?(t.a - (Cricket::SolidCut::RAY * (0.5 * (t.a.dot(Cricket::SolidCut::RAY) <=> 0)))) if t.a.dot(Cricket::SolidCut::RAY).abs > 5 }
+  end
+
   def test_order_does_not_matter
     a = box(0, 0, 0, 100, 80, 60)
     tools = [box(-5, 30, 20, 110, 10, 10), box(40, -5, 25, 10, 90, 10), box(45, 33, -5, 8, 9, 70)]

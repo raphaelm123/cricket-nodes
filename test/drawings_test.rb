@@ -92,6 +92,13 @@ class PartSidesTest < Minitest::Test
     end
   end
 
+  def test_the_inside_of_a_tube_is_not_a_drilled_hole
+    hole = Cricket::Drawings::Pocket.new(x: 0, y: 0, w: 42.3, h: 42.3, size: [42.3, 42.3], r: 21.15, depth: 1275.8)
+    assert_equal 'Ø42.3 inside', D.pocket_text(hole)
+    hole.depth = 200
+    assert_equal 'Ø42.3, 200 deep', D.pocket_text(hole)
+  end
+
   def test_a_mortise_at_an_angle
     n = V3[1, 0, 1].normalize
     tool = node('box', plane: Cricket::Frame.new(V3[150, 50, 40] - (n * 25), V3[1, 0, -1], V3::Y), width: 30, depth: 20, height: 100)

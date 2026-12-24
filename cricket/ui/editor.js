@@ -244,6 +244,7 @@
   };
   // Adds a node. With `wire`, the port to be joined lands on `at`.
   C.place = (type, at, inputs, label, wire) => {
+    if (type === 'surface_from_function' && !(inputs && (inputs.heights || inputs.formula)) && !(wire && wire.port === 'heights')) inputs = { formula: 'a * sin(u * 360) * cos(v * 360)', ...inputs }; // a new one shows hills, not a flat sheet
     const n = M.add(type, at, inputs, label);
     V.sync();
     if (wire) {

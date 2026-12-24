@@ -329,6 +329,7 @@ module Cricket
       deep = q.depth ? ", #{number(q.depth)} deep" : ''
       words = if q.step && q.sunk then "#{size.(q.step[0])}#{", #{number(q.step[1])} deep" if q.step[1]}, countersunk to #{size.(q.r)}"
               elsif q.step then "#{size.(q.step[0])}#{", #{number(q.step[1])} deep" if q.step[1]}, and #{size.(q.r)}#{deep}"
+              elsif q.r && q.depth && q.depth > q.r * 20 then "#{size.(q.r)} inside" # nobody drills that: it is a tube
               elsif q.r then "#{size.(q.r)}#{deep}"
               else "#{q.size.map { |v| number(v) }.join(' x ')}#{q.depth ? deep : ' through'}"
               end

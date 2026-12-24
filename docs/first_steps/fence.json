@@ -1,0 +1,186 @@
+{
+ "cricket": 1,
+ "name": "Twisting fence",
+ "nodes": [
+  {
+   "id": "box_1",
+   "type": "box",
+   "inputs": {
+    "width": 120,
+    "depth": 30,
+    "height": {
+     "from": "slider_1.value"
+    }
+   },
+   "pos": [
+    -239,
+    -406
+   ]
+  },
+  {
+   "id": "output_1",
+   "type": "output",
+   "inputs": {
+    "name": "Posts",
+    "geometry": {
+     "from": "place_1.copies"
+    },
+    "material": "#c8a26a"
+   },
+   "pos": [
+    471,
+    -406
+   ]
+  },
+  {
+   "id": "slider_1",
+   "type": "slider",
+   "inputs": {
+    "value": 1200,
+    "min": 500,
+    "max": 2500,
+    "step": 10,
+    "unit": "mm"
+   },
+   "pos": [
+    -529,
+    -336
+   ],
+   "label": "Height",
+   "publish": true
+  },
+  {
+   "id": "wave_1",
+   "type": "wave",
+   "inputs": {
+    "to": [
+     6000,
+     0,
+     0
+    ],
+    "amplitude": 500,
+    "waves": 1.5,
+    "direction": [
+     0,
+     1,
+     0
+    ]
+   },
+   "pos": [
+    -529,
+    -116
+   ]
+  },
+  {
+   "id": "slider_2",
+   "type": "slider",
+   "inputs": {
+    "value": 40,
+    "min": 5,
+    "max": 120,
+    "step": 1
+   },
+   "pos": [
+    -529,
+    224
+   ],
+   "label": "Posts",
+   "publish": true
+  },
+  {
+   "id": "divide_curve_1",
+   "type": "divide_curve",
+   "inputs": {
+    "curve": {
+     "from": "wave_1.curve"
+    },
+    "count": {
+     "from": "slider_2.value"
+    }
+   },
+   "pos": [
+    -159,
+    -116
+   ]
+  },
+  {
+   "id": "place_1",
+   "type": "place",
+   "inputs": {
+    "shape": {
+     "from": "box_1.mesh"
+    },
+    "planes": {
+     "from": "divide_curve_1.points"
+    },
+    "turn": {
+     "from": "formula_1.result"
+    }
+   },
+   "pos": [
+    141,
+    -406
+   ]
+  },
+  {
+   "id": "formula_1",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 180",
+    "x": {
+     "from": "divide_curve_1.t"
+    }
+   },
+   "pos": [
+    141,
+    -76
+   ]
+  },
+  {
+   "id": "move_1",
+   "type": "move",
+   "inputs": {
+    "geometry": {
+     "from": "wave_1.curve"
+    },
+    "by": {
+     "from": "slider_1.value"
+    }
+   },
+   "pos": [
+    -159,
+    224
+   ]
+  },
+  {
+   "id": "pipe_1",
+   "type": "pipe",
+   "inputs": {
+    "curve": {
+     "from": "move_1.geometry"
+    },
+    "radius": 40
+   },
+   "pos": [
+    141,
+    224
+   ]
+  },
+  {
+   "id": "output_2",
+   "type": "output",
+   "inputs": {
+    "name": "Rail",
+    "geometry": {
+     "from": "pipe_1.mesh"
+    },
+    "material": "#3b4652"
+   },
+   "pos": [
+    471,
+    224
+   ]
+  }
+ ],
+ "description": "The fence from the guide First steps: turning posts along a wave, with a rail on top."
+}

@@ -2,6 +2,14 @@
 
 Newest first. The node names are the ones you see on the canvas; [docs/NODES.md](docs/NODES.md) describes them all.
 
+## 0.9.2
+- A guide for the first ten minutes, with a picture for every step: [docs/FIRST_STEPS.md](docs/FIRST_STEPS.md).
+- Exact cuts in rounded shapes are many times faster, and no longer leave a gap where a hole has many narrow sides. The smoother
+  files of *Branching canopy* take about half a minute; before, they could not be finished in time.
+- A new *Surface from formula* starts with hills instead of a flat sheet.
+- In drawings, the inside of a tube is no longer called a hole of more than a metre deep.
+- Forms on GitHub to report a problem or an idea.
+
 ## 0.9.1
 - Cricket now has a licence: MIT.
 - A SketchUp older than 2027 now says that Cricket needs 2027 or newer, instead of showing an error at the start.

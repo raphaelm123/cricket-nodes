@@ -26,6 +26,8 @@ Tested on Windows only.
 2. SketchUp > Extensions > Extension Manager > **Install Extension**, and pick that file.
 3. **Extensions > Cricket** (or the toolbar) opens the canvas. **Examples** holds finished models to take apart.
 
+**New here?** [First steps](docs/FIRST_STEPS.md) builds a fence in ten minutes, with a picture for every step.
+
 A file with Cricket components opens anywhere. Without the plugin the shapes stay, but cannot be adjusted.
 
 ## Use it
@@ -137,7 +139,7 @@ All nodes on ten pages, with an icon and one line each: [docs/Cricket nodes.pdf]
 - **An icon for every node**, on the canvas, in the node list and in the search.
 - Plates with hundreds of holes are worked out many times faster. New example: *Sun shelter*.
 
-Earlier versions, and what 0.9.1 repairs: [CHANGELOG.md](CHANGELOG.md).
+Earlier versions, and what 0.9.1 and 0.9.2 repair: [CHANGELOG.md](CHANGELOG.md).
 
 ## Connect Claude (optional)
 Keep `cricket/`, `mcp/` and `tools/` side by side in a permanent folder, then:

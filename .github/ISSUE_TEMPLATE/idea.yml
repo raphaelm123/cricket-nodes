@@ -1,0 +1,21 @@
+name: An idea
+description: A node, an example or a way of making things that you miss.
+title: "Idea: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: make
+    attributes:
+      label: What do you want to make?
+      description: The thing itself says more than the node you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now, and where does it stop?
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: Do you know it from another program? Say which one. A sketch or a picture is welcome.

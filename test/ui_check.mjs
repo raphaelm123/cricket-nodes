@@ -142,6 +142,13 @@ await check('picked things are listed, added and taken out', async () => {
   assert.equal(await p.eval("CK.sent.filter((m) => m.t.startsWith('pick')).map((m) => [m.t, m.mode, m.index].join(':')).join()"), 'pick:remove:1,pick:add:,pick:clear:,picked::0');
 });
 
+await check('a new surface from formula shows hills, unless its heights are wired', async () => {
+  await fresh();
+  const inputs = (wire) => p.eval(`(() => { const id = CK.C.place('surface_from_function', [80, 80], {}, undefined, ${wire}); const n = CK.S.nodes.get(typeof id === 'string' ? id : id?.id) || [...CK.S.nodes.values()].pop(); return n.inputs.formula || ''; })()`);
+  assert.match(await inputs('undefined'), /sin\(u/);
+  assert.equal(await inputs("{ side: 'in', port: 'heights' }"), '');
+});
+
 await check('ready-made formulas are chosen by picture and name their inputs', async () => {
   await fresh();
   await p.eval("CK.M.load({ name: 'Ready', nodes: [{ id: 'f', type: 'ready_formula', inputs: { a: 900 }, pos: [60, 60] }, { id: 'c', type: 'ready_curve', inputs: {}, pos: [60, 330] }, { id: 's', type: 'ready_surface', inputs: { shape: 'cooling tower' }, pos: [420, 60] }, { id: 'b', type: 'box', inputs: {}, pos: [420, 400] }, { id: 'r', type: 'ready_reshape', inputs: { geometry: { from: 'b' } }, pos: [700, 330] }, { id: 'w', type: 'number_wave', inputs: {}, pos: [1000, 60] }] }, { keep: true }); CK.V.sync(); CK.V.fit(null, true)");

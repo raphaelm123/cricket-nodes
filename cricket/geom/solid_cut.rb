@@ -9,6 +9,8 @@ module Cricket
   module SolidCut
     NEAR = 1e-5 # mm
     FIT = 5e-5 # points closer than this are the same one while carving
+    EVEN = 1e-7 # carving: closer to a plane is on it. Where two planes almost lie in line, a coarser step moves their edge too far
+    SPREAD = 1e-3 # so far apart can be what should be one corner, where two faces of a hull almost lie in line
     GROW = [0, 0.004, 0.007, 0.011].freeze # mm
     WELD = 1e-3
     RAY = V3.new(0.30171, 0.21137, 0.92966).normalize
@@ -177,6 +179,8 @@ module Cricket
       theirs = near.flat_map { |f| m.loops(f).flatten }.to_h { |v| [v, true] }
       m.faces.each_index { |f| loops << [nil, m.loops(f), true] if !close[f] && m.loops(f).any? { |l| l.count { |v| theirs[v] } > 1 } && (close[f] = true) }
       loops = share_points(verts, loops, (loops.flat_map { |_, ls, _| ls.flatten } + rims.flatten).uniq, FIT)
+      same = one_corner(hulls, rims, loops, verts, m.verts.size)
+      loops = loops.filter_map { |n, ls, w| (l = ls.map { |q| clean(q.map { |v| same[v] || v }) }.select { |q| q.size > 2 }).any? ? [n, l, w] : nil } if same.any?
       m.faces.each_index { |f| loops << [nil, m.loops(f), true] unless close[f] }
       net = Hash.new(0)
       loops.each { |_, ls, _| ls.each { |l| l.each_index { |i| net[[l[i - 1], l[i]]] += 1 } } }
@@ -187,11 +191,37 @@ module Cricket
       assemble(m, verts, loops, walls)
     end
 
+    # Two faces of a hull that almost lie in line meet the skin in points a hair apart along their edge, where there
+    # should be one. => { such a point => the one to use }. Only new points move, by less than 0.001 mm.
+    def one_corner(hulls, rims, loops, verts, old)
+      all = loops.flat_map { |_, ls, _| ls.flatten }.uniq
+      hulls.each_with_index.with_object({}) do |(h, i), same|
+        close = all.select { |v| p = verts[v]; !apart?([p, p], h.box, FIT) }
+        on = h.planes.map { |n, d| close.select { |v| (n.dot(verts[v]) - d).abs < FIT } }
+        at = {}
+        rims[i].each_with_index { |r, f| r.each_index { |k| at[[r[k - 1], r[k]]] = f } }
+        at.each do |(a, b), f|
+          next if a > b
+
+          list = on[f] & (on[at[[b, a]] || next])
+          next if list.size < 2
+
+          way = (verts[b] - verts[a]).normalize
+          list.sort_by { |v| way.dot(verts[v]) }.slice_when { |u, v| verts[u].distance(verts[v]) > SPREAD }.each do |g|
+            keep = g.min
+            g.each { |v| same[v] = keep if v != keep && v >= old }
+          end
+        end
+      end
+    end
+
     def walls_of(hull, rims, open, verts, skin)
       near = open.select { |a, b| [a, b].all? { |v| p = verts[v]; !apart?([p, p], hull.box, FIT) } }
       on = near.flatten.uniq
       on_skin = on.to_h { |v| [v, true] }
       state = {}
+      beside = {} # side => the plane on its other side
+      rims.each_with_index { |r, f| r.each_index { |i| beside[[r[i], r[i - 1]]] = hull.planes[f] } }
       hull.planes.each_with_index.filter_map do |(n, d), f|
         rim = rims[f]
         flat = on.select { |v| (n.dot(verts[v]) - d).abs < FIT }.to_h { |v| [v, true] }
@@ -203,7 +233,16 @@ module Cricket
           way = verts[b] - p
           long = way.length
           way /= long
-          spots = flat.keys.filter_map { |v| q = verts[v] - p; s = q.dot(way); [s, v] if s > -FIT && s < long + FIT && (q - (way * s)).length < FIT }
+          # Where two faces of a hull almost lie in line, a corner that fits both can be a little further from their edge.
+          k, e = beside[[a, b]]
+          spots = flat.keys.filter_map do |v|
+            q = verts[v] - p
+            s = q.dot(way)
+            next unless s > -FIT && s < long + FIT
+
+            off = (q - (way * s)).length
+            [s, v] if off < FIT || (k && off < SPREAD && (k.dot(verts[v]) - e).abs < FIT)
+          end
           spots.each { |_, v| (along[v] ||= []) << [a, b] }
           chain = [a, *spots.sort.map(&:last).reject { |v| v == a || v == b }, b]
           into = n.cross(way)
@@ -255,7 +294,7 @@ module Cricket
         loops = m.loops(f).map { |l| m.points_of(l) }
         n = Poly.area_vector(loops[0]).normalize
         box = Mesh.bounds_of(loops[0])
-        near = hulls.select { |h| h.touches_box?(box) && h.planes.none? { |k, d| loops[0].all? { |p| k.dot(p) >= d - NEAR } && !lies_in?(loops[0], n, k, d) } }
+        near = hulls.select { |h| h.touches_box?(box) && h.planes.none? { |k, d| loops[0].all? { |p| k.dot(p) >= d - EVEN } && !lies_in?(loops[0], n, k, d) } }
         next out << Piece.new(nil, n, f, loops) if near.empty?
 
         cut = false
@@ -279,10 +318,10 @@ module Cricket
         next if lies_in?(rest, n, k, d)
 
         s = rest.map { |p| k.dot(p) - d }
-        return [pts] if s.all? { |x| x >= -NEAR }
-        next if s.all? { |x| x <= NEAR }
+        return [pts] if s.all? { |x| x >= -EVEN }
+        next if s.all? { |x| x <= EVEN }
 
-        up, low = halves(rest, k, d)
+        up, low = halves(rest, k, d, EVEN)
         next unless low
 
         gone << up
@@ -350,11 +389,16 @@ module Cricket
         @seen = Hash.new { |h, k| h[k] = [] }
         @wide = []
         @tris.each do |t|
-          us = [t.a, t.b, t.c].map { |p| (p.dot(@u) / @cell).floor }.minmax
-          vs = [t.a, t.b, t.c].map { |p| (p.dot(@v) / @cell).floor }.minmax
-          next @wide << t if (us[1] - us[0] + 1) * (vs[1] - vs[0] + 1) > 200
+          a, b, c = [t.a, t.b, t.c].map { |p| [p.dot(@u), p.dot(@v), p.dot(RAY)] }
+          way = ((b[0] - a[0]) * (c[1] - a[1])) - ((c[0] - a[0]) * (b[1] - a[1]))
+          next if way.zero?
 
-          (us[0]..us[1]).each { |i| (vs[0]..vs[1]).each { |j| @seen[[i, j]] << t } }
+          us = [a[0], b[0], c[0]].minmax.map { |x| (x / @cell).floor }
+          vs = [a[1], b[1], c[1]].minmax.map { |x| (x / @cell).floor }
+          seen = [a, b, c, way]
+          next @wide << seen if (us[1] - us[0] + 1) * (vs[1] - vs[0] + 1) > 200
+
+          (us[0]..us[1]).each { |i| (vs[0]..vs[1]).each { |j| @seen[[i, j]] << seen } }
         end
         @seen.default = nil
       end
@@ -382,21 +426,35 @@ module Cricket
         list.reject { |t| SolidCut.apart?(box, [t.lo, t.hi]) }
       end
 
-      # Counts how often a ray from p goes out more than in.
+      # Counts how often a ray from p goes out more than in. Seen along the ray every triangle is flat, and two that share an
+      # edge ask the same question about it, so a ray cannot slip through between them, also where a face is not quite flat.
       def inside?(p)
         return false if p.x < @lo.x || p.y < @lo.y || p.z < @lo.z || p.x > @hi.x || p.y > @hi.y || p.z > @hi.z
 
+        u = p.dot(@u)
+        v = p.dot(@v)
+        w = p.dot(RAY)
         k = 0
-        [@wide, @seen[[(p.dot(@u) / @cell).floor, (p.dot(@v) / @cell).floor]] || []].each do |l|
-          l.each do |t|
-            down = t.n.dot(RAY)
-            next if down.abs < 1e-12 || (t.d - t.n.dot(p)) / down <= 0
+        [@wide, @seen[[(u / @cell).floor, (v / @cell).floor]]].each do |l|
+          l&.each do |a, b, c, way|
+            ab = left_of?(a, b, u, v)
+            next if ab != left_of?(b, c, u, v) || ab != left_of?(c, a, u, v) || ab != (way > 0)
 
-            q = p + (RAY * ((t.d - t.n.dot(p)) / down))
-            k += down.positive? ? 1 : -1 if SolidCut.within?(q, t, 0.0)
+            # How far along the ray, from what each corner weighs.
+            x = ((b[0] - u) * (c[1] - v)) - ((c[0] - u) * (b[1] - v))
+            y = ((c[0] - u) * (a[1] - v)) - ((a[0] - u) * (c[1] - v))
+            far = ((a[2] * x) + (b[2] * y) + (c[2] * (way - x - y))) / way
+            k += way <=> 0 if far > w
           end
         end
         k.positive?
+      end
+
+      # On the left of the line from a to b, seen along the ray? From b to a always gives the opposite answer.
+      def left_of?(a, b, u, v)
+        return !left_of?(b, a, u, v) if (a <=> b).positive?
+
+        ((b[0] - a[0]) * (v - a[1])) - ((b[1] - a[1]) * (u - a[0])) > 0
       end
     end
 
@@ -504,24 +562,24 @@ module Cricket
       out.empty? ? nil : out.minmax
     end
 
-    def halves(pts, n, d)
+    def halves(pts, n, d, near = NEAR)
       s = pts.map { |p| n.dot(p) - d }
-      return [pts] if s.all? { |x| x >= -NEAR } || s.all? { |x| x <= NEAR }
+      return [pts] if s.all? { |x| x >= -near } || s.all? { |x| x <= near }
 
       up = []
       low = []
       pts.each_index do |i|
         a = s[i - 1]
         b = s[i]
-        if (a > NEAR && b < -NEAR) || (a < -NEAR && b > NEAR)
+        if (a > near && b < -near) || (a < -near && b > near)
           # Always from the same end, so that both faces along an edge get the same point.
           p, q, x, y = (pts[i - 1].to_a <=> pts[i].to_a).positive? ? [pts[i], pts[i - 1], b, a] : [pts[i - 1], pts[i], a, b]
           c = p.lerp(q, x / (x - y))
           up << c
           low << c
         end
-        up << pts[i] if b >= -NEAR
-        low << pts[i] if b <= NEAR
+        up << pts[i] if b >= -near
+        low << pts[i] if b <= near
       end
       [up, low].select { |l| l.size > 2 && Poly.area_vector(l).length > 1e-11 }
     end
