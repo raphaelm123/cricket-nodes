@@ -64,9 +64,9 @@
   // The definition of a node written in Ruby (core/script.rb), or null.
   M.script = (n) => { const b = (S.extra.blocks || {})[n.type]; return b && b.code != null ? b : null; };
   M.ownNames = () => Object.values(S.extra.blocks || {}).map((b) => b.name);
-  const usedBlocks = () => {
-    const all = S.extra.blocks || {}, out = {}, kinds = (n) => [n.type, M.repeats(n)].filter(Boolean), todo = [...S.nodes.values()].flatMap(kinds);
-    while (todo.length) { const id = todo.pop(); if (id.startsWith(MINE) && all[id] && !out[id]) { out[id] = all[id]; todo.push(...all[id].nodes.flatMap(kinds)); } }
+  const usedBlocks = (nodes) => {
+    const all = S.extra.blocks || {}, out = {}, kinds = (n) => [n.type, M.repeats(n)].filter(Boolean), todo = [...(nodes || S.nodes.values())].flatMap(kinds);
+    while (todo.length) { const id = todo.pop(); if (id.startsWith(MINE) && all[id] && !out[id]) { out[id] = all[id]; todo.push(...(all[id].nodes || []).flatMap(kinds)); } }
     return out;
   };
   M.fetchBlock = (id, from) => { const src = from || S.library[id]; if (src && id.startsWith(MINE) && !(S.extra.blocks || {})[id]) S.extra.blocks = Object.assign({}, src, S.extra.blocks); };
@@ -77,6 +77,7 @@
   M.draft = () => S.extra.draft || null;
   M.leftOut = (n) => !!M.draft() && n.type === 'output' && n.draft !== 'keep' && (n.draft === 'skip' || (M.draft().skip || []).includes(n.id)) && !(S.result && S.result.nodes && S.result.nodes[n.id] && S.result.nodes[n.id].outputs);
 
+  const spot = (at) => Array.isArray(at) && at.length === 2 && at.every(Number.isFinite);
   function fill(g) {
     S.name = g.name || 'Untitled';
     S.doc = g.doc || '';
@@ -85,7 +86,9 @@
     M.blockSpecs();
     S.nodes = new Map();
     for (const raw of g.nodes || []) if (raw && raw.id != null) { const n = readNode(raw); S.nodes.set(n.id, n); }
-    S.groups = (g.groups || []).map((x) => Object.assign({}, x, { title: x.title || '', nodes: (x.nodes || []).filter((id) => S.nodes.has(id)) })).filter((x) => x.nodes.length);
+    S.groups = (g.groups || []).map((x) => Object.assign({}, x, { title: x.title || x.name || '', nodes: (x.nodes || []).filter((id) => S.nodes.has(id)) })).filter((x) => x.nodes.length);
+    S.groups.forEach((x) => { if (x.at && !spot(x.at)) delete x.at; });
+    S.selGroup = null; // the groups are new objects
     namePorts();
     for (const id of [...S.sel]) if (!S.nodes.has(id)) S.sel.delete(id);
     S.selWire = null;
@@ -95,6 +98,9 @@
     const o = Object.assign({}, n);
     if (!o.label) delete o.label;
     if (!o.publish) delete o.publish;
+    if (!o.show_when) delete o.show_when;
+    if (!o.number_box) delete o.number_box;
+    if (!o.handle) delete o.handle;
     if (!o.off) delete o.off;
     if (!o.draft) delete o.draft;
     if (!o.quiet) delete o.quiet;
@@ -115,10 +121,32 @@
   };
 
   // ---- history ----------------------------------------------------------------
-  let undo = [], redo = [], last = '', lastKey = null, lastTime = 0;
-  const snap = () => JSON.stringify(M.data());
+  // A step is the text of every node, of which unchanged ones are shared between steps, and of the rest of the recipe.
+  let undo = [], redo = [], last = null, lastKey = null, lastTime = 0;
+  const snap = () => {
+    const g = M.data(), was = last && last.nodes, nodes = new Map();
+    let same = !!was && was.size === g.nodes.length;
+    const order = same ? was.keys() : null;
+    for (const n of g.nodes) {
+      const text = JSON.stringify(n), old = was && was.get(n.id);
+      if (old !== text || (same && order.next().value !== n.id)) same = false;
+      nodes.set(n.id, old === text ? old : text);
+    }
+    g.nodes = [];
+    const rest = JSON.stringify(g);
+    return same && last.rest === rest ? last : { nodes, rest: last && last.rest === rest ? last.rest : rest };
+  };
+  const read = (s) => { const g = JSON.parse(s.rest); g.nodes = [...s.nodes.values()].map((t) => JSON.parse(t)); return g; };
   // What the engine cares about: no positions, titles or notes.
   const engineView = (g) => JSON.stringify([g.nodes.filter((n) => n.type !== 'note').map((n) => [n.id, n.type, n.inputs, n.publish, n.label, n.off, n.draft, n.lists]), g.draft, g.blocks]);
+
+  // Is there nothing in this change that the engine has to know? Only nodes that differ are looked at.
+  const cosmetic = (a, b) => {
+    const cut = (s) => { const g = JSON.parse(s.rest), nodes = []; for (const [id, t] of s.nodes) if ((s === a ? b : a).nodes.get(id) !== t) nodes.push(JSON.parse(t)); g.nodes = nodes; return engineView(g); };
+    if (cut(a) !== cut(b)) return false;
+    const both = (s, o) => [...s.nodes.keys()].filter((id) => o.nodes.has(id) && !/"type":"note"/.test(o.nodes.get(id)));
+    return both(a, b).join() === both(b, a).join(); // the same order
+  };
 
   M.canUndo = () => undo.length > 0;
   M.canRedo = () => redo.length > 0;
@@ -135,7 +163,7 @@
   };
   // Call after layout has filled in positions: that is not a step to undo.
   M.rebase = () => { last = snap(); lastKey = null; emit('history'); };
-  M.close = () => { S.open = false; S.nodes = new Map(); S.groups = []; S.sel.clear(); S.selWire = null; S.result = null; S.ref = null; undo = []; redo = []; last = ''; };
+  M.close = () => { S.open = false; S.nodes = new Map(); S.groups = []; S.sel.clear(); S.selWire = null; S.result = null; S.ref = null; undo = []; redo = []; last = null; };
 
   // Call after every finished change. Changes with the same key close together are one step.
   M.commit = (key, quiet) => {
@@ -144,27 +172,27 @@
     const same = key && key === lastKey && performance.now() - lastTime < 700;
     if (!same) { undo.push(last); if (undo.length > 200) undo.shift(); }
     redo = [];
-    const before = JSON.parse(last || '{"nodes":[]}');
+    const before = last || { nodes: new Map(), rest: '{}' };
     last = now;
     lastKey = key || null;
     lastTime = performance.now();
     emit('history');
-    if (!quiet) emit('change', { cosmetic: engineView(before) === engineView(JSON.parse(now)) });
+    if (!quiet) emit('change', { cosmetic: cosmetic(before, now) });
     return true;
   };
   function travel(from, to) {
     if (!from.length) return false;
     to.push(last);
-    const before = JSON.parse(last);
+    const before = last;
     last = from.pop();
     lastKey = null;
-    fill(JSON.parse(last));
+    fill(read(last));
     emit('history');
-    emit('change', { cosmetic: engineView(before) === engineView(JSON.parse(last)) });
+    emit('change', { cosmetic: cosmetic(before, last) });
     return true;
   }
   // Drops changes that were not committed (a cancelled drag).
-  M.revert = () => { const sel = new Set(S.sel); fill(JSON.parse(last)); S.sel = new Set([...sel].filter((id) => S.nodes.has(id))); };
+  M.revert = () => { const sel = new Set(S.sel); fill(read(last)); S.sel = new Set([...sel].filter((id) => S.nodes.has(id))); };
   M.undo = () => travel(undo, redo);
   M.redo = () => travel(redo, undo);
 
@@ -202,6 +230,53 @@
     }
   };
 
+  // A slider that Entity Info shows as a box to type in; core/slider_info.rb decides the same. SketchUp's box has two decimals.
+  M.tooFine = (n) => ['min', 'max', 'step'].some((k) => CK.decimals(+M.held(n, k)) > 2);
+  // A length typed in Entity Info may go past Max, and Max goes along: SliderInfo.widen.
+  M.widen = (n, v) => {
+    if (n.type !== 'slider' || !n.number_box || typeof v !== 'number' || M.held(n, 'unit') !== 'mm' || M.tooFine(n)) return;
+    const lo = +M.held(n, 'min'), hi = +M.held(n, 'max');
+    if (v > Math.max(lo, hi)) M.set(n, lo > hi ? 'min' : 'max', Math.ceil(v));
+  };
+  // Whether somebody chose the place of the handle in the model, or Cricket finds it (core/handles.rb).
+  M.handlePlaced = (n) => !!n.handle && typeof n.handle === 'object';
+  CK.TOO_FINE = "SketchUp's box has two decimals. These steps are finer, so this stays a slider";
+
+  // ---- when Entity Info shows a control or button (core/conditions.rb decides the same in SketchUp) ----------
+  const WAYS = ['is', 'is_not', 'above', 'below'], LEADS = ['toggle', 'choice', 'slider'], BUTTONS = ['picture', 'table_file', 'cut_file', 'drawing_set', 'export'];
+  M.inInfo = (n) => !!n && !!M.spec(n) && (M.spec(n).control ? !!n.publish : BUTTONS.includes(n.type));
+  M.held = (n, key) => { const v = n.inputs[key]; return v != null ? v : M.spec(n).inputs.find((p) => p.name === key).default; };
+  const listed = (v) => (Array.isArray(v) ? v : [v]);
+  const leadsBack = (n, first) => { const seen = [n.id]; for (let id = first; id; id = ((S.nodes.get(id) || {}).show_when || {}).node) { if (seen.includes(id)) return true; seen.push(id); } return false; };
+  // The controls that a condition of this node can look at: those in Entity Info first.
+  M.leads = (n) => [...S.nodes.values()].filter((x) => x !== n && LEADS.includes(x.type) && M.spec(x) && !leadsBack(n, x.id)).sort((a, b) => !!b.publish - !!a.publish);
+  // The condition of a node taken apart, or null when it has none or it cannot be right: then the node is always shown.
+  M.rule = (n) => {
+    const w = n.show_when;
+    if (!w || typeof w !== 'object' || !M.spec(n) || !(M.spec(n).control || BUTTONS.includes(n.type))) return null;
+    const ways = WAYS.filter((k) => k in w), way = ways[0], lead = S.nodes.get(w.node);
+    if (ways.length !== 1 || Object.keys(w).length !== 2 || !lead || !LEADS.includes(lead.type) || leadsBack(n, w.node)) return null;
+    const list = listed(w[way]), side = way === 'above' || way === 'below', number = (v) => typeof v === 'number';
+    if (!list.length || (side && (lead.type !== 'slider' || !number(w[way])))) return null;
+    if (lead.type === 'toggle' ? !list.every((v) => typeof v === 'boolean') : lead.type === 'slider' ? !list.every(number) : !list.every((v) => listed(M.held(lead, 'options')).map(String).includes(String(v)))) return null;
+    return { lead, way, list };
+  };
+  M.hidden = (n) => {
+    const r = M.rule(n);
+    if (!r) return false;
+    const v = M.held(r.lead, 'value');
+    if (r.lead.type === 'slider' && typeof v !== 'number') return M.hidden(r.lead);
+    const hit = r.lead.type === 'choice' ? r.list.map(String).includes(String(v)) : r.list.includes(v);
+    const met = r.way === 'above' ? v > r.list[0] : r.way === 'below' ? v < r.list[0] : hit === (r.way === 'is');
+    return !met || M.hidden(r.lead);
+  };
+  M.ruleText = (n) => {
+    const r = M.rule(n);
+    if (!r) return '';
+    if (r.lead.type === 'toggle') return `${M.title(r.lead)} is ${r.list.includes(r.way === 'is') ? 'on' : 'off'}`;
+    return `${M.title(r.lead)} is ${{ is: '', is_not: 'not ', above: 'above ', below: 'below ' }[r.way]}${r.list.join(' or ')}`;
+  };
+
   // ---- nodes --------------------------------------------------------------------
   M.spec = (n) => S.specs.get(n.type);
   M.picked = (n) => { const l = n.inputs.link; return l && l.ids ? l.ids.map((_, i) => (l.names && l.names[i]) || `Thing ${i + 1}`) : []; };
@@ -231,6 +306,7 @@
     for (const n of S.nodes.values()) for (const k in n.inputs) {
       if (isWire(n.inputs[k])) setFrom(n, k, M.from(n, k).filter((r) => !gone.has(M.split(r)[0])));
     }
+    for (const n of S.nodes.values()) if (n.show_when && gone.has(n.show_when.node)) delete n.show_when;
     S.groups.forEach((g) => { g.nodes = g.nodes.filter((id) => !gone.has(id)); });
     S.groups = S.groups.filter((g) => g.nodes.length);
   };
@@ -263,11 +339,13 @@
   };
 
   // Ports, including ones the recipe uses but this version does not know.
-  M.ports = (n) => {
+  // used: M.usedOuts(), for who asks this of every node. Going through all wires for each of them takes minutes in a large recipe.
+  M.usedOuts = () => { const used = new Map(); for (const w of M.wires()) (used.get(w.from) || used.set(w.from, []).get(w.from)).push(w.out); return used; };
+  M.ports = (n, used = M.usedOuts()) => {
     const spec = M.spec(n);
     const ins = spec ? asked(n, spec) : [], outs = spec ? spec.outputs.slice() : [];
     for (const k in n.inputs) if (!ins.some((p) => p.name === k) && !(spec && LETTER.test(k) && M.choice(n))) ins.push({ name: k, type: 'any', label: k, broken: true });
-    for (const w of M.wires()) if (w.from === n.id && !outs.some((p) => p.name === w.out)) outs.push({ name: w.out, type: 'any', label: w.out || '?', broken: true });
+    for (const out of used.get(n.id) || []) if (!outs.some((p) => p.name === out)) outs.push({ name: out, type: 'any', label: out || '?', broken: true });
     return { ins, outs };
   };
   M.inPort = (n, name) => { const s = M.spec(n); return (s && (asked(n, s).find((p) => p.name === name) || s.inputs.find((p) => p.name === name))) || { name, type: 'any', label: name, broken: true }; };
@@ -303,13 +381,14 @@
     if (i >= 0) refs.splice(i, 1);
     setFrom(n, w.in, refs);
   };
-  M.reaches = (a, b) => { // is there a path of wires from node a to node b?
-    const next = new Map();
-    for (const w of M.wires()) (next.get(w.from) || next.set(w.from, []).get(w.from)).push(w.to);
-    const todo = [a], seen = new Set();
-    while (todo.length) { const x = todo.pop(); if (x === b) return true; if (seen.has(x)) continue; seen.add(x); todo.push(...(next.get(x) || [])); }
-    return false;
+  // This node and every node after it, along the wires. back: before it. Ask once for all nodes, not for each of them.
+  M.along = (id, back) => {
+    const next = new Map(), seen = new Set(), todo = [id];
+    for (const w of M.wires()) { const [a, b] = back ? [w.to, w.from] : [w.from, w.to]; (next.get(a) || next.set(a, []).get(a)).push(b); }
+    while (todo.length) { const x = todo.pop(); if (seen.has(x)) continue; seen.add(x); for (const y of next.get(x) || []) todo.push(y); }
+    return seen;
   };
+  M.reaches = (a, b) => M.along(a).has(b); // is there a path of wires from node a to node b?
 
   // 0 = refused, 1 = converted, 2 = the same kind. Mirrors core/coerce.rb.
   const FITS = {
@@ -318,7 +397,7 @@
     point: ['vector', 'plane', 'text', 'geometry'], vector: ['point', 'plane', 'number', 'int', 'curve', 'text'],
     plane: ['point', 'vector', 'geometry'], curve: ['geometry'], surface: ['geometry'], mesh: ['surface', 'curve', 'geometry'],
     field: ['mesh', 'surface', 'curve', 'point', 'plane', 'geometry'],
-    geometry: ['mesh', 'curve', 'surface', 'point', 'vector', 'plane'], transform: ['vector', 'point']
+    geometry: ['mesh', 'curve', 'surface', 'point', 'vector', 'plane'], transform: ['vector', 'point', 'plane', 'geometry']
   };
   const SAME = [['number', 'int'], ['point', 'vector'], ['geometry', 'mesh'], ['text', 'color']];
   M.fits = (out, input) => {
@@ -334,21 +413,26 @@
   M.an = (t) => (/^[aeiou]/.test(M.word(t)) ? 'an ' : ['text', 'geometry', 'anything'].includes(M.word(t)) ? '' : 'a ') + M.word(t);
 
   // Why a wire cannot go here, or null when it can.
-  M.refusal = (from, out, to, input) => {
+  // after: M.along(to), for who asks this again and again.
+  M.refusal = (from, out, to, input, after) => {
     if (from === to) return 'A node cannot feed itself';
     const a = S.nodes.get(from), b = S.nodes.get(to);
     const po = M.outPort(a, out), pi = M.inPort(b, input);
     if (pi.wire === false) return `${pi.label} is a setting, not a connection`;
     if (pi.broken || po.broken) return 'This port no longer exists';
     if (!M.fits(po, pi)) return `${pi.label} needs ${M.an(pi.type)}, not ${M.an(po.type)}${pi.type === 'curve' && po.type === 'number' ? '. A Profile editor gives a curve you can shape' : ''}`;
-    if (M.reaches(to, from)) return 'That would make a loop';
+    if ((after || M.along(to)).has(from)) return 'That would make a loop';
     return null;
   };
 
   // ---- results ----------------------------------------------------------------------
+  // Worked out only when somebody asks. Also a node of your own with a Parts list inside.
+  M.onClick = (n) => !!n && (n.type === 'parts_list' || ((S.extra.blocks || {})[n.type] ? Object.values(usedBlocks([n])).some((b) => (b.nodes || []).some((x) => x.type === 'parts_list')) : false));
   M.state = (id) => {
     const r = S.result && S.result.nodes && S.result.nodes[id];
     if (!r) return { kind: '', text: '' };
+    if (r.later === 'click') return { kind: 'wait', text: M.onClick(S.nodes.get(id)) ? 'Not worked out yet. Press Work out the list' : "Waiting for 'the parts list'" };
+    if (r.later === 'gate') return { kind: 'wait', text: S.nodes.get(id).type === 'data_gate' ? 'Off: what comes after it waits' : "Waiting for 'a Data gate that is off'" };
     if (r.later) return { kind: 'wait', text: 'Works this out when you stop changing things' };
     if (r.error) return /^Waiting for '/.test(r.error) ? { kind: 'wait', text: r.error } : { kind: 'err', text: r.error };
     if (r.warning) return { kind: 'warn', text: r.warning };
@@ -392,7 +476,8 @@
   M.copy = (ids) => {
     if (!ids.length) return null;
     const set = new Set(ids);
-    clip = JSON.stringify({ cricket: 1, name: S.name, nodes: ids.map((id) => nodeOut(S.nodes.get(id))), groups: S.groups.filter((g) => g.nodes.every((id) => set.has(id))), blocks: S.extra.blocks });
+    const nodes = ids.map((id) => S.nodes.get(id)), blocks = usedBlocks(nodes); // only what these nodes need: people paste this elsewhere
+    clip = JSON.stringify({ cricket: 1, nodes: nodes.map(nodeOut), groups: S.groups.filter((g) => g.nodes.every((id) => set.has(id))), blocks: Object.keys(blocks).length ? blocks : undefined });
     return clip;
   };
   M.clip = () => clip;
@@ -418,8 +503,10 @@
         setFrom(n, k, [].concat(n.inputs[k].from).map((r) => { const [id, p] = M.split(r); return map.has(id) ? [map.get(id), p].filter(Boolean).join('.') : S.nodes.has(id) ? r : null; }).filter(Boolean));
       }
     }
+    // A condition follows its switch into the copy. One on a node that stayed behind is kept if that node is here.
+    nodes.forEach((n) => { const w = n.show_when; if (!w) return; if (map.has(w.node)) n.show_when = Object.assign({}, w, { node: map.get(w.node) }); else if (!S.nodes.has(w.node)) delete n.show_when; });
     nodes.forEach((n) => S.nodes.set(n.id, n));
-    (g.groups || []).forEach((x) => S.groups.push(Object.assign({}, x, { nodes: (x.nodes || []).map((id) => map.get(id)).filter(Boolean) })));
+    (g.groups || []).forEach((x) => S.groups.push(Object.assign({}, x, { at: undefined, nodes: (x.nodes || []).map((id) => map.get(id)).filter(Boolean) })));
     S.groups = S.groups.filter((x) => x.nodes.length);
     namePorts();
     return { ids: nodes.map((n) => n.id), missing };

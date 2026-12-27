@@ -105,19 +105,31 @@ module Cricket
     def used
       @ask ||= begin
         require 'fiddle'
-        k = Fiddle.dlopen('kernel32')
-        size = Fiddle::SIZEOF_VOIDP
-        me = Fiddle::Function.new(k['GetCurrentProcess'], [], Fiddle::TYPE_VOIDP).call
-        f = Fiddle::Function.new(k['K32GetProcessMemoryInfo'], [Fiddle::TYPE_VOIDP, Fiddle::TYPE_VOIDP, Fiddle::TYPE_INT], Fiddle::TYPE_INT)
-        long = 8 + (size * 8)
-        store = Fiddle::Pointer.malloc(long, Fiddle::RUBY_FREE)
-        store[0, 4] = [long].pack('L')
-        # PagefileUsage: also what Windows has put aside.
-        -> { f.call(me, store, long).zero? ? 0 : store[8 + (size * 6), size].unpack1(size == 8 ? 'Q' : 'L') }
+        RUBY_PLATFORM.include?('darwin') ? asks_mac : asks_windows
       rescue StandardError, LoadError
         -> { 0 }
       end
       @ask.call
+    end
+
+    # What the Activity Monitor calls Memory, with what macOS has squeezed or put aside: ri_phys_footprint in the
+    # rusage_info_v0 of <sys/resource.h>, after a uuid of 16 bytes and seven numbers of 8.
+    def asks_mac
+      f = Fiddle::Function.new(Fiddle::Handle::DEFAULT['proc_pid_rusage'], [Fiddle::TYPE_INT, Fiddle::TYPE_INT, Fiddle::TYPE_VOIDP], Fiddle::TYPE_INT)
+      store = Fiddle::Pointer.malloc(96, Fiddle::RUBY_FREE)
+      -> { f.call(Process.pid, 0, store).zero? ? store[72, 8].unpack1('Q') : 0 }
+    end
+
+    def asks_windows
+      k = Fiddle.dlopen('kernel32')
+      size = Fiddle::SIZEOF_VOIDP
+      me = Fiddle::Function.new(k['GetCurrentProcess'], [], Fiddle::TYPE_VOIDP).call
+      f = Fiddle::Function.new(k['K32GetProcessMemoryInfo'], [Fiddle::TYPE_VOIDP, Fiddle::TYPE_VOIDP, Fiddle::TYPE_INT], Fiddle::TYPE_INT)
+      long = 8 + (size * 8)
+      store = Fiddle::Pointer.malloc(long, Fiddle::RUBY_FREE)
+      store[0, 4] = [long].pack('L')
+      # PagefileUsage: also what Windows has put aside.
+      -> { f.call(me, store, long).zero? ? 0 : store[8 + (size * 6), size].unpack1(size == 8 ? 'Q' : 'L') }
     end
   end
 end

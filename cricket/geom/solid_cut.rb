@@ -30,6 +30,9 @@ module Cricket
           made = carve_safely(a, parts, Known.new(Skin.new(a), []))
           return made unless made == false
         end
+        if (made = Compiled.combine(a, b, way))
+          return made[1].empty? ? nil : sew(a, *made)
+        end
         one = pieces(a, b, way == :overlap, way == :overlap || way == :join ? :same : :opposite)
         two = pieces(b, a, way != :join, nil)
         two = two.map { |q| Piece.new(q.points&.reverse, q.normal * -1, q.face, q.whole && q.whole.map(&:reverse)) } if way == :cut
@@ -56,6 +59,12 @@ module Cricket
     end
 
     def one(a, b, way, parts = nil)
+      crowd = native && [a, b].sum { |m| m.respond_to?(:faces) ? m.faces.size : 0 } > MOST # too much for us, perhaps not for SketchUp
+      if Compiled.on? && !crowd # quicker than asking SketchUp
+        made = combine(a, b, way, parts)
+        return made if native.nil? || made.nil? || made.closed?
+      end
+
       made = native&.combine(a, b, way)
       made.nil? || made == false ? combine(a, b, way, parts) : made
     end
@@ -166,6 +175,10 @@ module Cricket
     # exactly the edges that the cutting left, so nothing can gape.
     def carve(m, hulls, known)
       near = m.faces.each_index.select { |f| (box = Mesh.bounds_of(m.points_of(m.faces[f]))) && hulls.any? { |h| h.touches_box?(box) } }
+      if (made = Compiled.carve(m, hulls, known, near))
+        verts, loops, walls = made
+        return loops.empty? && walls.empty? ? nil : assemble(m, verts, loops, walls)
+      end
       verts = m.verts.dup
       add = collector(verts, FIT)
       loops = around(m, hulls, near).group_by(&:face).values.map do |g|
@@ -366,7 +379,17 @@ module Cricket
         @lo, @hi = mesh.bounds
         @cell = [(@hi - @lo).length / Math.sqrt(@tris.size + 8), 1e-3].max
         @grid = nil # made when somebody asks what is near
-        look_along_ray
+        @seen = nil # and this for what is inside
+      end
+
+      # For the compiled code: [numbers, how many triangles].
+      def packed
+        @packed ||= begin
+          u = RAY.cross(V3::X).normalize
+          d = [@lo, @hi, u, RAY.cross(u), RAY].flat_map(&:to_a) << @cell
+          @tris.each { |t| d.concat(t.a.to_a).concat(t.b.to_a).concat(t.c.to_a) }
+          [d, @tris.size]
+        end
       end
 
       def sort_in_cells
@@ -431,6 +454,7 @@ module Cricket
       def inside?(p)
         return false if p.x < @lo.x || p.y < @lo.y || p.z < @lo.z || p.x > @hi.x || p.y > @hi.y || p.z > @hi.z
 
+        look_along_ray unless @seen
         u = p.dot(@u)
         v = p.dot(@v)
         w = p.dot(RAY)
@@ -597,7 +621,11 @@ module Cricket
           [g[0].normal, loops.map { |l| clean(l.map(&add)) }.select { |l| l.size > 2 }, g[0].whole ? true : false]
         end
       end
-      groups = share_points(verts, groups)
+      sew(like, verts, share_points(verts, groups))
+    end
+
+    # Groups of loops, one for each flat face => the solid.
+    def sew(like, verts, groups)
       faces = []
       holes = {}
       groups.each do |n, loops, whole|

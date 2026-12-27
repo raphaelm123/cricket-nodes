@@ -87,6 +87,7 @@ module Cricket
     # ---- parts ----------------------------------------------------------------
 
     def part(shape, xform, number:, name: nil, material: nil, count: 1, facing: nil, sizes: [], kind: nil)
+      about = [:drawn, facing&.to_a, xform && [xform.x, xform.y, xform.z, xform.o].map(&:to_a), kind.object_id] if kind && shape.is_a?(Mesh)
       whole = shape.is_a?(Surface) ? shape.to_mesh : shape
       whole = whole.transform(xform) if xform
       raise CricketError, "Part #{number} is a curve. Give it a thickness first, for example with Beam on curve" if whole.is_a?(Curve)
@@ -106,7 +107,9 @@ module Cricket
       s.round = facing.nil? && kind.round?
       s.round ? s.size = kind.size : outline(s, lying)
       s.cuts = plain_plate(lying, s.size[2], kind.volume) if s.flat
-      s.sides = Sides.all(lying)
+      sides = about && shape.kept[about] || Sides.all(lying)
+      shape.kept[about] = sides if about
+      s.sides = sides.transform_values { |q| q.dup.tap { |c| c.sizes, c.spots, c.angles = [], [], [] } } # sizes are hung on these
       s.sides.each_value { |q| q.w, q.h, q.deep = q.name == :front || q.name == :back ? s.size : [s.size[0], s.size[2], s.size[1]] unless %i[left right].include?(q.name) }
       s.holes = s.sides[:front].pockets.select { |q| q.r && q.lean.nil? }.map { |q| [q.x, q.y, q.r] }.sort_by { |x, y, r| [-r.round(2), x.round(2), y.round(2)] } if s.flat
       s.sizes.each { |d| hang(d, s.sides) }

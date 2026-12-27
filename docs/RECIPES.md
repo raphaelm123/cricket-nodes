@@ -23,11 +23,49 @@ Lengths are millimetres, angles are degrees, Z is up.
 | `type` | Which node it is, from NODES.md. |
 | `label` | What people read on the canvas and in Entity Info. Optional. |
 | `publish` | `true` shows this control in SketchUp's Entity Info. Only for nodes of the Controls category. |
+| `show_when` | Shows it there only while it matters: `{"node": "roof", "is": true}`. See below. Optional. |
+| `number_box` | `true` shows a slider there as a box to type in. See below. Optional. |
+| `handle` | `true` gives a slider a handle to drag in the model. See below. Optional. |
 | `inputs` | Values and wires. Anything you leave out keeps its default. |
 | `note` | A remark for whoever reads the recipe. Optional. |
 | `pos` | Place on the canvas. Leave it out and Cricket arranges the nodes. |
 
 A recipe may also have `doc` (one sentence about it) and `groups`: `[{"title": "Treads", "nodes": ["a", "b"]}]`.
+A group with `"collapsed": true` shows as one small box on the canvas. That changes nothing in the result.
+
+### Controls that come and go
+
+`show_when` hides a control in Entity Info until another one makes it useful. `node` is a toggle, choice or slider, followed by one of these:
+
+| | |
+|---|---|
+| `{"node": "roof", "is": true}` | the switch is on (`false`: off) |
+| `{"node": "facade", "is": ["Glass", "Fins"]}` | the choice is one of these |
+| `{"node": "facade", "is_not": "None"}` | it is anything else |
+| `{"node": "floors", "above": 3}` or `"below"` | the number is larger, or smaller, than this |
+
+It works for controls with `publish` and for the nodes that have a button in Entity Info (Export, Drawing sheet, Cutting file, Picture, Table
+from a file). It never changes the shape: a hidden control keeps its value. What depends on a hidden control is hidden with it. If the condition
+cannot be right, for example because the node is gone, the control is simply shown and the node says what is wrong.
+
+### A box to type in
+
+A slider with `"number_box": true` is a box for typing in Entity Info, for sizes that must be exact. SketchUp cannot show both for one value. On the
+canvas it stays a slider, whose number can be typed too. A length (`"unit": "mm"`) can be typed past `max`, which goes along.
+Any other number stops at `max`: SketchUp does not take a digit that goes past it, so with a `max` of 300 typing 500 gives 50. Below `min` the
+old value comes back.
+`step` is what one press on the arrows adds; the box itself takes any value. With a `unit` it takes two decimals. Without one it takes whole numbers,
+as long as `min`, `max` and `step` are whole. When these are finer than 0.01 it stays a slider, because SketchUp's box would round the value.
+
+### Handles in the model
+
+A slider with `"handle": true` can be dragged on the shape itself, after pressing *Handles in the model* in Entity Info. Without it a slider has no
+handle. It need not be in Entity Info. Cricket finds the place by changing the slider a little and looking at what moves: an outer side, or else a
+corner, edge or hole inside. The handle of an angle goes along its bend. A length can be dragged up to `max` and typed past it.
+
+A person can also choose the point by clicking it in the model, with *Choose the point yourself* on the canvas. `handle` then holds that point.
+Don't write that by hand. Some sliders move nothing that can be followed, such as a number of shelves that keeps the height. Then SketchUp says
+so in the line at the bottom. A recipe that takes longer than 5 seconds to work out has no handles, so SketchUp is not held up.
 
 ## Values and wires
 

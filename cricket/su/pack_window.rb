@@ -7,7 +7,8 @@ module Cricket
   # The Fabrication pack window: shows the parts of a component, how each will be made and what to watch out for,
   # and saves one new folder with everything. It never writes over an existing folder.
   module PackWindow
-    KEEP = %w[width height gap kerf bit drill bones stock saw paper separator numbers finer project author files].freeze
+    # The project and who drew it are not among them: the next model is often for somebody else, and files are passed on.
+    KEEP = %w[width height gap kerf bit drill bones stock saw paper separator numbers finer files].freeze
 
     module_function
 
@@ -37,18 +38,36 @@ module Cricket
       raise CricketError, 'This component is no longer in the model' unless @target && Host.cricket?(@target)
 
       @pack = make(@target, remembered)
+      @made_of = Host.graph(@target).to_json
       send({ t: 'pack', drawings: LayoutSheets.possible? }.merge(@pack.to_h))
     rescue CricketError => e
       send(t: 'stop', text: e.message)
     end
 
     def make(definition, options)
-      Host.report(definition)
-      r = Host.state(definition).result
+      r = everything(definition)
       raise CricketError, 'This recipe gave no result yet. Open it on the canvas to see why' unless r
       raise CricketError, "Repair the recipe first: #{r.errors.first.join(': ')}" if r.errors.any?
 
       FabricationPack.new(r.parts, definition.name, options)
+    end
+
+    # The result with nothing left out for a draft and nothing held back.
+    def everything(definition)
+      Host.report(definition)
+      s = Host.state(definition)
+      s.result && (Draft.on?(s.graph) || !s.result.up_to_date?) ? Host.for_files(definition) : s.result
+    end
+
+    # Was the recipe changed after the window listed the parts?
+    def old? = @made_of != Host.graph(@target).to_json
+
+    # Lists the parts again with the same settings. Raises, so that nothing is saved that nobody has seen.
+    def renew
+      @pack = make(@target, FabricationPack.new_options(@pack.options.slice(*KEEP, 'project', 'author')))
+      @made_of = Host.graph(@target).to_json
+      send({ t: 'pack', drawings: LayoutSheets.possible? }.merge(@pack.to_h))
+      raise CricketError, 'The model changed after this window was opened. The list is up to date now: look at it and press the button again'
     end
 
     # Sheet sizes and the like are the same for the next model.
@@ -84,11 +103,15 @@ module Cricket
     # Puts the choices of this window in the recipe as nodes, connected, and shows them on the canvas.
     def nodes
       return unless @pack
+      return renew if old?
 
       g = Host.graph(@target)
       had = g.nodes.keys
-      id, made = Workshop.place(g, Host.state(@target).result, @pack)
-      Host.replace(@target, g) if made
+      id, made = Workshop.place(g, everything(@target), @pack)
+      if made
+        Host.replace(@target, g)
+        @made_of = Host.graph(@target).to_json
+      end
       Editor.open(@target, look: made ? g.nodes.keys - had : [id])
       send(t: 'cancelled', text: made ? 'The nodes are on the canvas. Press Save everything on the Export node.' : "This recipe already has the node '#{g[id].title}'. Its button saves everything.")
     end
@@ -101,7 +124,7 @@ module Cricket
 
     def of_node(d, id)
       n = Host.graph(d)[id] or raise CricketError, "There is no node '#{id}'"
-      r = Host.whole(d)
+      r = Host.for_files(d)
       raise CricketError, r.errors[id] if r&.errors&.key?(id)
 
       pack = [r&.values&.dig(id, :file)].flatten.compact
@@ -133,6 +156,7 @@ module Cricket
 
     def ask
       return unless @pack
+      return renew if old?
 
       into = UI.select_directory(title: 'Where should the new folder come?')
       return send(t: 'cancelled') unless into

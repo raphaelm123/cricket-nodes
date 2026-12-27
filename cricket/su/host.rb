@@ -4,7 +4,7 @@ module Cricket
   # Everything that creates, reads or changes Cricket components in a model.
   module Host
     DICT = 'cricket'
-    Live = Struct.new(:evaluator, :writer, :report, :result, :graph)
+    Live = Struct.new(:evaluator, :writer, :report, :result, :graph, :stale, :said, :fresh, :shown, :took)
 
     module_function
 
@@ -17,8 +17,16 @@ module Cricket
       live.delete_if { |(id, _), _| id != m.object_id } if Sketchup.platform == :platform_win
     end
 
-    # Undo changes definitions behind the writers' backs, so what they remember no longer holds.
-    def forget(m) = live.each { |(id, _), s| s.writer = Writer.new if id == m.object_id }
+    # Undo changes definitions behind the writers' backs, so what they remember no longer holds. Nor does the last result.
+    def forget(m)
+      live.each do |(id, _), s|
+        next unless id == m.object_id
+
+        s.writer = Writer.new
+        s.stale = true
+        s.evaluator.doubt = true # a Freeze in the model may show something else than the evaluator keeps
+      end
+    end
 
     def ref(d) = d.persistent_id.to_s
     def cricket?(d) = d.is_a?(Sketchup::ComponentDefinition) && d.valid? && !d.get_attribute(DICT, 'recipe').nil?
@@ -76,6 +84,7 @@ module Cricket
         next unless n&.publish && n.spec.setting == 'value' && n.type != 'button'
 
         v = Pad.read(v) || next if n.type == 'slider_2d' # typed wrongly: the old place stays
+        SliderInfo.widen(n, v) if n.type == 'slider'
         n.inputs['value'] = v
       end
       g
@@ -86,11 +95,10 @@ module Cricket
 
     # Parameter types must stay the same between runs, so whole sliders give Integers.
     def plain(n)
-      v = n.inputs.fetch('value', n.spec.inputs[:value].default)
-      return Pad.text(Pad.read(v) || [0, 0]) if n.type == 'slider_2d'
-      return v unless n.type == 'slider'
+      return SliderInfo.value(n) if n.type == 'slider'
 
-      PROCEDURE.whole?(n) ? v.round : v.to_f
+      v = n.inputs.fetch('value', n.spec.inputs[:value].default)
+      n.type == 'slider_2d' ? Pad.text(Pad.read(v) || [0, 0]) : v
     end
 
     # ---- called by the procedure ---------------------------------------------
@@ -98,10 +106,14 @@ module Cricket
     def rebuild(m, d, params)
       return true if NativeSolids.busy? # SketchUp starting over because a procedure was attached: see NativeSolids
 
-      g = apply_values(Graph.load(d.get_attribute(DICT, 'recipe')), params)
       s = state(d)
+      text = d.get_attribute(DICT, 'recipe')
+      g = apply_values(s.fresh && s.fresh[0] == text ? s.fresh[1] : Graph.load(text), params)
+      s.fresh = nil
+      Held.done(d)
+      s.evaluator.doubt = false
       t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      result = NativeSolids.within(m) { s.evaluator.run(g, Shapes.context(d, g), later: true) }
+      result = NativeSolids.within(m) { s.evaluator.run(g, Shapes.context(d, g), later: true, hold: true) }
       t1 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       stats = if result.parts.any? || result.ok? || Picks.emptied?(g) || unfinished?(result)
                 s.writer.write(m, d, result.parts)
@@ -110,9 +122,11 @@ module Cricket
               end
       t2 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       stats = stats.merge(write_ms: ((t2 - t1) * 1000).round(1), total_ms: ((t2 - t0) * 1000).round(1))
-      s.report = Report.build(g, result, stats: stats)
+      s.took = stats[:total_ms]
+      s.report = Report.build(g, result, stats: stats, known: s.said ||= {}.compare_by_identity)
       s.result = result
       s.graph = g
+      s.stale = false
       UI.start_timer(0, false) { QuickView.start(m) if m.valid? }
       Editor.rebuilt(d, g) if defined?(Editor)
       CurveWindow.rebuilt(d, g) if defined?(CurveWindow)
@@ -120,6 +134,35 @@ module Cricket
 
       id, msg = result.errors.find { |_, e| !e.start_with?('Waiting') } || result.errors.first
       [{ title: 'Cricket', description: "#{g[id.to_s]&.label || id}: #{msg}" }]
+    end
+
+    # While somebody drags a slider of a slow recipe: works it out and shows where changed parts will be, without touching the
+    # model. The work is not lost, because the evaluator remembers it for when the mouse lets go. => ms, or nil.
+    # It gets LOOK seconds, for the slider stands still meanwhile.
+    LOOK = 0.1
+    class Slow < Exception; end # rubocop:disable Lint/InheritException -- a rescue in a node must not catch it
+
+    def peek(d, id, input, value)
+      s = state(d)
+      return unless s.result && Compiled.on? # without it SketchUp's own solid tools are used, and those need the model
+
+      t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      text = d.get_attribute(DICT, 'recipe')
+      s.fresh = nil
+      @peek = [d, text, graph(d)] unless @peek && @peek[0] == d && @peek[1] == text
+      g = @peek[2]
+      n = g.fetch(id)
+      g.set_inputs(n, { input => value })
+      SliderInfo.widen(n, value) if n.type == 'slider' && input == 'value' && value.is_a?(Numeric)
+      r = Timeout.timeout(LOOK, Slow) { s.evaluator.run(g, Shapes.context(d, g), later: true, hold: :look) }
+      Peek.show(d, r.ok? ? r.parts : [], s.result.parts)
+      ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - t0) * 1000).round
+    rescue Slow
+      Peek.clear
+      LOOK * 1000
+    rescue CricketError
+      Peek.clear
+      nil
     end
 
     # Something was taken out of the recipe and nothing replaces it: not a mistake, so nothing is shown.
@@ -131,18 +174,53 @@ module Cricket
     # Works the recipe out again without touching the model: after an undo the geometry is already right.
     def reread(d)
       s = state(d)
+      s.stale = false
       s.graph = graph(d)
-      s.result = s.evaluator.run(s.graph, Shapes.context(d, s.graph), later: true)
-      s.report = Report.build(s.graph, s.result, stats: {})
+      s.result = s.evaluator.run(s.graph, Shapes.context(d, s.graph), later: true, hold: true)
+      s.report = Report.build(s.graph, s.result, stats: {}, known: s.said ||= {}.compare_by_identity)
     end
 
     # The result with everything in it, also the workshop nodes that a rebuild leaves for later. The rest is not worked out again.
-    def whole(d)
+    def whole(d) = finish(d, false) { |r| (r.waiting || []) - (r.gated || []) }
+
+    # What files are made of: always full detail and up to date, also while the model shows a draft, a Data gate is off or a
+    # Freeze holds an older result. The model itself does not change.
+    def for_files(d)
       report(d)
       s = state(d)
-      if s.result&.waiting&.any?
-        s.result = s.evaluator.run(s.graph, Shapes.context(d, s.graph))
-        s.report = Report.build(s.graph, s.result, stats: s.report[:stats] || {})
+      unless s.graph && Draft.on?(s.graph)
+        r = s.result
+        r = whole(d) if r.nil? || r.up_to_date?
+        return r if r.nil? || r.up_to_date?
+      end
+
+      g = Draft.full(s.graph)
+      s.evaluator.run(g, Shapes.context(d, g)) # what was worked out before is remembered
+    end
+
+    # The same without the parts list and what comes after it: those wait until a person asks for them.
+    def ready(d) = finish(d, :click) { |r| (r.waiting || []) - (r.clicks || []) - (r.gated || []) }
+
+    # The result with this node in it. The parts list is only worked out when the node needs it.
+    def result_for(d, id)
+      ready(d)
+      whole(d) if state(d).result&.clicks&.any? { |c| c == id || c.start_with?("#{id}/") }
+      state(d).result
+    end
+
+    # The values of one node. Looking at any other node does not work out the parts list.
+    def values_of(d, id)
+      r = result_for(d, id) or return
+      s = state(d)
+      s.evaluator.values_of(id, r, s.graph) { Shapes.context(d, s.graph) }
+    end
+
+    def finish(d, later)
+      report(d)
+      s = state(d)
+      if s.result && yield(s.result)&.any?
+        s.result = s.evaluator.run(s.graph, Shapes.context(d, s.graph), later: later, hold: true)
+        s.report = Report.build(s.graph, s.result, stats: s.report[:stats] || {}, known: s.said ||= {}.compare_by_identity)
       end
       s.result
     end
@@ -188,7 +266,7 @@ module Cricket
         # An empty definition may be cleared away. Marked, so that it does not count as a point somebody drew.
         d.entities.add_cpoint(ORIGIN).set_attribute(DICT, 'seed', true)
         nests = 0
-        nests = NativeSolids.within(m) { Writer.nests(live.evaluator.run(graph, Context.new).parts) } if graph.problems.empty?
+        nests = NativeSolids.within(m) { Writer.nests(live.evaluator.run(graph, Context.new, later: true, hold: :look).parts) } if graph.problems.empty?
         live.writer.reserve = Array.new([nests, 200].min) do
           m.definitions.add('Cricket').tap { |x| x.set_attribute(DICT, 'made', true) }
         end
@@ -205,6 +283,7 @@ module Cricket
 
     def replace(d, graph, join: false)
       g = graph.is_a?(Graph) ? graph : Graph.load(graph)
+      had = shown(d)
       operation("Edit #{g.name}", join: join) do
         Picks.gather(d, g)
         d.set_attribute(DICT, 'recipe', g.to_json)
@@ -212,13 +291,16 @@ module Cricket
         Picks.keep(d, g)
         attach(d)
         v = values(g)
+        state(d).fresh = [d.get_attribute(DICT, 'recipe'), g] # reading a large recipe takes long, and this is it
         if d.get_procedure_parameters.transform_keys(&:to_s) == v
           d.run_procedures(:force)
         else
           d.set_procedure_parameters(v)
         end
       end
+      state(d).fresh = nil
       @current = d
+      shown(d) == had ? SavedSettings.refresh_soon(d) : SavedSettings.refresh(d)
       report(d)
     end
 
@@ -229,8 +311,35 @@ module Cricket
       all = ->(x) { [core.(x), x.draft, x.to_h['blocks']] }
       return replace(d, g) unless all.(g) == all.(graph(d))
 
+      had = shown(d)
       operation('Arrange nodes') { d.set_attribute(DICT, 'recipe', g.to_json) }
+      SavedSettings.refresh(d) unless shown(d) == had
       report(d)
+    end
+
+    def conditions?(d) = d.get_attribute(DICT, 'recipe').to_s.include?('"show_when"')
+
+    def handles?(d) = d.get_attribute(DICT, 'recipe').to_s.include?('"handle"')
+
+    # Which controls Entity Info shows only sometimes, which of them are hidden now, and which sliders are a box to type in.
+    # SketchUp looks at the first two by itself after a change in Entity Info, but at nothing after a change made here.
+    def shown(d)
+      return unless conditions?(d) || handles?(d) || d.get_attribute(DICT, 'recipe').to_s.include?('"number_box"')
+
+      # Asked before and after every change, so the last answer is kept.
+      now = [d.get_attribute(DICT, 'recipe'), d.procedural? ? d.get_procedure_parameters : {}]
+      s = state(d)
+      return s.shown[1] if s.shown && s.shown[0] == now
+
+      g = graph(d)
+      s.shown = [now, shown_in(g)]
+      s.shown[1]
+    rescue CricketError
+      nil
+    end
+
+    def shown_in(g)
+      [Conditions.ruled(g).to_h { |n| [n.id, Conditions.hidden?(g, n)] }, g.published.select { |n| SliderInfo.box?(n) }.map { |n| SliderInfo.widget(n) }, Handles.sliders(g).any?]
     end
 
     # "pick", "picture" and "table" need SketchUp or a file, so they are done here, after the others.
@@ -255,18 +364,7 @@ module Cricket
       n.inputs['image'] = PictureFile.read(file)
     end
 
-    # Claude sees "(kept)" in place of the picture text, so a recipe that comes back like that keeps what was there.
-    def keep_pictures(d, graph)
-      old = graph(d)
-      TableChooser.keep(old, graph)
-      PictureFile.nodes(graph).each do |n|
-        next unless n.inputs['image'].to_s.start_with?('(')
-
-        was = old[n.id]&.inputs&.fetch('image', nil)
-        was ? n.inputs['image'] = was : n.inputs.delete('image')
-      end
-      graph
-    end
+    def keep_pictures(d, graph) = Kept.restore(graph(d), graph)
 
     def pick(d, g, id, names: nil, mode: nil, index: nil)
       n = g.fetch(id)
@@ -312,7 +410,7 @@ module Cricket
 
     # Repairs a component whose procedure got disconnected.
     def attach(d)
-      return if d.procedural? && (values(Graph.load(d.get_attribute(DICT, 'recipe'))).empty? || !d.get_procedure_parameters.empty?)
+      return if d.procedural? && (!d.get_procedure_parameters.empty? || values(Graph.load(d.get_attribute(DICT, 'recipe'))).empty?)
 
       d.make_non_procedural(:keep_input) if d.procedural?
       d.attach_procedure(PROCEDURE, values(Graph.load(d.get_attribute(DICT, 'recipe'))))
@@ -353,7 +451,9 @@ module Cricket
 
     def report(d)
       s = state(d)
-      d.run_procedures(:force) unless s.report
+      if !s.report then d.run_procedures(:force)
+      elsif s.stale then reread(d)
+      end
       s.report || {}
     end
 
@@ -367,6 +467,7 @@ module Cricket
         c = { id: n.id, label: n.label, type: n.type, value: n.inputs.fetch(n.spec.setting, n.spec.inputs[n.spec.setting.to_sym].default) }
         c.merge!(min: n.inputs.fetch('min', 0), max: n.inputs.fetch('max', 100)) if n.type == 'slider'
         c[:options] = n.inputs.fetch('options', %w[A B]) if n.type == 'choice'
+        c.merge!(shown_when: Conditions.text(g, n), hidden: Conditions.hidden?(g, n)) if Conditions.text(g, n)
         c
       end
       { ref: ref(d), name: d.name, recipe: g.name, nodes: g.nodes.size, copies: d.instances.size, controls: controls, states: States.names(g), state: States.active(g), draft: Draft.on?(g), active: d == (selected_definition || @current) }

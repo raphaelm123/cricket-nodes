@@ -67,9 +67,9 @@ module Cricket
 
       @finish = UI.start_timer(0.6, false) do
         @finish = nil
-        next unless visible? && d == @target && Host.cricket?(d) && Host.state(d).result&.waiting&.any?
+        next unless visible? && d == @target && Host.cricket?(d) && Host.state(d).result&.then { |r| (r.waiting.to_a - r.gated.to_a).any? }
 
-        Host.whole(d)
+        Host.ready(d)
         send({ t: 'result', rev: @rev }.merge(Host.report(d)))
       rescue StandardError => e
         Cricket.log(e)
@@ -89,6 +89,16 @@ module Cricket
       return unless visible? && d == @target
 
       send(t: 'exposed', graph: graph.to_h, ids: [id], text: text)
+    end
+
+    # A setting was changed in the model that does not change the shape.
+    def settings_changed(d, graph, id, text)
+      send(t: 'exposed', graph: graph.to_h, ids: [id], text: text) if visible? && d == @target
+    end
+
+    # A handle was dragged: the canvas has to know the ends of the slider too, and sliders that are not in Entity Info.
+    def dragged(d, node)
+      send(t: 'dragged', node: node.id, inputs: node.inputs.slice('value', 'min', 'max')) if visible? && d == @target
     end
 
     # The curve window changed the recipe, so the canvas needs the new points.
@@ -119,6 +129,7 @@ module Cricket
     end
 
     def receive(json)
+      @began = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       m = JSON.parse(json)
       @sending = true
       handle(m)
@@ -136,7 +147,7 @@ module Cricket
       case m['t']
       when 'ready'
         @ready = true
-        send(t: 'init', nodes: Registry.specs, categories: Registry::CATEGORIES, examples: Host.examples, library: Library.all, scripts: Script.shelf, version: VERSION, host: 'sketchup')
+        send(t: 'init', compiled: Compiled.on? || Compiled.reason, nodes: Registry.specs, categories: Registry::CATEGORIES, examples: Host.examples, library: Library.all, scripts: Script.shelf, version: VERSION, host: 'sketchup')
         @target && Host.cricket?(@target) ? show(@target) : components
       when 'graph'
         aim(m['ref'])
@@ -147,6 +158,9 @@ module Cricket
         else
           show(Host.create(m['graph']))
         end
+      when 'peek'
+        aim(m['ref'])
+        send(t: 'peeked', ms: @target && Host.cricket?(@target) ? Host.peek(@target, m['node'], m['input'], m['value']) : nil)
       when 'set'
         aim(m['ref'])
         return unless @target && Host.cricket?(@target)
@@ -198,23 +212,36 @@ module Cricket
         if m['t'] == 'press' then Host.press(@target, m['node'])
         elsif (n = Film.ask(@target, m['node'], m['frames'])) then send(t: 'toast', level: 'info', text: "Saved #{n} pictures")
         end
-      when 'sheets', 'save_pack', 'dimension'
+      when 'sheets', 'save_pack', 'dimension', 'place_handle', 'handles'
         aim(m['ref'])
         raise CricketError, 'Open or create a component first' unless @target && Host.cricket?(@target)
 
         case m['t']
         when 'sheets' then LayoutSheets.ask(@target, m['node'])
         when 'save_pack' then PackWindow.save_node(@target, m['node'])
+        when 'handles'
+          HandleTool.start(@target)
+          send(t: 'toast', level: 'info', text: 'Now drag a handle in the model. Escape puts them away')
+        when 'place_handle'
+          HandleSpotTool.start(@target, m['node'])
+          send(t: 'toast', level: 'info', text: 'Now click one of the blue points in the model. Escape stops')
         else
           DimensionTool.start(@target, m['node'])
           send(t: 'toast', level: 'info', text: @target && Host.graph(@target)[m['node']]&.type == 'dimension_angle' ? 'Now click the corner, then a point on each side. Escape stops' : 'Now click two points in the model. Escape stops')
         end
+      when 'work_out'
+        aim(m['ref'])
+        raise CricketError, 'Open or create a component first' unless @target && Host.cricket?(@target)
+
+        Host.whole(@target)
+        answer(Host.report(@target))
       when 'export' then export(m['graph'])
       when 'import' then import
+      when 'help' then Cricket.help(m['page'])
       else
         aim(m['ref'])
         live = @target if @target && Host.cricket?(@target)
-        CanvasCommands.call(m, live && (m['t'] == 'page' ? Host.whole(live) : Host.state(live).result), live && Host.state(live).graph) { |g| live ? Shapes.context(live, g) : Context.new }&.each { |x| send(x) }
+        CanvasCommands.call(m, live && (m['t'] == 'page' ? Host.result_for(live, m['node']) : Host.state(live).result), live && Host.state(live).graph) { |g| live ? Shapes.context(live, g) : Context.new }&.each { |x| send(x) }
       end
     end
 
@@ -232,7 +259,11 @@ module Cricket
       @target = d if d
     end
 
-    def answer(report) = send({ t: 'result', rev: @rev }.merge(report))
+    # took: everything from the change on the canvas to this answer.
+    def answer(report)
+      Peek.clear
+      send({ t: 'result', rev: @rev, took: ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - @began) * 1000).round(1) }.merge(report))
+    end
 
     def select(d)
       sel = Host.model.selection
@@ -245,7 +276,7 @@ module Cricket
     end
 
     def inspect_values(m)
-      v = Host.whole(@target)&.values&.dig(m['node'], m['port'].to_sym)
+      v = @target && Host.values_of(@target, m['node'])&.dig(m['port'].to_sym)
       s = Report.output(v, (m['limit'] || 100).clamp(1, 1000))
       send(t: 'values_of', node: m['node'], port: m['port'], items: s[:sample], total: s[:count])
     end

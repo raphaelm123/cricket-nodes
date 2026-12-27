@@ -26,7 +26,12 @@ Tested on Windows only.
 2. SketchUp > Extensions > Extension Manager > **Install Extension**, and pick that file.
 3. **Extensions > Cricket** (or the toolbar) opens the canvas. **Examples** holds finished models to take apart.
 
-**New here?** [First steps](docs/FIRST_STEPS.md) builds a fence in ten minutes, with a picture for every step.
+**No Cricket in the Extensions menu?** The file is not signed, and SketchUp can be set to leave such extensions out. In the Extension
+Manager open the settings (the gear) and change *Identified Extensions Only* to *Approve Unidentified Extensions*. Start SketchUp
+again and choose Cricket in the list it shows. That way you still decide about every other extension yourself.
+
+**New here?** [First steps](docs/FIRST_STEPS.md) builds a fence in ten minutes, with a picture for every step. You also find it in
+SketchUp under **Extensions > Cricket**, beside **Report a problem**.
 
 A file with Cricket components opens anywhere. Without the plugin the shapes stay, but cannot be adjusted.
 
@@ -36,6 +41,15 @@ A file with Cricket components opens anywhere. Without the plugin the shapes sta
   window where you drag, add and remove the points. Try it on the tower, the Voronoi screen and the stadium.
 - **Any input as a control:** right-click an input on the canvas (or use the pin in the details) > **Show in Entity Info**.
   Cricket adds a fitting slider, checkbox, choice or colour with the present value.
+- **Only the controls that matter:** right-click a control > **Show only when…**, and *Roof cover* is in Entity Info only while *Roof* is
+  on. It works for the save buttons too. A hidden control keeps its value.
+- **Exact sizes:** in the details of a slider, switch on **As a number box**, and Entity Info has a box to type in instead. Try it on
+  *Shelf with drawings*. A length can be larger than the slider's *Max*; a number of things stops there. On the canvas you can always
+  click the number of a slider and type.
+- **Handles in the model:** drag a size on the shape itself. They are off until you want one: in the details of a slider, switch on
+  **Handle in the model**. Then press **Handles in the model** in Entity Info and drag, or click a handle and type. Cricket finds the place,
+  also for sizes inside the shape such as a board, a corner radius or a hole, and an angle goes along its bend. Or choose the point yourself.
+  Try it on *Shelf with drawings* and *Laser cut plate*.
 - **Saved settings:** *Save settings* under Controls (or **Saved** on the canvas) keeps all present values under a name. Each one
   becomes a button. Try *Pleated vase*: one recipe, three shapes.
 - **Rounded edges:** *Round edges* rounds or chamfers any solid, all edges or only those near a point or curve. Where the radius

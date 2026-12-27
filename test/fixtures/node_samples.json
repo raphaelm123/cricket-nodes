@@ -768,5 +768,7 @@
   "fabric_pattern": {"pieces": "@rings"},
   "drill_jig": {"part": "@mesh", "plane": [0, 0, 400], "holes": [[-120, -70, 400], [-60, -70, 400]]},
   "hot_wire": {"left": "@ring", "right": "@ring2"},
-  "follow_me": {"profile": ["@ring"], "path": "@curve"}
+  "apply_transform": {"transform": {"origin": [500, 0, 0], "normal": [1, 0, 0]}},
+  "follow_me": {"profile": ["@ring"], "path": "@curve"},
+  "table_lookup": {"rows": [["Oak", "12.50"], ["Birch", "9"]], "find": ["Birch", "Oak"]}
 }

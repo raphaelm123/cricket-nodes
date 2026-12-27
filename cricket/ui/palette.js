@@ -103,9 +103,9 @@
     // Results or inputs of other nodes in this recipe that fit, the nearest first.
     function present(q) {
       if (!here || !o.wire.near) return [];
-      const out = o.wire.side === 'out', mine = out ? [] : M.from(n, o.wire.port), found = [];
+      const out = o.wire.side === 'out', mine = out ? [] : M.from(n, o.wire.port), loops = M.along(n.id, out), found = [];
       for (const a of S.nodes.values()) {
-        if (a === n || !M.spec(a) || (out ? M.reaches(a.id, n.id) : M.reaches(n.id, a.id))) continue;
+        if (a === n || !M.spec(a) || loops.has(a.id)) continue;
         for (const p of out ? M.spec(a).inputs : M.spec(a).outputs) {
           const f = out ? M.fits(here, p) : M.fits(p, here), name = `${M.title(a)}: ${p.label.toLowerCase()}`;
           if (f < 2 || (out ? M.isWire(a.inputs[p.name]) : mine.includes(`${a.id}.${p.name}`)) || (out && !p.required) || (q && !name.toLowerCase().includes(q.toLowerCase()))) continue;

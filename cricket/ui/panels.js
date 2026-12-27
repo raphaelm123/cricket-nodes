@@ -85,12 +85,14 @@
 
   // ---- inspector --------------------------------------------------------------------
   const I = (CK.I = {});
-  let box, shown = null, editors = {}, viewers = {};
+  let box, shown = null, editors = {}, viewers = {}, follow = []; // follow: what else to renew when a value changes
   I.init = () => { box = CK.$('#inspector'); };
   I.open = (on) => { document.body.classList.toggle('ins-open', on); CK.store.set('inspector', on); setTimeout(V.measure); if (on) I.render(); if (CK.T) CK.T.sync(); };
   I.isOpen = () => document.body.classList.contains('ins-open');
   I.values = (id) => {
-    if (id !== shown || !I.isOpen()) return;
+    if (!I.isOpen()) return;
+    follow.forEach((f) => f());
+    if (id !== shown) return;
     const n = S.nodes.get(id);
     for (const k in editors) if (!M.isWire(n.inputs[k])) { editors[k].w.set(n.inputs[k]); editors[k].reset.hidden = n.inputs[k] === undefined; }
   };
@@ -98,6 +100,7 @@
     if (!box || !I.isOpen()) return;
     editors = {};
     viewers = {};
+    follow = [];
     shown = null;
     const ids = [...S.sel].filter((id) => S.nodes.has(id)), top = box.scrollTop, same = box.dataset.for === ids.join();
     box.dataset.for = ids.join();
@@ -121,6 +124,26 @@
     if (spec && spec.control) {
       const sw = W.bool({ label: "Show in SketchUp's Entity Info", value: !!n.publish, onInput: () => CK.C.publish([n.id]) });
       out.push(el('label', { class: 'switch-row' }, el('span', { class: 'grow' }, "Show in SketchUp's Entity Info", el('small', { text: 'Lets you change it without opening this window' })), sw.el));
+      if (n.type === 'slider' && n.publish) {
+        const box = W.bool({ label: 'As a number box', value: !!n.number_box, onInput: () => CK.C.numberBox([n.id]) }), why = el('small'), row = el('label', { class: 'switch-row as-box' }, el('span', { class: 'grow' }, 'As a number box', why), box.el);
+        const say = () => { why.textContent = M.tooFine(n) ? CK.TOO_FINE : 'Type the exact value there instead of sliding'; };
+        say();
+        follow.push(say);
+        out.push(row);
+      }
+      if (n.type === 'slider') {
+        const on = W.bool({ label: 'Handle in the model', value: !!n.handle, onInput: () => CK.C.handle([n.id]) }), link = (text, run) => el('button', { type: 'button', class: 'link', onclick: run }, text), placed = M.handlePlaced(n);
+        out.push(el('label', { class: 'switch-row handle-row' }, el('span', { class: 'grow' }, 'Handle in the model', el('small', { text: placed ? 'On the point you chose' : n.handle ? 'Cricket finds the place' : 'Drag it in SketchUp itself' })), on.el));
+        if (n.handle) out.push(el('div', { class: 'when-row handle-place' }, link(placed ? 'Choose another point' : 'Choose the point yourself', () => CK.C.placeHandle(n.id)), placed && link('Let Cricket find it', () => CK.C.handle([n.id], true))));
+      }
+    }
+    if (M.inInfo(n)) {
+      const when = M.ruleText(n), now = el('small'), at = (e) => CK.C.showWhen(n.id, e.currentTarget);
+      out.push(when ? el('div', { class: 'when-row' }, el('span', { class: 'grow' }, `Only when ${when}`, now), el('button', { type: 'button', class: 'link', onclick: at }, 'Change'), el('button', { type: 'button', class: 'link', onclick: () => CK.C.always(n.id) }, 'Always show'))
+        : el('button', { type: 'button', class: 'link when-add', onclick: at }, 'Show only when…'));
+      const say = () => { now.textContent = M.hidden(n) ? (spec.control ? 'Not shown now. It keeps its value' : 'Not shown now') : 'Shown now'; };
+      say();
+      follow.push(say);
     }
     if (ports.ins.length) out.push(section(spec && spec.control ? 'Settings' : 'Inputs', ports.ins.map((p) => inputRow(n, p))));
     if (ports.outs.length) out.push(section('Results', ports.outs.map((p, i) => outputRow(n, p, i === 0))));
@@ -190,10 +213,11 @@
     const what = el('small'), list = el('div', { class: 'viewer', hidden: !open });
     const view = { port: p.name, what, list, limit: 60, open };
     viewers[p.name] = view;
-    const head = el('button', { type: 'button', class: 'ilabel out', 'aria-expanded': String(open), onclick: () => { view.open = !view.open; list.hidden = !view.open; head.setAttribute('aria-expanded', String(view.open)); if (view.open) ask(view); } }, CK.icon('right', 12), el('i', { class: `dot t-${p.type} a-${p.access || 'item'}` }), el('span', { text: p.label }), what);
+    const head = el('button', { type: 'button', class: 'ilabel out', 'aria-expanded': String(open), onclick: () => { view.open = !view.open; list.hidden = !view.open; head.setAttribute('aria-expanded', String(view.open)); if (view.open) ask(view, true); } }, CK.icon('right', 12), el('i', { class: `dot t-${p.type} a-${p.access || 'item'}` }), el('span', { text: p.label }), what);
     return el('div', { class: 'irow' }, head, p.doc && el('p', { class: 'idoc', text: p.doc }), list);
   }
-  const ask = (view) => { if (shown && M.output(shown, view.port)) H.send({ t: 'inspect', node: shown, port: view.port, limit: view.limit }); else view.list.replaceChildren(el('p', { class: 'dim', text: 'No result yet' })); };
+  // wanted: somebody opened the list just now. Then a node that nothing needs is worked out too.
+  const ask = (view, wanted) => { if (shown && (M.output(shown, view.port) || (wanted && ((S.result && S.result.nodes && S.result.nodes[shown]) || {}).idle))) H.send({ t: 'inspect', node: shown, port: view.port, limit: view.limit }); else view.list.replaceChildren(el('p', { class: 'dim', text: 'No result yet' })); };
   I.results = () => {
     if (!I.isOpen()) return;
     if (!shown) { if (!S.sel.size && box.dataset.for === '' && !box.contains(document.activeElement)) I.render(); return; }
@@ -232,7 +256,7 @@
       M.commit(); V.sync();
     };
     return [el('div', { class: 'ins-head' }, el('h2', { text: `${ids.length} nodes selected` })),
-      section('Arrange', el('div', { class: 'grid2' }, act('Align left', line(0, (b) => b[0])), act('Align right', line(0, (b, v) => b[2] - v.w)), act('Align top', line(1, (b) => b[1])), act('Even gaps down', spread(1)), act('Even gaps across', spread(0)), act('Tidy these', () => CK.C.tidy()))),
+      ...(ids.some(V.folded) ? [] : [section('Arrange', el('div', { class: 'grid2' }, act('Align left', line(0, (b) => b[0])), act('Align right', line(0, (b, v) => b[2] - v.w)), act('Align top', line(1, (b) => b[1])), act('Even gaps down', spread(1)), act('Even gaps across', spread(0)), act('Tidy these', () => CK.C.tidy())))]),
       section('Do', el('div', { class: 'grid2' }, act('Group', () => CK.C.group()), act('Duplicate', () => CK.C.duplicate()), act('Copy', () => CK.C.copy()), act('Delete', () => CK.C.remove()))),
       section('Selected', el('ul', { class: 'plain' }, ids.slice(0, 30).map((id) => { const n = S.nodes.get(id), sp = M.spec(n); return el('li', {}, el('button', { type: 'button', class: 'link row', onclick: () => { V.select([id]); V.reveal(id); } }, CK.icon(sp ? sp.category : 'help', 14), M.title(n))); })))];
   }
@@ -260,12 +284,15 @@
   function forRecipe() {
     const r = S.result, bad = [...S.nodes.values()].filter((n) => !M.spec(n) || M.state(n.id).kind === 'err');
     const jump = (n, text) => el('li', {}, el('button', { type: 'button', class: 'link row', onclick: () => { V.select([n.id]); V.reveal(n.id); } }, CK.icon(M.spec(n) ? M.spec(n).category : 'help', 14), el('span', {}, M.title(n), text && el('small', { text }))));
-    const pub = [...S.nodes.values()].filter((n) => n.publish);
+    const pub = [...S.nodes.values()].filter((n) => n.publish || (M.inInfo(n) && M.ruleText(n))), only = (n) => M.ruleText(n) && `only when ${M.ruleText(n)}${M.hidden(n) ? ', not shown now' : ''}`;
     const chip = (m) => (m ? el('i', { class: 'chip' + (W.hex(m) ? '' : ' material'), style: W.hex(m) ? { background: m } : null }) : null);
+    const controls = el('ul', { class: 'plain' }), list = () => controls.replaceChildren(...pub.map((n) => jump(n, only(n))));
+    list();
+    if (pub.some((n) => n.show_when)) follow.push(list);
     return [el('div', { class: 'ins-head' }, el('h2', { text: S.name })),
       W.text({ label: 'What this recipe makes', value: S.doc, lines: 3, placeholder: 'What this recipe makes', onInput: (v) => { S.doc = v.trim(); M.commit(); } }).el,
       bad.length > 0 && section('To fix', el('ul', { class: 'plain bad' }, bad.map((n) => jump(n, M.state(n.id).text || `Unknown node "${n.type}"`)))),
-      section('Controls in Entity Info', pub.length ? el('ul', { class: 'plain' }, pub.map((n) => jump(n))) : el('p', { class: 'dim', text: "None yet. Select a slider and switch on “Show in SketchUp's Entity Info”." })),
+      section('Controls in Entity Info', pub.length ? controls : el('p', { class: 'dim', text: "None yet. Select a slider and switch on “Show in SketchUp's Entity Info”." })),
       section('Saved settings', savedList()),
       section('What it makes', r && r.parts && r.parts.length ? el('ul', { class: 'plain parts' }, r.parts.map((p) => el('li', {}, chip(p.material), el('span', { class: 'grow', text: p.name }), el('small', { text: [p.tag, CK.plural(p.pieces, 'piece')].filter(Boolean).join(', ') })))) : el('p', { class: 'dim', text: 'Nothing yet. Connect geometry to an Output node.' }))].filter(Boolean);
   }
@@ -282,7 +309,8 @@
     const card = (e) => el('button', { type: 'button', class: 'card' + (e.image ? ' pic' : ''), disabled: !can, onclick: () => H.send({ t: 'example', id: e.id }) }, e.image && el('img', { src: e.image, alt: '', loading: 'lazy' }), el('b', { text: e.name }), el('p', { text: e.doc || '' }));
     box.replaceChildren(el('div', { class: 'start-in' },
       el('header', {}, CK.logo(44), el('div', {}, el('h1', { text: 'Cricket' }), el('p', { text: 'Draw with rules. Connect nodes, move a slider, and the model rebuilds itself.' }))),
-      el('div', { class: 'start-do' }, el('button', { type: 'button', class: 'main', disabled: !can, onclick: () => H.send({ t: 'new' }) }, CK.icon('plus'), 'New recipe'), el('button', { type: 'button', class: 'second', disabled: !can, onclick: () => CK.C.import() }, CK.icon('open'), 'Open a file')),
+      el('div', { class: 'start-do' }, el('button', { type: 'button', class: 'main', disabled: !can, onclick: () => H.send({ t: 'new' }) }, CK.icon('plus'), 'New recipe'), el('button', { type: 'button', class: 'second', disabled: !can, onclick: () => CK.C.import() }, CK.icon('open'), 'Open a file'),
+        el('button', { type: 'button', class: 'second', disabled: !can, 'data-tip': 'A fence in ten minutes, with a picture for every step. Opens in your browser', onclick: () => H.send({ t: 'help', page: 'first_steps' }) }, CK.icon('help'), 'First steps')),
       here.length > 0 && [el('h2', { text: 'In this model' }), el('div', { class: 'here' }, here.map((c) => el('button', { type: 'button', class: 'second', onclick: () => H.send({ t: 'open', ref: c.ref }) }, CK.icon('Solids'), el('span', { text: c.name || c.recipe }))))],
       S.examples.length > 0 && [el('h2', { text: 'Start from an example' }), el('div', { class: 'cards' }, S.examples.map(card))],
       H.online === false && el('p', { class: 'problem err', text: 'Not connected to SketchUp. Trying again…' })));
@@ -293,15 +321,17 @@
     ['Add', [['Double-click, Tab or type', 'Find a node'], ['2400', 'A slider with that value'], ['0..10', 'A slider with that range'], ['height = 900', 'A named slider'], ['x * 2 + 5', 'A formula'], ['"hello', 'Text'], ['// hello', 'A note']]],
     ['Connect', [['Click a dot or an input', 'Show what fits there'], ['Drag from a dot', 'New wire'], ['Drop on empty canvas', 'Find a node that fits'], ['Shift + drop', 'Add to the wires already there'], ['Drag a connected input', 'Move the wire'], ['Alt + click a wire', 'Remove it']]],
     ['Look around', [['Drag, or Space + drag', 'Pan'], ['Wheel', 'Zoom'], ['Home or Ctrl + 0', 'Fit everything'], ['Shift + Home', 'Fit the selection'], ['Ctrl + + / -', 'Zoom in or out'], ['F6', 'Next area']]],
-    ['Edit', [['Shift + drag', 'Select an area'], ['Ctrl + A', 'Select all'], ['Ctrl + C, X, V', 'Copy, cut, paste'], ['Ctrl + D, or Alt + drag', 'Duplicate'], ['Ctrl + G', 'Group'], ['Ctrl + Shift + G', 'Ungroup'], ['F2', 'Rename'], ['Ctrl + M', 'Make one node from the selection'], ['Ctrl + E', 'Switch nodes off or on'], ['Ctrl + H', 'Hide or show the wires of nodes'], ['Ctrl + Shift + D', 'Draft on or off'], ['Delete', 'Remove'], ['Ctrl + Z / Y', 'Undo, redo'], ['Ctrl + L', 'Tidy up']]],
+    ['Edit', [['Shift + drag', 'Select an area'], ['Ctrl + A', 'Select all'], ['Ctrl + C, X, V', 'Copy, cut, paste'], ['Ctrl + D, or Alt + drag', 'Duplicate'], ['Ctrl + G', 'Group'], ['Ctrl + Shift + G', 'Ungroup'], ['Ctrl + K', 'Collapse or open groups'], ['F2', 'Rename'], ['Ctrl + M', 'Make one node from the selection'], ['Ctrl + E', 'Switch nodes off or on'], ['Ctrl + H', 'Hide or show the wires of nodes'], ['Ctrl + Shift + D', 'Draft on or off'], ['Delete', 'Remove'], ['Ctrl + Z / Y', 'Undo, redo'], ['Ctrl + L', 'Tidy up']]],
     ['By keyboard', [['Arrow keys', 'Go to the next node'], ['Alt + arrows', 'Move the selection'], ['Enter', 'Edit the first value'], ['Escape', 'Back to the canvas'], ['Ctrl + I', 'Details panel'], ['Ctrl + B', 'Node list']]],
     ['Values', [['Drag a number', 'Change it'], ['+ Shift / Alt', 'Faster, slower'], ['1200/3', 'Sums work in number fields'], ['Up, down', 'One step'], ['Hover a dot', 'See the values']]]
   ];
+  // Pages on the internet; the host opens them in the browser.
+  const GO = [['first_steps', 'First steps', 'A fence in ten minutes, with a picture for every step. Opens in your browser'], ['problem', 'Report a problem', 'A form on GitHub. Opens in your browser']];
   CK.help = () => {
     const wires = [['d0', 'One value'], ['d1', 'A list'], ['d2', 'A list of lists']].map(([d, t]) => el('li', {}, CK.svg('svg', { width: 64, height: 14 }, CK.svg('g', { class: `wire t-number ${d}` }, CK.svg('path', { class: 'a', d: 'M2 7H62' }), CK.svg('path', { class: 'b', d: 'M2 7H62' }))), t));
     const types = ['number', 'bool', 'text', 'color', 'point', 'vector', 'plane', 'curve', 'surface', 'mesh', 'field', 'transform', 'any'].map((t) => el('li', {}, el('i', { class: `dot t-${t}` }), M.word(t)));
-    CK.pop(el('div', { class: 'help', role: 'dialog', 'aria-label': 'Keyboard and mouse', tabindex: -1 },
-      el('header', {}, el('h2', { text: 'Keyboard and mouse' }), CK.button('close', 'Close', () => CK.closePop())),
+    CK.pop(el('div', { class: 'help', role: 'dialog', 'aria-label': 'Help', tabindex: -1 },
+      el('header', {}, el('h2', { text: 'Help' }), el('div', { class: 'help-go' }, GO.map(([page, text, tip]) => el('button', { type: 'button', class: 'second', 'data-tip': tip, onclick: () => H.send({ t: 'help', page }) }, text))), CK.button('close', 'Close', () => CK.closePop())),
       el('div', { class: 'help-in' }, KEYS.map(([t, rows]) => el('section', {}, el('h3', { text: t }), el('dl', {}, rows.map(([k, d]) => [el('dt', { text: k }), el('dd', { text: d })])))),
         el('section', { class: 'legend' }, el('h3', { text: 'Wires' }), el('ul', {}, wires)), el('section', { class: 'legend types' }, el('h3', { text: 'Colours' }), el('ul', {}, types)))), { x: 0, y: 0 });
     CK.$('.help').focus();

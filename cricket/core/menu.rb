@@ -23,13 +23,14 @@ module Cricket
       },
       'Lists' => {
         'Look inside' => %w[panel length item row list_index grid_index],
-        'Choose' => %w[first_last sublist every_nth cull_pattern filter dispatch pick random_pick unique],
+        'Choose' => %w[first_last sublist every_nth cull_pattern filter dispatch pick random_pick unique clean_list],
         'Combine' => %w[merge match_lists weave repeat cross pairs compare_lists],
         'Change one item' => %w[replace_item insert_item remove_item],
-        'Text' => %w[split_text join_text replace_text text_to_number table_column],
+        'Text' => %w[split_text join_text replace_text text_to_number table_column table_lookup],
         'Order' => %w[reverse sort_by shift shuffle],
-        'Lists of lists' => %w[split_every stack_lists wrap transpose flatten],
-        'Loops' => %w[loop]
+        'Lists of lists' => %w[split_every group_by_key stack_lists wrap transpose flatten],
+        'Loops' => %w[loop],
+        'Work out later' => %w[data_gate freeze]
       },
       'Vectors' => {
         'Points' => %w[point point_parts midpoint random_points grid_points hex_points polar_points sphere_points],
@@ -41,7 +42,7 @@ module Cricket
       'Measure' => {
         'Sizes' => %w[size_of height_of bounding_box quantity],
         'Lines and curves' => %w[curve_info point_at_length curve_pieces bend_radius],
-        'Distances' => %w[distance closest_on_curve closest_on_shape curve_gap],
+        'Distances' => %w[distance closest_on_curve closest_on_shape curve_gap clearance],
         'Where things meet' => %w[line_hits meeting_lines clash],
         'Angles' => %w[angle slope_of],
         'Solids' => %w[mesh_info],
@@ -62,7 +63,7 @@ module Cricket
         'Panels' => %w[panels frame_panels flatten_panels morph_to_surface map_to_surface]
       },
       'Solids' => {
-        'Simple shapes' => %w[box box_between cylinder cone sphere geodesic_sphere torus polyhedron],
+        'Simple shapes' => %w[box box_between cylinder cone sphere geodesic_sphere torus polyhedron text_3d],
         'From curves' => %w[extrude slab revolve loft pipe sweep follow_me sweep_two],
         'Bars' => %w[beam beam_on_curve strut_network],
         'Cut and join' => %w[solid_subtract solid_join solid_common drill cut_solid],
@@ -71,7 +72,7 @@ module Cricket
       },
       'Meshes' => {
         'Make' => %w[delaunay join_meshes mesh_frame dual_mesh],
-        'Improve' => %w[smooth_mesh subdivide remesh simplify_mesh merge_flat_faces],
+        'Improve' => %w[repair_mesh smooth_mesh subdivide remesh simplify_mesh merge_flat_faces],
         'Divide and measure' => %w[split_mesh mesh_distance],
         'Look inside' => %w[mesh_faces mesh_edges]
       },
@@ -82,7 +83,8 @@ module Cricket
         'Finish' => %w[field_mesh]
       },
       'Transform' => {
-        'Move and turn' => %w[move rotate scale mirror skew orient drop_onto],
+        'Move and turn' => %w[move rotate scale mirror skew orient drop_onto apply_transform],
+        'Line up and size' => %w[align distribute fit_to_size],
         'Copies' => %w[place place_choice array_linear array_polar array_grid array_along_curve copy_along bake],
         'Bend the shape' => %w[ready_reshape twist taper bend bend_along_curve displace jitter]
       },

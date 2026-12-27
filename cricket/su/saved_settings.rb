@@ -44,6 +44,16 @@ module Cricket
       refresh(d)
     end
 
+    # After a change that did not come from Entity Info. SketchUp goes on showing the old values there, and the next change in
+    # Entity Info would hand all of them back and undo this one. Waits for the end of a drag.
+    def refresh_soon(d)
+      UI.stop_timer(@soon) if @soon
+      @soon = UI.start_timer(0.5, false) do
+        @soon = nil
+        refresh(d) if d.valid?
+      end
+    end
+
     # SketchUp asks for the buttons only when something is selected, so select it again.
     def refresh(d)
       sel = Host.model.selection

@@ -14,6 +14,7 @@ module Cricket
 
   def self.recent_log = @log || []
   def self.bridge = (@bridge ||= Bridge.new)
+  def self.help(page) = UI.openURL(Help.url(page, sketchup: Sketchup.version))
 
   # For development: reads every file again without restarting SketchUp.
   def self.reload
@@ -23,7 +24,7 @@ module Cricket
   end
 end
 
-%w[quick_view native_solids writer shapes picks procedure host bake editor saved_settings picture_file table_chooser cut_files film layout_sheets dimension_tool pack_window curve_window preview bridge].each { |f| require_relative "su/#{f}" }
+%w[quick_view native_solids writer shapes picks procedure host held bake editor saved_settings picture_file table_chooser cut_files film layout_sheets dimension_tool handle_tool pack_window curve_window preview bridge].each { |f| require_relative "su/#{f}" }
 
 module Cricket
   unless defined?(PROCEDURE)
@@ -52,12 +53,15 @@ module Cricket
     class UndoWatcher < Sketchup::ModelObserver
       def onTransactionCommit(model) = UI.start_timer(0, false) { Picks.follow(model) if model.valid? }
 
-      def onTransactionUndo(model)
+      def onTransactionUndo(model) = went(model, false)
+      def onTransactionRedo(model) = went(model, true)
+
+      def went(model, again)
         Host.forget(model)
         Picks.settle(model)
         Editor.undone
+        Held.pass(model, again)
       end
-      alias onTransactionRedo onTransactionUndo
     end
 
     class AppWatcher < Sketchup::AppObserver
@@ -107,8 +111,15 @@ module Cricket
       d = Host.selected_definition || (Host.all.first if Host.all.size == 1)
       d ? PackWindow.open(d) : UI.messagebox('Select one Cricket component first.')
     end
+    menu.add_item('Handles in the model') do
+      d = Host.selected_definition || (Host.all.first if Host.all.size == 1)
+      d ? HandleTool.toggle(d) : UI.messagebox('Select one Cricket component first.')
+    end
     quick = menu.add_item('Profiles off for speed') { QuickView.toggle(Host.model) }
     menu.set_validation_proc(quick) { QuickView.wanted? ? MF_CHECKED : MF_UNCHECKED }
+    menu.add_separator
+    menu.add_item('First steps') { help('first_steps') }
+    menu.add_item('Report a problem') { help('problem') }
     bar = UI::Toolbar.new('Cricket')
     bar.add_item(open_canvas)
     bar.restore
@@ -117,6 +128,7 @@ module Cricket
       next unless d
 
       m.add_item('Edit in Cricket') { Editor.open(d) }
+      m.add_item(HandleTool.on?(d) ? 'Put the handles away' : 'Handles in the model') { HandleTool.toggle(d) } if Host.handles?(d)
       m.add_item('Fabrication pack…') { PackWindow.open(d) }
       bake = m.add_submenu('Bake (plain geometry)')
       bake.add_item('Make a plain copy beside it') { Bake.ask(d) }

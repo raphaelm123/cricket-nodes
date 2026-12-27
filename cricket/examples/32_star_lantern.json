@@ -65,6 +65,13 @@
    "type": "slider",
    "label": "Richness of the stars",
    "publish": true,
+   "show_when": {
+    "node": "kind",
+    "is_not": [
+     "squares",
+     "penrose rhombs"
+    ]
+   },
    "inputs": {
     "value": 2,
     "min": 1,

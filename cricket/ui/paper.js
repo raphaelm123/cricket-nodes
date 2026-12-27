@@ -9,7 +9,13 @@
   const ask = (id) => { const p = of(id); p.waits = (p.waits || 0) + 1; H.send({ t: 'page', node: id, page: p.page }); };
 
   // A new result: the pages are old. Asked for a moment later, so dragging a slider stays quick.
-  X.stale = () => { clearTimeout(asked); asked = setTimeout(() => { if (!H.idle()) return X.stale(); for (const n of S.nodes.values()) if (n.type === 'drawing_set' && !((S.result && S.result.nodes && S.result.nodes[n.id]) || {}).later) ask(n.id); }, 150); };
+  X.stale = () => { clearTimeout(asked); asked = setTimeout(() => { if (!H.idle()) return X.stale(); for (const n of S.nodes.values()) {
+    if (n.type !== 'drawing_set') continue;
+    const later = ((S.result && S.result.nodes && S.result.nodes[n.id]) || {}).later;
+    if (later === 'gate') { Object.assign(of(n.id), { svg: null, text: 'Waiting for a Data gate that is off' }); fill(n.id); if (big && big.id === n.id) enlarge(); }
+    else if (later === 'click') { Object.assign(of(n.id), { svg: null, text: 'Made once the parts list is worked out' }); fill(n.id); if (big && big.id === n.id) enlarge(); } // never an old page
+    else if (!later) ask(n.id);
+  } }, 150); };
   X.show = (m) => {
     const p = of(m.node);
     p.waits = Math.max(0, (p.waits || 0) - 1);

@@ -6,7 +6,7 @@
 {"id": "tube", "type": "slider", "label": "Tube radius", "publish": true, "inputs": {"value": 55, "min": 20, "max": 120, "step": 5, "unit": "mm"}},
 {"id": "lift", "type": "slider", "label": "Arch height", "publish": true, "inputs": {"value": 55, "min": 20, "max": 80, "step": 5, "unit": "%"}},
 {"id": "glass", "type": "toggle", "label": "Glass", "publish": true, "inputs": {"value": true}},
-{"id": "palette", "type": "choice", "label": "Glass colours", "publish": true, "inputs": {"options": ["ocean", "sunset", "viridis", "terracotta", "greys"], "value": "ocean"}},
+{"id": "palette", "type": "choice", "label": "Glass colours", "publish": true, "show_when": {"node": "glass", "is": true}, "inputs": {"options": ["ocean", "sunset", "viridis", "terracotta", "greys"], "value": "ocean"}},
 {"id": "edge", "type": "formula", "inputs": {"formula": "x / 100", "x": "@lift"}},
 {"id": "shape", "type": "surface_from_function", "label": "Shell", "inputs": {"formula": "a * (b * (sin(180*u) + sin(180*v)) + (1 - 2*b) * sin(180*u) * sin(180*v))", "width": "@span", "depth": "@depth", "nx": 32, "ny": 32, "a": "@rise", "b": "@edge"}},
 {"id": "panes", "type": "panels", "label": "Glass panels", "inputs": {"surface": "@shape.surface", "u": "@cells", "v": "@cells", "kind": "diamonds"}},

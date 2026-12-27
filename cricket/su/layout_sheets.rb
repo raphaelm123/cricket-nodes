@@ -45,7 +45,7 @@ module Cricket
 
     # What the node wants drawn.
     def order(d, id)
-      r = Host.whole(d)
+      r = Host.for_files(d)
       raise CricketError, r.errors[id] if r&.errors&.key?(id)
 
       o = [r&.values&.dig(id, :drawing)].flatten.compact
@@ -100,7 +100,10 @@ module Cricket
       def save(files)
         g = Host.graph(@d)
         set = @want.dup
-        @low, @high = Paper.bounds(Host.state(@d).result&.parts || [])
+        r = Host.for_files(@d)
+        Draft.complete!(Draft.full(g), r) if r && (set.views.any? || set.states)
+        @full = r.parts if r && (Draft.on?(Host.state(@d).graph) || !Host.state(@d).result.up_to_date?) # the model shows less than the drawings need
+        @low, @high = Paper.bounds(r&.parts || [])
         raise CricketError, 'This recipe shows no geometry yet' if @low.nil? && (set.views.any? || set.parts.to_a.empty?)
 
         @low ||= V3::O
@@ -165,7 +168,7 @@ module Cricket
         @files[what.is_a?(Drawings::PartSheet) ? [what.object_id, rolled] : what] ||=
           case what
           when :model then plain('model') { |w| copy(w, aim - middle) }
-          when :section then plain('section') { |w| cut(w) }
+          when :section then cuts_shown { plain('section') { |w| cut(w) } }
           when Drawings::PartSheet then plain("part_#{@files.size}") { |w| part(w, what, rolled) }
           else raise CricketError, "Nothing to show for #{what.inspect}"
           end
@@ -175,12 +178,29 @@ module Cricket
 
       def copy(into, by)
         t = Geom::Transformation.new(by)
+        if @full
+          Writer.new.write(model, into, @full)
+          into.entities.transform_entities(t, into.entities.to_a)
+          raise CricketError, 'This recipe shows no geometry yet' if into.entities.length.zero?
+
+          return
+        end
         Writer.pieces(@d).each do |i|
           n = into.entities.add_instance(i.definition, t * i.transformation)
           n.material = i.material
           n.layer = i.layer
         end
         raise CricketError, 'This recipe shows no geometry yet' if into.entities.length.zero?
+      end
+
+      # LayOut follows the display settings that are saved in the file: with section cuts switched off it would show the uncut model.
+      def cuts_shown
+        o = model.rendering_options
+        was = o['DisplaySectionCuts']
+        o['DisplaySectionCuts'] = true unless was
+        yield
+      ensure
+        o['DisplaySectionCuts'] = was unless was
       end
 
       # Cut open from front to back at the asked share of the depth. The half behind the cut stays.
@@ -199,10 +219,10 @@ module Cricket
       # Every saved setting is worked out apart from the model, so the component itself does not change.
       def states(graph)
         graph.states.map do |s|
-          g = Graph.load(graph.to_h)
+          g = Graph.load(Draft.full(graph).to_h) # the pages show everything, also while the model shows a draft
           States.load(g, s['name'])
           r = Evaluator.new.run(g, Shapes.context(@d, g))
-          raise CricketError, "The settings '#{s['name']}' give an error: #{r.errors.values.first}" if r.parts.empty?
+          raise CricketError, "The settings '#{s['name']}' give an error: #{r.errors.values.first || 'nothing is shown'}" if r.parts.empty? || r.errors.any? # never a page with parts missing
 
           size = nil
           first = plain("state_#{@files.size}") do |w|

@@ -13,7 +13,8 @@ A few words first:
 Lengths are in millimetres. Ctrl + Z undoes anything.
 
 ## 1. One post
-1. In SketchUp choose **Extensions > Cricket > Cricket canvas**, then **New recipe**.
+1. In SketchUp choose **Extensions > Cricket > Cricket canvas**, then **New recipe**. No Cricket in the menu? See *Install* in the
+   [README](../README.md).
 2. Double-click the empty canvas. A search box opens. Type `box` and press Enter.
 
 ![The search box on an empty canvas](first_steps/search.png)

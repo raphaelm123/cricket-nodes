@@ -66,18 +66,37 @@ class MeshToolsTest < Minitest::Test
     assert_equal drilled.bounds.map(&:to_a).flatten.map { |v| v.round(6) }, m.bounds.map(&:to_a).flatten.map { |v| v.round(6) }
   end
 
+  # Every processor rounds the last digit in its own way, and that changes which edges go first. So the sphere is also tried
+  # with its points moved by next to nothing.
+  def nudged(mesh, seed)
+    r = Random.new(seed)
+    mesh.rebuild(mesh.verts.map { |p| p + Cricket::V3[*Array.new(3) { r.rand(-1e-11..1e-11) }] }, mesh.faces)
+  end
+
+  # How close triangle f comes to the origin. Its plane would not do: that of a long thin triangle can pass far from the triangle.
+  def closest(mesh, f)
+    a, b, c = mesh.faces[f].map { |i| mesh.verts[i] }
+    n = (b - a).cross(c - a)
+    foot = n * (a.dot(n) / n.dot(n))
+    sides = [[a, b], [b, c], [c, a]]
+    return foot.length if sides.all? { |u, v| (v - u).cross(foot - u).dot(n) >= 0 }
+
+    sides.map { |u, v| (u + ((v - u) * (-u.dot(v - u) / (v - u).dot(v - u)).clamp(0.0, 1.0))).length }.min
+  end
+
   def test_max_error
-    s = sphere
-    sizes = [0.2, 1, 5].map do |e|
-      m = node('simplify_mesh', mesh: s, keep: 0, max_error: e)
-      assert_solid m
-      # Middles of the faces are the deepest points of the new surface.
-      deepest = m.faces.each_index.map { |f| m.face_center(f).dot(m.face_normal(f)) }.min
-      assert_operator 100 - deepest, :<, e + 0.2, "max error #{e}" # 0.14 is how deep the sphere itself is
-      m.faces.size
+    [sphere, nudged(sphere, 1), nudged(sphere, 2)].each_with_index do |s, k|
+      sizes = [0.2, 1, 5].map do |e|
+        m = node('simplify_mesh', mesh: s, keep: 0, max_error: e)
+        name = "sphere #{k}, max error #{e}"
+        assert_solid m, name
+        assert_operator 100 - m.faces.each_index.map { |f| closest(m, f) }.min, :<, e + 0.2, "#{name}: too deep" # 0.14 is how deep the sphere itself is
+        assert_operator m.verts.map(&:length).max - 100, :<, e, "#{name}: sticks out"
+        m.faces.size
+      end
+      assert_equal sizes.sort.reverse, sizes
+      assert_operator sizes[0], :<, s.triangles.size
     end
-    assert_equal sizes.sort.reverse, sizes
-    assert_operator sizes[0], :<, s.triangles.size
   end
 
   def test_open_sheet_keeps_its_border

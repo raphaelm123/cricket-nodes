@@ -1,12 +1,13 @@
 {
  "name": "Rounded step stool",
- "doc": "Three steps, two sides with a hand hole, and one radius for all edges. The inner corners of the sides are rounded to match the treads. Set Edge smoothness to 1 for chamfers.",
+ "doc": "Three steps, two sides with a hand hole, and one radius for all edges. Press Export in Entity Info for the workshop files: a router cuts the boards flat, with holes for the screws, and you round the edges by hand afterwards.",
  "nodes": [
   {
    "id": "width",
    "type": "slider",
    "label": "Width",
    "publish": true,
+   "handle": true,
    "inputs": {
     "value": 560,
     "min": 300,
@@ -20,6 +21,7 @@
    "type": "slider",
    "label": "Depth",
    "publish": true,
+   "handle": true,
    "inputs": {
     "value": 660,
     "min": 450,
@@ -33,6 +35,7 @@
    "type": "slider",
    "label": "Height",
    "publish": true,
+   "handle": true,
    "inputs": {
     "value": 660,
     "min": 450,
@@ -46,6 +49,8 @@
    "type": "slider",
    "label": "Board thickness",
    "publish": true,
+   "number_box": true,
+   "handle": true,
    "inputs": {
     "value": 36,
     "min": 20,
@@ -59,6 +64,7 @@
    "type": "slider",
    "label": "Rounding radius",
    "publish": true,
+   "handle": true,
    "inputs": {
     "value": 10,
     "min": 0,
@@ -246,7 +252,7 @@
    "id": "sides",
    "type": "place",
    "inputs": {
-    "shape": "@side_r",
+    "shape": "@side_d",
     "planes": "@spot"
    }
   },
@@ -317,7 +323,7 @@
    "id": "treads",
    "type": "place",
    "inputs": {
-    "shape": "@tread_r",
+    "shape": "@tread_d",
     "planes": "@seat"
    }
   },
@@ -406,6 +412,391 @@
    }
   },
   {
+   "id": "dx",
+   "type": "formula",
+   "label": "Screws along a tread",
+   "inputs": {
+    "formula": "12 + x * a * 0.12",
+    "x": [
+     -1,
+     1,
+     -1,
+     1
+    ],
+    "a": "@depth"
+   }
+  },
+  {
+   "id": "dy",
+   "type": "formula",
+   "label": "Middle of each side",
+   "inputs": {
+    "formula": "x * (y/2 - a*1.2)",
+    "x": [
+     -1,
+     -1,
+     1,
+     1
+    ],
+    "y": "@width",
+    "a": "@board"
+   }
+  },
+  {
+   "id": "screw_t",
+   "type": "point",
+   "inputs": {
+    "x": "@dx",
+    "y": "@dy",
+    "z": "@board"
+   }
+  },
+  {
+   "id": "sx",
+   "type": "formula",
+   "label": "Screws into the rails, along",
+   "inputs": {
+    "formula": "x * a",
+    "x": [
+     0.94,
+     0.94,
+     0.5,
+     0.5
+    ],
+    "a": "@depth"
+   }
+  },
+  {
+   "id": "sz",
+   "type": "formula",
+   "label": "Screws into the rails, up",
+   "inputs": {
+    "formula": "x * a + b",
+    "x": [
+     0.5,
+     0.5,
+     0.2,
+     0.2
+    ],
+    "a": "@height",
+    "b": [
+     25,
+     65,
+     25,
+     65
+    ]
+   }
+  },
+  {
+   "id": "screw_s",
+   "type": "point",
+   "inputs": {
+    "x": "@sx",
+    "y": 0,
+    "z": "@sz"
+   }
+  },
+  {
+   "id": "screw_p",
+   "type": "plane",
+   "inputs": {
+    "origin": "@screw_s",
+    "normal": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "side_d",
+   "type": "drill",
+   "label": "Screw holes in a side",
+   "inputs": {
+    "geometry": "@side_r",
+    "planes": "@screw_p",
+    "diameter": 5,
+    "both_ways": true,
+    "sides": 16
+   }
+  },
+  {
+   "id": "tread_d",
+   "type": "drill",
+   "label": "Screw holes in a tread",
+   "inputs": {
+    "geometry": "@tread_r",
+    "planes": "@screw_t",
+    "diameter": 5,
+    "sides": 16
+   }
+  },
+  {
+   "id": "corner_r",
+   "type": "formula",
+   "label": "Radius of the corners",
+   "inputs": {
+    "formula": "min(x, a / 2)",
+    "x": "@soft",
+    "a": "@board"
+   }
+  },
+  {
+   "id": "corner_s",
+   "type": "formula",
+   "label": "One cut for a chamfer",
+   "inputs": {
+    "formula": "if(x == 1, 90, 6)",
+    "x": "@steps"
+   }
+  },
+  {
+   "id": "flat_o",
+   "type": "fillet_curve",
+   "label": "Outline with round corners",
+   "inputs": {
+    "curve": "@outline",
+    "radius": "@corner_r",
+    "step": "@corner_s"
+   }
+  },
+  {
+   "id": "hole_s",
+   "type": "circle",
+   "inputs": {
+    "plane": "@screw_p",
+    "radius": 2.5
+   }
+  },
+  {
+   "id": "flat_side",
+   "type": "perforate",
+   "label": "Side before rounding",
+   "inputs": {
+    "boundary": "@flat_o",
+    "holes": [
+     "@grip",
+     "@hole_s"
+    ],
+    "thickness": "@board",
+    "centred": true
+   }
+  },
+  {
+   "id": "flat_t",
+   "type": "rectangle",
+   "inputs": {
+    "width": "@tw",
+    "height": "@width"
+   }
+  },
+  {
+   "id": "flat_t2",
+   "type": "fillet_curve",
+   "inputs": {
+    "curve": "@flat_t",
+    "radius": "@corner_r",
+    "step": "@corner_s"
+   }
+  },
+  {
+   "id": "hole_t",
+   "type": "circle",
+   "inputs": {
+    "plane": "@screw_t0",
+    "radius": 2.5
+   }
+  },
+  {
+   "id": "screw_t0",
+   "type": "point",
+   "inputs": {
+    "x": "@dx",
+    "y": "@dy",
+    "z": 0
+   }
+  },
+  {
+   "id": "flat_tread",
+   "type": "perforate",
+   "label": "Tread before rounding",
+   "inputs": {
+    "boundary": "@flat_t2",
+    "holes": [
+     "@hole_t"
+    ],
+    "thickness": "@board"
+   }
+  },
+  {
+   "id": "flat_r",
+   "type": "rectangle",
+   "inputs": {
+    "width": "@rl",
+    "height": 90
+   }
+  },
+  {
+   "id": "flat_r2",
+   "type": "fillet_curve",
+   "inputs": {
+    "curve": "@flat_r",
+    "radius": "@corner_r",
+    "step": "@corner_s"
+   }
+  },
+  {
+   "id": "flat_rail",
+   "type": "perforate",
+   "label": "Rail before rounding",
+   "inputs": {
+    "boundary": "@flat_r2",
+    "thickness": "@board"
+   }
+  },
+  {
+   "id": "cut_sides",
+   "type": "place",
+   "inputs": {
+    "shape": "@flat_side",
+    "planes": "@spot"
+   }
+  },
+  {
+   "id": "cut_treads",
+   "type": "place",
+   "inputs": {
+    "shape": "@flat_tread",
+    "planes": "@seat"
+   }
+  },
+  {
+   "id": "cut_rails",
+   "type": "place",
+   "inputs": {
+    "shape": "@flat_rail",
+    "planes": "@rs"
+   }
+  },
+  {
+   "id": "name_sides",
+   "type": "text_with_numbers",
+   "inputs": {
+    "text": "Side, edges {a} mm",
+    "a": "@corner_r"
+   }
+  },
+  {
+   "id": "made_sides",
+   "type": "how_made",
+   "label": "How the sides are made",
+   "inputs": {
+    "parts": "@cut_sides",
+    "way": "CNC router",
+    "name": "@name_sides",
+    "material": "Birch plywood",
+    "bit": 12,
+    "drill": 8
+   }
+  },
+  {
+   "id": "name_treads",
+   "type": "text_with_numbers",
+   "inputs": {
+    "text": "Tread, edges {a} mm",
+    "a": "@corner_r"
+   }
+  },
+  {
+   "id": "made_treads",
+   "type": "how_made",
+   "label": "How the treads are made",
+   "inputs": {
+    "parts": "@cut_treads",
+    "way": "CNC router",
+    "name": "@name_treads",
+    "material": "Birch plywood",
+    "bit": 12,
+    "drill": 8
+   }
+  },
+  {
+   "id": "name_rails",
+   "type": "text_with_numbers",
+   "inputs": {
+    "text": "Rail, edges {a} mm",
+    "a": "@corner_r"
+   }
+  },
+  {
+   "id": "made_rails",
+   "type": "how_made",
+   "label": "How the rails are made",
+   "inputs": {
+    "parts": "@cut_rails",
+    "way": "CNC router",
+    "name": "@name_rails",
+    "material": "Birch plywood",
+    "bit": 12,
+    "drill": 8
+   }
+  },
+  {
+   "id": "screw_l",
+   "type": "formula",
+   "label": "Length of the screws",
+   "inputs": {
+    "formula": "round(x * 0.22) * 10",
+    "x": "@board"
+   }
+  },
+  {
+   "id": "note",
+   "type": "text_with_numbers",
+   "inputs": {
+    "text": "Cut flat, round the edges by hand. Screws 5 x {a} mm",
+    "a": "@screw_l"
+   }
+  },
+  {
+   "id": "draw",
+   "type": "part_drawings",
+   "label": "Part drawings",
+   "inputs": {
+    "made": [
+     "@made_sides",
+     "@made_treads",
+     "@made_rails"
+    ]
+   }
+  },
+  {
+   "id": "sheet",
+   "type": "drawing_set",
+   "label": "Drawings",
+   "inputs": {
+    "title": "Rounded step stool",
+    "project": "@note",
+    "parts": "@draw.drawings",
+    "table": "@draw.table"
+   }
+  },
+  {
+   "id": "save",
+   "type": "export",
+   "label": "Export",
+   "inputs": {
+    "made": [
+     "@made_sides",
+     "@made_treads",
+     "@made_rails"
+    ],
+    "drawings": "@sheet",
+    "name": "Rounded step stool",
+    "numbers": false
+   }
+  },
+  {
    "id": "o1",
    "type": "output",
    "inputs": {
@@ -431,6 +822,62 @@
     "name": "Rails",
     "material": "#b9824f"
    }
+  }
+ ],
+ "groups": [
+  {
+   "title": "Screw holes",
+   "nodes": [
+    "dx",
+    "dy",
+    "screw_t",
+    "sx",
+    "sz",
+    "screw_s",
+    "screw_p",
+    "side_d",
+    "tread_d"
+   ],
+   "color": "#b9824f"
+  },
+  {
+   "title": "Flat boards for the router",
+   "nodes": [
+    "corner_r",
+    "corner_s",
+    "flat_o",
+    "hole_s",
+    "flat_side",
+    "flat_t",
+    "flat_t2",
+    "hole_t",
+    "screw_t0",
+    "flat_tread",
+    "flat_r",
+    "flat_r2",
+    "flat_rail",
+    "cut_sides",
+    "cut_treads",
+    "cut_rails"
+   ],
+   "color": "#5b7fb5"
+  },
+  {
+   "title": "Workshop files",
+   "nodes": [
+    "name_sides",
+    "made_sides",
+    "name_treads",
+    "made_treads",
+    "name_rails",
+    "made_rails",
+    "screw_l",
+    "note",
+    "draw",
+    "sheet",
+    "save"
+   ],
+   "color": "#3a8f8a"
   }
  ]
 }

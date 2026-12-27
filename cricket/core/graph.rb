@@ -19,8 +19,10 @@ module Cricket
     ID = /\A[A-Za-z][A-Za-z0-9_]*\z/
 
     # quiet: its wires are not drawn. off: the node passes on what it gets. draft: 'keep' or 'skip', see Draft.
-    # lists: what its inputs and outputs do to their lists, see PortLists.
-    Node = Struct.new(:id, :type, :label, :inputs, :pos, :publish, :note, :off, :draft, :quiet, :lists, keyword_init: true) do
+    # lists: what its inputs and outputs do to their lists, see PortLists. show_when: when Entity Info shows it, see Conditions.
+    # number_box: a slider that Entity Info shows as a box to type in, see SliderInfo.
+    # handle: whether and where a slider has a handle in the model, see Handles.
+    Node = Struct.new(:id, :type, :label, :inputs, :pos, :publish, :note, :off, :draft, :quiet, :lists, :show_when, :number_box, :handle, keyword_init: true) do
       attr_writer :spec # for nodes made of other nodes, whose definition is in the recipe
 
       def spec = @spec || Registry[type]
@@ -33,6 +35,9 @@ module Cricket
         h = { 'id' => id, 'type' => type }
         h['label'] = label if label && !label.empty?
         h['publish'] = true if publish
+        h['show_when'] = show_when if show_when
+        h['number_box'] = true if number_box
+        h['handle'] = handle if handle
         h['off'] = true if off
         h['draft'] = draft if draft
         h['quiet'] = true if quiet
@@ -157,7 +162,8 @@ module Cricket
       raise CricketError, "The id '#{id}' is used twice" if @nodes[id]
 
       n = Node.new(id: id, type: type, label: h['label']&.to_s, inputs: {}, pos: h['pos'], note: h['note'],
-                   publish: h['publish'] ? true : false, off: h['off'] ? true : nil, draft: h['draft'], quiet: h['quiet'] ? true : nil, lists: PortLists.read(h['lists'], spec, id, loose: true))
+                   publish: h['publish'] ? true : false, off: h['off'] ? true : nil, draft: h['draft'], quiet: h['quiet'] ? true : nil, lists: PortLists.read(h['lists'], spec, id, loose: true), show_when: h['show_when'],
+                   number_box: h['number_box'] && type == 'slider' ? true : nil, handle: (Handles.read(h['handle']) if type == 'slider'))
       n.spec = spec if type.start_with?(Blocks::PREFIX)
       raise CricketError, "#{id}: only Controls nodes can be published" if n.publish && !spec.is_control
       check_ways(n)
@@ -202,6 +208,8 @@ module Cricket
     #   {"op":"make_node","ids":["a","b"],"name":"Bolt","doc":..}   packs nodes into one of your own    {"op":"unpack","id":"bolt"}
     #   {"op":"write_node","name":"Zigzag","code":..,"inputs":[{"name":"n","type":"int","default":5}],"outputs":[..],"values":{..}}   a node written in Ruby, see Script
     #   {"op":"draft","on":true}   "set" also takes "off":true and "draft":"keep"|"skip"|null
+    #   "set" also takes "show_when":{"node":"roof","is":true}|null, see Conditions, and for a slider "number_box":true, see SliderInfo,
+    #   and "handle":true|null, see Handles
     #   {"op":"recipe","name":..,"doc":..,"groups":[..]}
     def edit(ops)
       g = dup
@@ -221,6 +229,7 @@ module Cricket
         @nodes.delete(op['id'])
         @nodes.each_value { |n| n.wires.each { |k, v| unlink(n, k, v) { |r| Graph.split(r).first == op['id'] } } }
         @groups.each { |gr| gr['nodes']&.delete(op['id']) }
+        Conditions.tidy(self)
       when 'set'
         n = fetch(op['id'])
         set_inputs(n, op['inputs'] || {})
@@ -235,6 +244,19 @@ module Cricket
         if op.key?('publish')
           raise CricketError, "#{n.id}: only Controls nodes can be published" if op['publish'] && !n.spec.is_control
           n.publish = op['publish'] ? true : false
+        end
+        if op.key?('show_when')
+          n.show_when = op['show_when']
+          bad = Conditions.trouble(self, n) and raise CricketError, "#{n.id}: #{bad}"
+        end
+        if op.key?('number_box')
+          raise CricketError, "#{n.id}: only a slider can be a number box in Entity Info" if op['number_box'] && n.type != 'slider'
+          n.number_box = op['number_box'] ? true : nil
+        end
+        if op.key?('handle')
+          raise CricketError, "#{n.id}: only a slider can have a handle in the model" if op['handle'] && n.type != 'slider'
+          raise CricketError, "#{n.id}: handle is true or null. Somebody places it on a point by clicking in SketchUp" unless !op['handle'] || Handles.read(op['handle'])
+          n.handle = op['handle'] || nil
         end
       when 'connect'
         id, port = Graph.split(op['to'])
@@ -278,12 +300,14 @@ module Cricket
       end
       @groups.each { |gr| gr['nodes']&.map! { |x| x == id ? new_id : x } }
       @states.each { |s| s['values'] = s['values'].transform_keys { |k| k == id ? new_id : k } }
+      Conditions.rename(self, id, new_id)
     end
 
     # ---- checking ------------------------------------------------------
 
     # => [{ node:, message: }]
-    def problems
+    # links: sources, when the caller has them already.
+    def problems(links = nil)
       out = []
       @nodes.each_value do |n|
         n.wires.each do |k, v|
@@ -303,26 +327,42 @@ module Cricket
           out << { node: n.id, message: "#{p.label.downcase == p.name.to_s.tr('_', ' ') ? p.name : "#{p.label} (#{p.name})"} needs a value or a wire" } if p.required && !n.inputs.key?(p.name.to_s)
         end
       end
-      order
+      order(links) unless links == false # false: the caller asks for the order itself
       out
     rescue CricketError => e
       out << { node: nil, message: e.message }
     end
 
+    # Which nodes each node takes something from.
+    def links = @nodes.transform_values(&:sources)
+
     # Dependency order.
-    def order
+    def order(links = nil)
+      links ||= self.links
       state = {}
       list = []
-      visit = lambda do |id, trail|
-        return if state[id] == :done || !@nodes[id]
-        raise CricketError, "The nodes form a loop: #{(trail.drop_while { |t| t != id } + [id]).join(' > ')}" if state[id] == :open
+      @nodes.each_key do |first|
+        next if state[first]
 
-        state[id] = :open
-        @nodes[id].sources.each { |s| visit.(s, trail + [id]) }
-        state[id] = :done
-        list << id
+        state[first] = :open
+        trail = [[first, links[first], 0]] # not a method that calls itself: a long chain would be too deep for that
+        until trail.empty?
+          id, all, k = trail.last
+          if k == all.size
+            state[id] = :done
+            list << id
+            trail.pop
+            next
+          end
+          trail.last[2] += 1
+          s = all[k]
+          next if state[s] == :done || !@nodes[s]
+          raise CricketError, "The nodes form a loop: #{(trail.map(&:first).drop_while { |t| t != s } + [s]).join(' > ')}" if state[s] == :open
+
+          state[s] = :open
+          trail << [s, links[s], 0]
+        end
       end
-      @nodes.each_key { |id| visit.(id, []) }
       list
     end
 

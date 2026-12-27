@@ -207,6 +207,9 @@ module Cricket
       end
 
       def cut_axis(verts, faces, axis, n, range, most, rim, shared)
+        # Every line across a face makes one more piece, so this is known before the work begins.
+        raise CricketError, 'This makes too many pieces. Use a lower detail or a simpler shape' if faces.sum { |f,| lines(verts, f, axis, n, range).size } > most
+
         out = []
         faces.each do |f, from|
           rest = f

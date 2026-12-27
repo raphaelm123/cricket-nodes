@@ -32,15 +32,5 @@ module Cricket
       node.inputs['data'] = TableFile.read(File.binread(path), File.basename(path))
       node.inputs['name'] = File.basename(path)
     end
-
-    # Claude sees "(kept ...)" in place of a long table, so a recipe that comes back like that keeps what was there.
-    def keep(old, graph)
-      nodes(graph).each do |n|
-        next unless n.inputs['data'].is_a?(String) && n.inputs['data'].start_with?('(kept')
-
-        was = old[n.id]&.inputs&.fetch('data', nil)
-        was ? n.inputs['data'] = was : n.inputs.delete('data')
-      end
-    end
   end
 end

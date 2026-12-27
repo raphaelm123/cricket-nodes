@@ -59,6 +59,7 @@ module Cricket
         return [toast('That component no longer exists')] unless @docs[msg['ref']]
 
         @ref = msg['ref']
+        @evaluator.kept.clear # it belongs to another recipe
         [graph_message, result, components]
       when 'graph'
         @ref ||= next_ref
@@ -69,12 +70,14 @@ module Cricket
 
         set(msg)
         [result]
+      when 'work_out' then [result(all: true)]
       when 'inspect' then inspect_values(msg)
-      when 'preview', 'zoom', 'bake' then []
+      when 'preview', 'zoom', 'bake', 'peek' then []
       when 'tags' then [{ t: 'tags', node: msg['node'], items: %w[Walls Posts Untagged] }]
       when 'cut', 'sheets', 'save_pack', 'film' then [toast('Files are saved inside SketchUp only')]
       when 'pick', 'dimension' then [toast('Picking works inside SketchUp only')]
       when 'export', 'import' then [toast('Files are handled by the browser here')]
+      when 'help' then [toast("SketchUp opens #{Help.url(msg['page'], sketchup: '27.0.0')}", 'info')]
       else commands(msg)
       end
     rescue CricketError => e
@@ -103,7 +106,7 @@ module Cricket
         png = file.sub(/json\z/, 'png')
         { id: id, name: h['name'] || id, doc: h['doc'] }.merge(File.exist?(png) ? { image: "/examples/#{id}.png" } : {})
       end
-      { t: 'init', nodes: Registry.specs, categories: Registry::CATEGORIES, examples: list, library: Library.all, scripts: Script.shelf, version: VERSION, host: 'dev' }
+      { t: 'init', nodes: Registry.specs, categories: Registry::CATEGORIES, examples: list, library: Library.all, scripts: Script.shelf, version: VERSION, host: 'dev', compiled: Compiled.on? || Compiled.reason }
     end
 
     def components
@@ -113,6 +116,7 @@ module Cricket
     def open_doc(data)
       @ref = next_ref
       @docs[@ref] = data
+      @evaluator.kept.clear
       [graph_message, result, components]
     end
 
@@ -139,13 +143,13 @@ module Cricket
       [Graph.load(data.merge('nodes' => nodes)), lost]
     end
 
-    def run
+    def run(all: false)
       graph, lost = sound(doc)
-      [graph, @evaluator.run(graph), lost]
+      [graph, @evaluator.run(graph, later: all ? false : :click, hold: true), lost]
     end
 
-    def result
-      graph, res, lost = run
+    def result(all: false)
+      graph, res, lost = run(all: all)
       report = Report.build(graph, res, stats: stats(res.parts))
       lost.each { |id, text| report[:nodes][id] = { ms: 0, error: text } }
       report[:ok] = false if lost.any?
@@ -171,9 +175,10 @@ module Cricket
     def inspect_values(msg)
       return [] unless doc
 
-      graph, res, = run
-      value = res.values.dig(msg['node'], msg['port'].to_s.to_sym)
+      graph, res, = run(all: true)
       return [] if graph[msg['node']].nil?
+
+      value = @evaluator.values_of(msg['node'], res, graph) { Context.new }&.dig(msg['port'].to_s.to_sym)
 
       value = value.geometry if value.is_a?(Part)
       s = Evaluator.summary(value, sample: (msg['limit'] || 100).to_i.clamp(1, 5000))

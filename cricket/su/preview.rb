@@ -163,4 +163,70 @@ module Cricket
       end
     end
   end
+
+  # Boxes where parts will be, while a slider of a slow recipe is dragged.
+  class PeekOverlay < Sketchup::Overlay
+    def initialize = super('cricket.peek', 'Cricket while dragging')
+
+    attr_accessor :lines
+
+    def draw(view)
+      return if @lines.nil? || @lines.empty?
+
+      view.line_width = 2
+      view.line_stipple = '-'
+      view.drawing_color = Sketchup::Color.new(255, 98, 0)
+      view.draw(GL_LINES, @lines)
+    end
+
+    def getExtents = Geom::BoundingBox.new.tap { |b| @lines&.each { |p| b.add(p) } }
+  end
+
+  module Peek
+    MANY = 1500 # boxes; a part of more copies gets one box around all of them
+
+    module_function
+
+    def show(definition, parts, before)
+      same = before.flat_map(&:geometry).to_h { |g| [g.object_id, true] }
+      i = definition.instances.first or return
+      lines = parts.flat_map do |p|
+        fresh = p.geometry.reject { |g| same[g.object_id] }
+        (fresh.size > MANY ? [fresh] : fresh.map { |g| [g] }).flat_map { |list| edges(list, i.transformation) }
+      end
+      o = overlay or return
+      o.lines = lines
+      definition.model.active_view.invalidate
+    end
+
+    def edges(geometry, tr)
+      low, high = Paper.bounds([Part.new(name: '', geometry: geometry)])
+      return [] unless low
+
+      l = low.to_a
+      h = high.to_a
+      at = ->(k) { Geom::Point3d.new(*3.times.map { |a| (k[a].zero? ? l[a] : h[a]) / 25.4 }).transform(tr) }
+      (0..7).flat_map { |k| 3.times.filter_map { |a| [at.(k), at.(k | (1 << a))] if k[a].zero? } }.flatten
+    end
+
+    def clear
+      return if @overlay.nil? || !@overlay.valid? || @overlay.lines.to_a.empty?
+
+      @overlay.lines = []
+      Sketchup.active_model.active_view.invalidate
+    end
+
+    def overlay
+      m = Sketchup.active_model or return
+      return @overlay if @overlay&.valid? && @model == m
+
+      @overlay = PeekOverlay.new
+      m.overlays.add(@overlay)
+      @overlay.enabled = true
+      @model = m
+      @overlay
+    rescue ArgumentError
+      @overlay = m.overlays.find { |x| x.overlay_id == 'cricket.peek' }
+    end
+  end
 end

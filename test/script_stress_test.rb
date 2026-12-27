@@ -69,7 +69,14 @@ class ScriptStressTest < Minitest::Test
   end
 
   def test_a_script_that_fills_the_memory_is_stopped
-    skip unless Guard.used.positive?
+    skip 'SketchUp does not run on Linux' if RUBY_PLATFORM.include?('linux')
+    # Not a wrong number from somewhere else in what the system tells: it grows by what is taken.
+    before = Guard.used
+    assert_includes 5_000_000..20_000_000_000, before
+    kept = 'x' * 300_000_000
+    assert_in_delta 300_000_000, Guard.used - before, 60_000_000
+    assert_equal 300_000_000, kept.size
+    kept = nil
     out, why = Guard.run(20, memory: 200 * (1024**2)) { a = []; loop { a << ('x' * 1_000_000) } }
     assert_nil out
     assert_equal :memory, why

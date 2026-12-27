@@ -101,10 +101,12 @@ Page -> host (`t` is the kind):
 | inspect | node, port, limit: ask for more values |
 | zoom | frame the component in SketchUp |
 | export / import | graph as file; host shows the file dialog |
+| help `{page}` | host opens a page of `core/help.rb` in the browser: `first_steps` or `problem` |
 | pick / picked | node, mode, index: use the SketchUp selection, or select what was picked |
 | page | node, page: one page of a Drawing sheet as a picture |
 | sheets / cut / save_pack | node: save LayOut or PDF, a cutting file, or everything; the host asks where |
 | dimension | node: click two points in the model |
+| handles / place_handle | - / node: show the handles in the model, or click the point for the handle of one slider |
 | script | graph, node, script {name, inputs, outputs, code}: write a Ruby node. Only this message gives a script leave to run |
 | bake | replace: turn the component, or a copy, into ordinary geometry |
 
@@ -116,8 +118,9 @@ Host -> page:
 | init | nodes: [node specs], categories: [names], examples: [{id, name, doc}], version, host: "sketchup" or "dev" |
 | graph | graph, ref, rev, origin: "open", "mcp", "undo" - replace what is shown |
 | values | values: {node: value}, origin: controls moved in Entity Info |
-| result | rev + core/report.rb output: ok, ms, error, nodes{id: {ms, error, warning, later (a workshop node that waits until nothing changes), outputs{port: {type, depth, count, shape, sample}}}}, parts, stats |
+| result | rev + core/report.rb output: ok, ms, error, nodes{id: {ms, error, warning, later (true: a workshop node that waits until nothing changes, 'click': until somebody asks, 'gate': a Data gate is off), idle (nothing needs it now), outputs{port: {type, depth, count, shape, sample}}}}, parts, stats |
 | tags | node, items: [names] |
+| dragged | node, inputs: {value, min, max}: a handle was dragged in the model |
 | values_of | node, port, items: [text], total |
 | components | items: [{ref, name, recipe, active}] |
 | page | node, names, page, svg, text |
@@ -158,6 +161,29 @@ TCP on 127.0.0.1, one JSON per line. Request `{id, token, method, params}`; repl
 A node may have `"lists": { "in.points": ["flatten"], "out.mesh": ["reverse", "graft"] }`. Ways: reverse, simplify, flatten, graft; they work
 in that order, and flatten beats graft. See `core/port_lists.rb`. The op `set` takes the whole object, or null. A port that no longer exists is
 left out when a recipe is opened. An own node made of nodes keeps its switches as long as it is packed; unpacking asks to take them off first.
+
+## Controls that come and go (0.9.5)
+A node may have `"show_when": { "node": "roof", "is": true }`; the ways are is, is_not, above and below. `core/conditions.rb` decides for SketchUp
+(`get_widget_states` in `su/procedure.rb`) and `M.rule` and `M.hidden` in `ui/model.js` for the canvas; `test/fixtures/conditions.json` holds the
+cases for both. The op `set` takes the whole object, or null, and refuses a wrong one; opening a recipe never does. SketchUp asks again after a
+change in Entity Info but not after one from code, so `Host.replace` and `Host.restyle` select the component again when something appears or goes.
+
+## A slider as a box to type in (0.9.6)
+A slider may have `"number_box": true`. `core/slider_info.rb` makes the control for SketchUp, both the slider and the box, and `M.tooFine` in
+`ui/model.js` knows when a box is impossible. A length typed past `max` takes `max` along (`SliderInfo.widen`, `M.widen`). The op `set` takes true or false and refuses it for other nodes; opening a recipe leaves it out there.
+Seen in SketchUp 27.0.300: the box always shows two decimals and rounds what is typed, passes nothing on that is outside its range, and rebuilds
+after every digit that gives a valid number. Without a `maxValue` it stops at 99.99 and shows, and hands back, wrong values. A box for whole numbers ignores a decimal point, so `17.5` becomes `175` or `17`; that is why a value
+with a unit always gets the box with decimals.
+
+## Handles in the model (0.9.7)
+A slider may have `"handle": true`, or a hash with the point that somebody clicked (`Finder#link`). Nothing means no handle. The op `set` takes true,
+null or that hash and refuses it for other nodes; opening a recipe leaves a wrong one out.
+`core/handles.rb` finds the places without SketchUp: it works the recipe out with a slightly different value, and once more with a larger change to see
+whether what moves goes on evenly. `Handle#kind` is `:side` (an outer side), `:point` (goes along a line) or `:bend` (has a `path` of value and place).
+After a change `Finder#renew` moves them along without a new search. `PATIENCE` is the longest it may take to work the recipe out once.
+`su/handle_tool.rb` draws and drags them. SketchUp gives clicks only to the active tool, so this is one, and it looks for one handle per timer tick. A drag
+is one undo step (`Host.replace(join: true)`). When the last rebuild took longer than `LIVE`, an outline moves and the shape follows when the mouse rests.
+`HandleSpotTool` is `DimensionTool` with one click and the points that move.
 
 ## Scripts (0.8)
 `init` and `library` carry `scripts: { examples, mine }`. `save_script` with `script` and perhaps `replace` answers `script_kept`,

@@ -1,5 +1,6 @@
 // Drives the real canvas in a hidden browser against the dev server:  node test/ui_check.mjs [folder for screenshots]
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { open, sleep } from './ui_check.cdp.mjs';
 
@@ -431,6 +432,65 @@ await check('group, rename, move the group', async () => {
   await shot('group');
 });
 
+await check('collapse a group, move it, open it again', async () => {
+  const data = () => p.eval('JSON.stringify(CK.M.data())').then(JSON.parse);
+  const plain = (g) => JSON.stringify(g.nodes.map(({ pos, ...n }) => n));
+  const before = await data(), box = '.group:last-child', wires = await p.eval("document.querySelectorAll('#wires > g').length");
+  await p.click(...(await p.at(box + ' .fold')));
+  await settle();
+  const shut = await data();
+  assert.equal(shut.groups.at(-1).collapsed, true);
+  assert.deepEqual(shut.nodes, before.nodes, 'the recipe itself is the same');
+  assert.equal(await p.eval("document.querySelectorAll('.node[data-id=style], .node[data-id=rail], .node[data-id=wood]').length"), 0);
+  assert.match(await p.eval(`document.querySelector('${box} small').textContent`), /^3 nodes/);
+  assert.ok(await p.eval("document.querySelectorAll('#wires > g').length") <= wires);
+  // every wire that is drawn ends on something that is on the page
+  assert.ok(await p.eval("[...CK.V.wires.values()].every((x) => x.w.lost || (x.d && !x.d.includes('NaN')))"));
+  await shot('group_shut');
+  const h = await p.at(box + ' .gtitle');
+  await p.drag(h, [h[0] + 40, h[1] + 24]);
+  await settle();
+  const moved = await data(), by = (id) => { const a = before.nodes.find((n) => n.id === id).pos, b = moved.nodes.find((n) => n.id === id).pos; return [b[0] - a[0], b[1] - a[1]]; };
+  assert.notDeepEqual(by('rail'), [0, 0]);
+  assert.deepEqual(by('rail'), by('style'));
+  assert.equal(plain(moved), plain(before));
+  await p.eval("CK.V.reveal('rail')"); // going to a hidden node opens its group
+  await settle(); await sleep(300);
+  const open = await data();
+  assert.equal(open.groups.at(-1).collapsed, undefined);
+  assert.ok(await p.eval("!!document.querySelector('.node[data-id=rail] .port')"));
+  assert.deepEqual(open.nodes, moved.nodes);
+  await p.key('z', { ctrl: true }); await p.key('z', { ctrl: true }); await p.key('z', { ctrl: true });
+  await settle();
+  assert.deepEqual(await data(), before);
+});
+
+await check('every group collapsed: an overview that is saved, and the old places come back', async () => {
+  const kept = await p.eval('JSON.stringify(CK.M.data())');
+  await p.eval("CK.M.load({ name: 'Three', nodes: ['a','b','c','d','e','f'].map((id, i) => ({ id, type: i ? 'formula' : 'slider', pos: [i * 3000, i * 900], inputs: i ? { formula: 'x + 1', x: { from: 'abcdef'[i - 1] + (i > 1 ? '.result' : '.value') } } : { value: 3 } })), groups: [['One','a','b'],['Two','c','d'],['Three','e','f']].map(([title, ...nodes]) => ({ title, nodes })) }, { keep: true }); CK.V.sync(); CK.M.rebase()");
+  const pos = () => p.eval('JSON.stringify(CK.M.data().nodes)');
+  const was = await pos();
+  await p.eval('CK.V.fold(CK.S.groups, true)');
+  await settle(); await sleep(300);
+  assert.equal(await p.eval("document.querySelectorAll('.node').length"), 0);
+  assert.equal(await p.eval("document.querySelectorAll('.group.shut').length"), 3);
+  assert.equal(await p.eval("document.querySelectorAll('#wires > g').length"), 2);
+  assert.equal(await pos(), was);
+  const at = JSON.parse(await p.eval('JSON.stringify(CK.S.groups.map((g) => g.at))'));
+  assert.ok(Math.max(...at.map((q) => q[0])) < 1200, 'the boxes are close together');
+  await shot('groups_overview');
+  await p.eval('CK.M.load(JSON.parse(JSON.stringify(CK.M.data())), { keep: true }); CK.V.sync()'); // saved and opened again
+  assert.equal(await p.eval("document.querySelectorAll('.group.shut').length"), 3);
+  assert.deepEqual(JSON.parse(await p.eval('JSON.stringify(CK.S.groups.map((g) => g.at))')), at);
+  await p.eval('CK.V.fold([CK.S.groups[1]], false)');
+  assert.equal(await p.eval("document.querySelectorAll('.node').length"), 2);
+  await p.eval('CK.V.fold(CK.S.groups, false)');
+  assert.equal(await pos(), was);
+  assert.equal(await p.eval("CK.M.data().groups.some((g) => g.collapsed)"), false);
+  await p.eval(`CK.M.load(${kept}, { keep: true }); CK.V.sync(); CK.M.rebase(); CK.V.fit(null, true)`);
+  await settle();
+});
+
 await check('edit the drawn curve', async () => {
   const c = JSON.parse(await p.eval("JSON.stringify(document.querySelector('.node[data-id=swell] .curve').getBoundingClientRect())"));
   const n = (await node('swell')).inputs.points.length;
@@ -496,6 +556,179 @@ await check('keyboard only: go to a node, edit it, open help', async () => {
   await shot('help');
   await p.key('Escape');
   assert.equal(await p.eval("!!document.querySelector('.help')"), false);
+});
+
+await check('first steps and the form for a problem are one click away', async () => {
+  const opens = async (want) => { await p.until(`[...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('${want}'))`, want); };
+  await p.go('?theme=light');
+  await p.eval("[...document.querySelectorAll('.start-do button')].find((b) => b.textContent === 'First steps').click()");
+  await opens('docs/FIRST_STEPS.md');
+  await fresh('numbers');
+  await p.eval('CK.V.stage.focus()');
+  await p.key('?');
+  assert.deepEqual(await p.eval("JSON.stringify([...document.querySelectorAll('.help-go button')].map((b) => b.textContent))").then(JSON.parse), ['First steps', 'Report a problem']);
+  await p.eval("document.querySelectorAll('.help-go button')[1].click()");
+  await opens('issues/new?template=problem.yml');
+});
+
+await check('conditions: the canvas decides the same as SketchUp', async () => {
+  const all = JSON.parse(readFileSync(new URL('./fixtures/conditions.json', import.meta.url), 'utf8'));
+  await fresh();
+  for (const c of all.cases) {
+    const nodes = structuredClone([...all.nodes, ...(c.extra || [])]);
+    nodes.forEach((n) => { if (n.id in c.when) n.show_when = c.when[n.id]; if (n.id in c.values) n.inputs.value = c.values[n.id]; });
+    const r = JSON.parse(await p.eval(`(() => { CK.M.load({ name: 'T', nodes: ${JSON.stringify(nodes)} }, { keep: true }); return JSON.stringify({ hidden: [...CK.S.nodes.values()].filter(CK.M.hidden).map((n) => n.id).sort(), text: CK.M.ruleText(CK.S.nodes.get('x')) }); })()`));
+    assert.deepEqual(r.hidden, c.hidden.slice().sort(), c.name);
+    if (c.text != null) assert.equal(r.text, c.text, c.name);
+  }
+});
+
+await check('conditions: show a control only when another one is on', async () => {
+  await fresh();
+  const load = "CK.M.load({ name: 'When', nodes: [{ id: 'roof', type: 'toggle', label: 'Roof', publish: true, inputs: {} }, { id: 'kind', type: 'choice', label: 'Facade', publish: true, inputs: { options: ['Glass', 'Fins', 'None'], value: 'Glass' } }, { id: 'cover', type: 'slider', label: 'Roof cover', publish: true, inputs: { value: 40 } }, { id: 'plain', type: 'slider', inputs: {} }, { id: 'save', type: 'export', inputs: {} }] }, { keep: true }); CK.V.placeMissing(); CK.V.sync(); CK.V.fit()";
+  const still = async (id) => { let a, b = await p.at(`.node[data-id="${id}"] .title`); do { a = b; await sleep(120); b = await p.at(`.node[data-id="${id}"] .title`); } while (String(a) !== String(b)); return b; };
+  const menu = async (id) => { await p.eval('CK.closePop()'); await p.click(...(await still(id)), 'right'); await sleep(100); };
+  const entry = "[...document.querySelectorAll('.menu button')].find((b) => b.textContent.includes('Show only when'))";
+  await p.eval(load);
+  await settle(); await sleep(400);
+  await menu('plain');
+  assert.equal(await p.eval(`!!${entry}`), false, 'not for a control that is not in Entity Info');
+  await menu('cover');
+  await p.eval(`${entry}.click()`);
+  await sleep(100);
+  await shot('when');
+  assert.deepEqual(await p.eval("JSON.stringify([...document.querySelector('.when-pop select').options].map((o) => o.textContent))").then(JSON.parse), ['Roof', 'Facade', 'Number slider (not in Entity Info)']);
+  await p.eval("document.querySelector('.when-do button').click()");
+  await settle();
+  assert.deepEqual((await node('cover')).show_when, { node: 'roof', is: true });
+  assert.equal(await p.eval("JSON.stringify(CK.H.log.filter((m) => m.t === 'graph').pop().cosmetic)"), 'true', 'nothing is worked out again');
+  const flag = () => p.eval("document.querySelector('.node[data-id=\"cover\"] .flag.when').className + '|' + document.querySelector('.node[data-id=\"cover\"] .flag.when').dataset.tip");
+  assert.equal(await flag(), "flag when|In SketchUp's Entity Info only when Roof is on");
+  await p.eval("document.querySelector('.node[data-id=\"roof\"] .switch').click()");
+  await settle();
+  assert.match(await flag(), /^flag when away\|.*Not shown now$/);
+  assert.equal((await node('cover')).inputs.value, 40, 'it keeps its value');
+  await p.eval("CK.I.open(true); CK.V.select(['cover'])");
+  await sleep(300);
+  await shot('when-hidden');
+  assert.match(await p.eval("document.querySelector('.when-row').textContent"), /Only when Roof is on.*Not shown now/);
+  // The same switch flipped in SketchUp's Entity Info: the canvas hears of it and the mark and the panel follow.
+  await p.eval("CK.H.receive({ t: 'values', values: { roof: true, cover: 40 }, origin: 'controls' })");
+  await sleep(150);
+  assert.match(await flag(), /^flag when\|.*Roof is on$/);
+  assert.match(await p.eval("document.querySelector('.when-row').textContent"), /Shown now/);
+  await p.eval('CK.V.select([])');
+  await sleep(100);
+  const line = () => p.eval("[...document.querySelectorAll('#inspector .plain li')].map((l) => l.textContent).find((t) => t.startsWith('Roof cover'))");
+  assert.equal(await line(), 'Roof coveronly when Roof is on');
+  await p.eval("CK.H.receive({ t: 'values', values: { roof: false }, origin: 'controls' })");
+  await sleep(150);
+  assert.equal(await line(), 'Roof coveronly when Roof is on, not shown now');
+  // Several choices, for a button.
+  await menu('save');
+  await p.eval(`${entry}.click()`);
+  await p.eval("(() => { const s = document.querySelector('.when-pop select'); s.value = 'kind'; s.dispatchEvent(new Event('change')); })()");
+  await p.eval("document.querySelectorAll('.when-list input')[1].click()");
+  await shot('when-choice');
+  await p.eval("document.querySelector('.when-do button').click()");
+  await settle();
+  assert.deepEqual((await node('save')).show_when, { node: 'kind', is: ['Glass', 'Fins'] });
+  // A copy of both looks at the copy of the switch; a copy of one still looks at the same switch.
+  const copied = JSON.parse(await p.eval("(() => { const r = CK.M.paste(CK.M.copy(['roof', 'cover']), null, [30, 30]); return JSON.stringify(r.ids.map((id) => CK.S.nodes.get(id))); })()"));
+  assert.equal(copied.find((n) => n.type === 'slider').show_when.node, copied.find((n) => n.type === 'toggle').id);
+  assert.equal(JSON.parse(await p.eval("JSON.stringify(CK.S.nodes.get(CK.M.paste(CK.M.copy(['cover']), null, [60, 60]).ids[0]).show_when)")).node, 'roof');
+  // Without the switch it is always shown again, and undo brings the condition back.
+  await p.eval(load);
+  await p.eval("CK.S.nodes.get('cover').show_when = { node: 'roof', is: true }; CK.M.commit(); CK.V.select(['roof']); CK.C.remove()");
+  await settle();
+  assert.equal((await node('cover')).show_when, undefined);
+  await p.eval('CK.C.undo()');
+  await settle();
+  assert.deepEqual((await node('cover')).show_when, { node: 'roof', is: true });
+  await p.eval("CK.C.always('cover')");
+  await settle();
+  assert.equal((await node('cover')).show_when, undefined);
+});
+
+await check('a slider has a handle in the model only when it is switched on', async () => {
+  await fresh();
+  await p.eval("CK.M.load({ name: 'Handles', nodes: [{ id: 'wide', type: 'slider', label: 'Wide', publish: true, inputs: { value: 600, min: 100, max: 900, step: 10, unit: 'mm' } }, { id: 'on', type: 'toggle', inputs: {} }] }, { keep: true }); CK.I.open(true); CK.V.select(['on'])");
+  await settle(); await sleep(200);
+  const row = () => p.eval("[...document.querySelectorAll('.handle-row, .handle-place')].map((e) => e.textContent).join('|')");
+  assert.equal(await row(), '', 'only for a slider');
+  await p.eval("CK.V.select(['wide'])");
+  await sleep(200);
+  assert.equal(await row(), 'Handle in the modelDrag it in SketchUp itself');
+  assert.equal(await p.eval("CK.M.data().nodes.find((n) => n.id === 'wide').handle"), undefined);
+  await p.eval("document.querySelector('.handle-row .switch').click()");
+  await settle(); await sleep(200);
+  assert.equal(await p.eval("CK.M.data().nodes.find((n) => n.id === 'wide').handle"), true, 'it goes to SketchUp');
+  assert.equal(await p.eval("JSON.stringify(CK.H.log.filter((m) => m.t === 'graph').pop().cosmetic)"), 'true', 'nothing is worked out again');
+  assert.equal(await row(), 'Handle in the modelCricket finds the place|Choose the point yourself');
+  await shot('handle');
+  await p.eval("document.querySelector('.handle-place button').click()");
+  assert.deepEqual(JSON.parse(await p.eval("JSON.stringify([CK.H.log.filter((m) => m.t === 'place_handle').pop(), CK.S.ref])")).flatMap((m) => (m.t ? [m.t, m.node, m.ref] : [m])).slice(0, 2), ['place_handle', 'wide']);
+  assert.equal(await p.eval("CK.H.log.filter((m) => m.t === 'place_handle').pop().ref === CK.S.ref"), true);
+  // SketchUp answers with the recipe that has the point.
+  await p.eval("(() => { const g = CK.M.data(); g.nodes.find((n) => n.id === 'wide').handle = { part: 'Box', piece: 0, kind: 'corner', low: [0, 0, 0], high: [1, 1, 1], at: [0, 0, 0] }; CK.H.receive({ t: 'exposed', graph: g, ids: ['wide'], text: 'Wide has its handle there now' }); })()");
+  await settle(); await sleep(200);
+  assert.equal(await row(), 'Handle in the modelOn the point you chose|Choose another pointLet Cricket find it');
+  // Somebody drags it, and types more than its largest value.
+  await p.eval("CK.H.receive({ t: 'dragged', node: 'wide', inputs: { value: 1200, min: 100, max: 1200 } })");
+  await sleep(150);
+  assert.equal(await p.eval("(({ value, min, max }) => [value, min, max].join(' '))(CK.S.nodes.get('wide').inputs)"), '1200 100 1200');
+  // The menu takes it away, and undo brings it back.
+  await p.eval('CK.closePop()'); await p.click(...(await p.at('.node[data-id="wide"] .title')), 'right'); await sleep(120);
+  await p.eval("[...document.querySelectorAll('.menu button')].find((b) => b.textContent.includes('No handle in the model')).click()");
+  await settle();
+  assert.equal(await p.eval("CK.M.data().nodes.find((n) => n.id === 'wide').handle"), undefined);
+  await p.eval('CK.C.undo()');
+  await settle();
+  assert.equal(await p.eval("typeof CK.M.data().nodes.find((n) => n.id === 'wide').handle"), 'object');
+  await p.eval('CK.closePop()');
+});
+await check('a slider can be a box to type in, in Entity Info', async () => {
+  await fresh();
+  await p.eval("CK.M.load({ name: 'Box', nodes: [{ id: 'board', type: 'slider', label: 'Board', publish: true, inputs: { value: 18, min: 9, max: 30, step: 1, unit: 'mm' } }, { id: 'plain', type: 'slider', inputs: {} }] }, { keep: true }); CK.I.open(true); CK.V.select(['plain'])");
+  await settle(); await sleep(200);
+  const row = () => p.eval("(document.querySelector('.as-box') || {}).textContent || ''");
+  assert.equal(await row(), '', 'not for a slider that is not in Entity Info');
+  await p.eval("CK.V.select(['board'])");
+  await sleep(200);
+  assert.equal(await row(), 'As a number boxType the exact value there instead of sliding');
+  await p.eval("document.querySelector('.as-box .switch').click()");
+  await settle();
+  assert.equal((await node('board')).number_box, true);
+  assert.equal(await p.eval("JSON.stringify(CK.H.log.filter((m) => m.t === 'graph').pop().cosmetic)"), 'true', 'nothing is worked out again');
+  assert.equal(await p.eval("CK.M.data().nodes.find((n) => n.id === 'board').number_box"), true, 'it goes to SketchUp');
+  await sleep(200);
+  await shot('number-box');
+  // A length typed there goes past the maximum, which goes along. A smaller one leaves it.
+  const top = () => p.eval("CK.S.nodes.get('board').inputs.max + '|' + [...document.querySelectorAll('.node[data-id=\"board\"] input')].map((i) => i.value).join(' ')");
+  await p.eval("CK.H.receive({ t: 'values', values: { board: 36.5 }, origin: 'controls' })");
+  await sleep(150);
+  assert.match(await top(), /^37\|.*36\.5.*37/);
+  await p.eval("CK.H.receive({ t: 'values', values: { board: 18, plain: 5000 }, origin: 'controls' })");
+  await sleep(150);
+  assert.match(await top(), /^37\|/);
+  assert.equal((await node('plain')).inputs.max, undefined, 'not for a slider');
+  // The menu switches back, and undo brings it back.
+  const menu = async () => { await p.eval('CK.closePop()'); await p.click(...(await p.at('.node[data-id="board"] .title')), 'right'); await sleep(120); };
+  const entry = (t) => `[...document.querySelectorAll('.menu button')].find((b) => b.textContent.includes('${t}'))`;
+  await menu();
+  await p.eval(`${entry('Slider in Entity Info')}.click()`);
+  await settle();
+  assert.equal((await node('board')).number_box, undefined);
+  await p.eval('CK.C.undo()');
+  await settle();
+  assert.equal((await node('board')).number_box, true);
+  // Steps too fine for SketchUp's box: it says so, and the menu does not offer it.
+  await p.eval("CK.C.numberBox(['board']); CK.V.editMany('board', { step: 0.001 })");
+  await settle(); await sleep(200);
+  assert.match(await row(), /two decimals.*stays a slider/);
+  await menu();
+  assert.equal(await p.eval(`${entry('Number box in Entity Info')}.disabled`), true);
+  await p.eval('CK.closePop()');
 });
 
 await check('a small window still works', async () => {
@@ -604,7 +837,7 @@ await check('a picture is shrunk, kept in the recipe and shown', async () => {
   await p.until(`!!CK.S.nodes.get('${id}').inputs.image`, 'the picture');
   await settle();
   const n = await node(id);
-  assert.equal(n.label, 'Red dot');
+  assert.equal(n.label, undefined, 'the name of the file is not kept');
   assert.ok(n.inputs.image.length < 60000);
   assert.ok(await p.eval("!!document.querySelector('.node .picture img')"));
   const r = JSON.parse(await p.eval(`JSON.stringify(CK.S.result.nodes['${id}'])`));

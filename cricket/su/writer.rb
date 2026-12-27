@@ -18,6 +18,7 @@ module Cricket
     INCH = 1 / 25.4
     FLAT = 0.02 # mm; SketchUp's own limit is 0.0254
     DICT = 'cricket'
+    MANY_LINES = 40
     MAX_GROUPS = 1500 # beyond this, solids are merged into one body per part
 
     # A definition we made, the geometry it was made from (held so that its object ids
@@ -65,6 +66,8 @@ module Cricket
       fresh = parts.map { |p| [p, kept_part(p, kept)] }
       old = Writer.pieces(definition).map(&:definition).uniq
       holders = definition.entities.grep(Sketchup::ComponentInstance).map(&:definition).uniq.select { |d| d.get_attribute(DICT, 'holder') }
+      # Always, also when every part can stay: SketchUp shows nothing at all when only the parts inside were drawn again, until
+      # somebody clicks.
       definition.entities.clear!
       holders.each { |h| h.entities.clear! }
       fresh.each do |part, k|
@@ -279,13 +282,29 @@ module Cricket
           g.material = material(m.color) if m.color
         end
       end
-      curves.each { |c| add_curve(ents, c) }
+      curves.size > MANY_LINES && ents.length.zero? ? add_lines(ents, curves) : curves.each { |c| add_curve(ents, c) }
+    end
+
+    # A drawing of hundreds of lines. One by one SketchUp compares each with all the others, which takes twenty times as long.
+    def add_lines(ents, curves)
+      made = []
+      ents.build do |b|
+        curves.each do |c|
+          list = corners(c).each_cons(2).filter_map { |p, q| b.add_edge(p, q) }
+          made << list if c.smooth && list.size > 1
+        end
+      end
+      made.each { |list| ents.weld(list) if list.all? { |e| e.valid? && e.curve.nil? } }
+    end
+
+    def corners(curve)
+      pts = curve.points.map { |p| point(p) }
+      pts << pts.first if curve.closed && pts.size > 2
+      pts.chunk_while { |a, b| a == b }.map(&:first)
     end
 
     def add_curve(ents, curve)
-      pts = curve.points.map { |p| point(p) }
-      pts << pts.first if curve.closed && pts.size > 2
-      pts = pts.chunk_while { |a, b| a == b }.map(&:first)
+      pts = corners(curve)
       return if pts.size < 2
 
       curve.smooth ? ents.add_curve(pts) : ents.add_edges(pts)

@@ -15,6 +15,20 @@ module Cricket
 
     def on?(graph) = !graph.draft.nil?
 
+    # The same recipe with everything in it, for files. The graph itself stays a draft.
+    def full(graph) = on?(graph) ? Graph.load(graph.to_h).tap { |g| g.draft = nil } : graph
+
+    # Files must not quietly miss a part: raises when an Output has an error, or waits for a node that has one.
+    def complete!(graph, result)
+      raise CricketError, 'A Data gate or a Freeze holds something back, so this is not up to date' unless result.up_to_date?
+
+      bad = outputs(graph).select { |n| !n.off && (result.errors.key?(n.id) || (result.waiting || []).include?(n.id)) }
+      return if bad.empty?
+
+      why = result.errors.map { |id, text| "#{graph[id]&.title || id}: #{text}" }.first
+      raise CricketError, "#{bad.map(&:title).first(3).join(', ')} would be missing. Repair the recipe first#{". #{why}" if why}"
+    end
+
     # Which outputs to leave out, judged by the last full result.
     def switch(graph, on, result = nil)
       return graph.draft = nil unless on

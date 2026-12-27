@@ -410,11 +410,39 @@ module Cricket
       v = 0.0
       o = @verts[0] or return 0.0
       # Measured from the middle of each face, so a slightly twisted face counts the same from both sides.
-      @faces.each_index do |f|
-        loops(f).each do |l|
-          pts = points_of(l)
-          v += Poly.area_vector(pts).dot(Poly.average(pts) - o)
+      # Poly.area_vector(points).dot(Poly.average(points) - o), without making points on the way: this is asked of every solid.
+      add = lambda do |l|
+        a = @verts[l[0]]
+        ax = a.x
+        ay = a.y
+        az = a.z
+        x = y = z = px = py = pz = 0.0
+        sx = 0.0 + ax
+        sy = 0.0 + ay
+        sz = 0.0 + az
+        i = 1
+        n = l.size
+        while i < n
+          p = @verts[l[i]]
+          qx = p.x - ax
+          qy = p.y - ay
+          qz = p.z - az
+          x += (py * qz) - (pz * qy)
+          y += (pz * qx) - (px * qz)
+          z += (px * qy) - (py * qx)
+          sx += p.x
+          sy += p.y
+          sz += p.z
+          px = qx
+          py = qy
+          pz = qz
+          i += 1
         end
+        v += (x * 0.5 * ((sx / n) - o.x)) + (y * 0.5 * ((sy / n) - o.y)) + (z * 0.5 * ((sz / n) - o.z))
+      end
+      @faces.each_index do |f|
+        add.(@faces[f])
+        @holes[f]&.each(&add)
       end
       v / 3
     end
@@ -429,6 +457,9 @@ module Cricket
 
       @holes[i].reduce(outward_of(i)) { |v, l| v + Poly.area_vector(points_of(l)) }.length
     end
+
+    # What others worked out about this mesh, so that it is done once. It goes when the mesh goes.
+    def kept = @kept ||= {}
 
     # Square to a face and as long as its area without holes. A mesh never changes, so this is worked out once.
     def outward_of(i) = (@vectors ||= [])[i] ||= Poly.area_vector(points_of(@faces[i]))

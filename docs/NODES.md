@@ -1,19 +1,19 @@
 # Cricket nodes
 
-366 nodes. Made by `ruby tools/node_docs.rb`; do not edit by hand.
+378 nodes. Made by `ruby tools/node_docs.rb`; do not edit by hand.
 How recipes and lists work is in [RECIPES.md](RECIPES.md).
 
 - [Controls](#controls): `button` `choice` `colour` `curve_map` `drawn_curves` `drawn_faces` `drawn_points` `model_geometry` `note` `profile` `slider` `slider_2d` `table_file` `tagged_geometry` `text` `toggle`
 - [Maths](#maths): `add` `blend_numbers` `compare` `divide` `ease` `fibonacci` `formula` `function` `logic` `mass_addition` `min_max` `multiply` `noise` `normalise` `number_wave` `power` `random` `range` `ready_formula` `ready_numbers` `remainder` `remap` `ripples` `round_to` `script` `series` `spread` `subtract` `sum` `switch` `trig`
-- [Lists](#lists): `compare_lists` `cross` `cull_pattern` `dispatch` `every_nth` `filter` `first_last` `flatten` `grid_index` `insert_item` `item` `join_text` `length` `list_index` `loop` `match_lists` `merge` `pairs` `panel` `pick` `random_pick` `remove_item` `repeat` `replace_item` `replace_text` `reverse` `row` `shift` `shuffle` `sort_by` `split_every` `split_text` `stack_lists` `sublist` `table_column` `text_to_number` `transpose` `unique` `weave` `wrap`
+- [Lists](#lists): `clean_list` `compare_lists` `cross` `cull_pattern` `data_gate` `dispatch` `every_nth` `filter` `first_last` `flatten` `freeze` `grid_index` `group_by_key` `insert_item` `item` `join_text` `length` `list_index` `loop` `match_lists` `merge` `pairs` `panel` `pick` `random_pick` `remove_item` `repeat` `replace_item` `replace_text` `reverse` `row` `shift` `shuffle` `sort_by` `split_every` `split_text` `stack_lists` `sublist` `table_column` `table_lookup` `text_to_number` `transpose` `unique` `weave` `wrap`
 - [Vectors](#vectors): `adjust_plane` `amplitude` `attractor` `between` `closest_point` `cross_product` `curve_attractor` `dot_product` `field_vortex` `grid_points` `hex_points` `inside_curve` `midpoint` `noise_vector` `plane` `plane_parts` `plane_through` `plane_xyz` `point` `point_parts` `polar_points` `random_points` `sphere_points` `unit_vector` `vector`
-- [Measure](#measure): `angle` `bend_radius` `bounding_box` `clash` `closest_on_curve` `closest_on_shape` `curve_gap` `curve_info` `curve_pieces` `distance` `height_of` `line_hits` `meeting_lines` `mesh_info` `point_at_length` `quantity` `size_of` `slope_of` `text_with_numbers`
+- [Measure](#measure): `angle` `bend_radius` `bounding_box` `clash` `clearance` `closest_on_curve` `closest_on_shape` `curve_gap` `curve_info` `curve_pieces` `distance` `height_of` `line_hits` `meeting_lines` `mesh_info` `point_at_length` `quantity` `size_of` `slope_of` `text_with_numbers`
 - [Curves](#curves): `arc` `arc_3_points` `catenary` `chamfer_curve` `circle` `close_curve` `control_curve` `curve_intersections` `curve_through` `cut_curve` `divide_by_length` `divide_curve` `ellipse` `evaluate_curve` `explode_curve` `extend` `fillet_curve` `flow_line` `formula_curve` `frames_along` `join_curves` `line` `line_direction` `offset_curve` `outline_boolean` `phyllotaxis` `polygon` `polyline` `project_curve` `ready_curve` `rectangle` `resample` `reverse_curve` `spiral` `split_curve` `star` `start_point` `superellipse` `tangent_arcs` `tangent_lines` `torus_knot` `trim_curve` `tween_curves` `wave`
 - [Surfaces](#surfaces): `contour` `divide_surface` `edge_surface` `evaluate_surface` `flat_face` `flatten_panels` `form_find` `frame_panels` `iso_curves` `loft_surface` `map_to_surface` `morph_to_surface` `network_surface` `offset_surface` `panels` `ready_surface` `scatter_on` `soap_film` `surface_from_function` `surface_from_points` `surface_patch` `surface_to_mesh`
-- [Solids](#solids): `beam` `beam_on_curve` `box` `box_between` `cone` `cut_solid` `cylinder` `drill` `extrude` `follow_me` `geodesic_sphere` `hull` `infill` `isosurface` `loft` `metaballs` `pipe` `polyhedron` `reshape_solid` `revolve` `round_edges` `slab` `solid_common` `solid_join` `solid_subtract` `sphere` `strut_network` `sweep` `sweep_two` `thicken` `torus`
-- [Meshes](#meshes): `delaunay` `dual_mesh` `join_meshes` `merge_flat_faces` `mesh_distance` `mesh_edges` `mesh_faces` `mesh_frame` `remesh` `simplify_mesh` `smooth_mesh` `split_mesh` `subdivide`
+- [Solids](#solids): `beam` `beam_on_curve` `box` `box_between` `cone` `cut_solid` `cylinder` `drill` `extrude` `follow_me` `geodesic_sphere` `hull` `infill` `isosurface` `loft` `metaballs` `pipe` `polyhedron` `reshape_solid` `revolve` `round_edges` `slab` `solid_common` `solid_join` `solid_subtract` `sphere` `strut_network` `sweep` `sweep_two` `text_3d` `thicken` `torus`
+- [Meshes](#meshes): `delaunay` `dual_mesh` `join_meshes` `merge_flat_faces` `mesh_distance` `mesh_edges` `mesh_faces` `mesh_frame` `remesh` `repair_mesh` `simplify_mesh` `smooth_mesh` `split_mesh` `subdivide`
 - [Fields](#fields): `field_ball` `field_bar` `field_blend` `field_box` `field_common` `field_cut` `field_cylinder` `field_fill` `field_formula` `field_lattice` `field_mesh` `field_morph` `field_offset` `field_shell` `field_smooth` `field_wrap`
-- [Transform](#transform): `array_along_curve` `array_grid` `array_linear` `array_polar` `bake` `bend` `bend_along_curve` `copy_along` `displace` `drop_onto` `jitter` `mirror` `move` `orient` `place` `place_choice` `ready_reshape` `rotate` `scale` `skew` `taper` `twist`
+- [Transform](#transform): `align` `apply_transform` `array_along_curve` `array_grid` `array_linear` `array_polar` `bake` `bend` `bend_along_curve` `copy_along` `displace` `distribute` `drop_onto` `fit_to_size` `jitter` `mirror` `move` `orient` `place` `place_choice` `ready_reshape` `rotate` `scale` `skew` `taper` `twist`
 - [Patterns](#patterns): `brick_pattern` `diagrid` `hex_grid` `line_rules` `maze` `offset_cells` `perforate` `picture` `picture_at` `picture_relief` `recursive_subdivision` `space_frame` `star_pattern` `tiling` `trace_picture` `truchet` `voronoi` `voronoi_3d` `voronoi_relax` `weave_surface`
 - [Growth](#growth): `assemble` `assembly_part` `flock` `repeat_transform` `settle` `substrate` `tree`
 - [Folding](#folding): `fold` `fold_check` `fold_from_lines` `fold_lines` `fold_onto` `fold_pattern` `fold_thick`
@@ -710,6 +710,19 @@ Gives: `result` number
 
 ## Lists
 
+### `clean_list` Clean list
+
+Takes gaps and broken values out of a list, and empty texts, zeros or repeats if you like. Use Positions with List item to thin out a matching list in the same way. Given a list of lists, it works on each inner list separately.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `list` | any nesting of any | **required** |  |
+| `empty_text` | bool | `true` | Also those with only spaces. |
+| `zeros` | bool | `false` |  |
+| `repeats` | bool | `false` | Keeps the first of equal values. For values that are only close together use the node Remove repeats. |
+
+Gives: `list` list of any; `index` list of int (Where the kept items were in the list); `removed` int (How many were taken out)
+
 ### `compare_lists` Compare lists
 
 What two lists of numbers, texts or points have in common and what not; everything is given once. Also finds each item of A in B. The text "12" and the number 12 are different. Given a list of lists, it works on each inner list separately.
@@ -743,6 +756,17 @@ Keeps or drops items following a pattern of true and false that repeats along th
 | `pattern` | list of bool | `[true,false]` |  |
 
 Gives: `kept` list of any; `removed` list of any
+
+### `data_gate` Data gate
+
+Passes on its input untouched. While On is off, what only leads here is not worked out and what comes after it waits, so a slow part costs nothing until you want it. Drawings and files always include it.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `value` | any nesting of any | **required** |  |
+| `on` | any nesting of bool | `true` |  |
+
+Gives: `value` any
 
 ### `dispatch` Sort into bins
 
@@ -799,6 +823,17 @@ Turns nested lists into one plain list, row after row.
 
 Gives: `list` list of any
 
+### `freeze` Freeze
+
+Passes on its input untouched. While On is on, it keeps the result it had and nothing before it is worked out again. It says so when that result is older than the settings. Drawings and files always use up-to-date results.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `value` | any nesting of any | **required** |  |
+| `on` | any nesting of bool | `false` |  |
+
+Gives: `value` any
+
 ### `grid_index` Position in grid
 
 The row and column number of every item in a grid, and the same as fractions from 0 to 1 (u across, v up). All results have the shape of the grid. (row + column) % 2 makes a chequerboard.
@@ -808,6 +843,18 @@ The row and column number of every item in a grid, and the same as fractions fro
 | `grid` | grid of any | **required** |  |
 
 Gives: `row` grid of int; `column` grid of int; `u` grid of number; `v` grid of number
+
+### `group_by_key` Group by key
+
+Puts items with the same key together, as a list of lists: parts by material, holes by size. The text "12" and the number 12 are different keys. Given a list of lists, it works on each inner list separately.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `list` | any nesting of any | **required** | Anything, also shapes. They come out unchanged. |
+| `keys` | any nesting of any | **required** | One text, number, colour or yes or no for each item. An item without a key is left out. |
+| `sorted` | bool | `false` | On: keys from low to high or A to Z. Off: in the order in which they first appear. |
+
+Gives: `groups` grid of any (One list for each key); `keys` list of any (The key of each group); `counts` list of int (How many items each group has); `index` grid of int (Where the items were in the list, grouped in the same way)
 
 ### `insert_item` Insert item
 
@@ -1132,6 +1179,23 @@ Takes one column out of the rows of a table, as text and as numbers. Wire in Row
 | `otherwise` | number |  | Used where the cell is not a number. Leave it out to get a gap. |
 
 Gives: `text` list of text; `numbers` list of number
+
+### `table_lookup` Look up in a table
+
+Finds a key in one column of a table and gives what another column has in that row, such as the price of a material. Wire in Rows and Headings of Table from a file.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `rows` | grid of any | **required** |  |
+| `headings` | list of text | `[]` |  |
+| `find` | any nesting of any | **required** | One text or number, or many in any grouping. |
+| `key_column` | text | `"0"` | The heading, capitals do not matter; or the number of the column: 0 is the first and -1 the last. |
+| `value_column` | text | `"1"` | The heading or number of the column with the answer. |
+| `match` | text | `"exact"` | nearest below: the row with the highest number that is not above it, for prices that change from 10, 50 or 100 pieces. One of exact, ignoring capitals and spaces, nearest below. |
+| `decimal` | text | `"point"` | Only matters where both are possible: with point "1,250" is 1250, with comma it is 1.25. One of point, comma. |
+| `otherwise` | any |  | Used where nothing is found. Without it a missing key is an error. |
+
+Gives: `text` text; `number` number (The same as a number, or a gap); `row` int (The number of the row, counted from 0, or a gap); `found` bool (Ready for Filter)
 
 ### `text_to_number` Text to numbers
 
@@ -1560,6 +1624,17 @@ Finds parts that run into each other, or that lie inside one another. Parts that
 | `gap` | number | `0` | Also find parts closer together than this, in mm. 0 = off. At least 0. |
 
 Gives: `pairs` grid of int (The numbers of each two parts found, counted from 0); `kinds` list of text (For each pair: overlap, touch or close); `points` list of point (A place where it happens, for each pair); `found` list of bool (For each part: is it in any pair?); `found_other` list of bool (The same for the other parts); `parts` list of geometry (The other parts come last); `free` list of geometry (Parts that are in no pair); `count` int (Number of pairs)
+
+### `clearance` Minimum clearance
+
+The true shortest distance between two solids, meshes or surfaces, from face to face and edge to edge, and the place on each where they come closest. 0 when they touch, overlap or one lies inside the other. To check many parts at once, use Do parts touch.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `a` | geometry | **required** | A solid, mesh, surface or copy. Round ones are made of flat strips and measured as such. |
+| `b` | geometry | **required** | Another one. |
+
+Gives: `distance` number (In mm); `on_a` point; `on_b` point; `line` curve (From a to b, ready for Dimension. Nothing when they touch); `touch` bool (They touch, overlap or one lies inside the other)
 
 ### `closest_on_curve` Closest point on a curve
 
@@ -3081,6 +3156,26 @@ Carries a profile along two rails and stretches it to reach from one to the othe
 
 Gives: `mesh` mesh; `surface` surface (The same without caps, for Panels, Thicken or Points on a surface. u runs across, v along the rails)
 
+### `text_3d` 3D text
+
+Solid letters in a font that is on this computer. Equal letters are copies of one shape, so long texts stay light. Bake turns them into solids for cutting. On a computer without the font you get plain built-in letters and a warning. For thin lines to engrave, use Label as lines.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `text` | text | `"Cricket"` | \n starts a new line. |
+| `font` | text | `"Arial"` | Its name, such as Times New Roman. "built-in" gives plain round letters that look the same on every computer. |
+| `style` | text | `"regular"` | One of regular, bold, italic, bold italic. |
+| `height` | number | `200` | Height of the capitals, in mm. 1 to 100000. |
+| `thickness` | number | `20` | In mm, along the normal of the plane. 0.01 to 100000. |
+| `plane` | plane | `{"origin":[0,0,0],"normal":[0,0,1]}` | The text runs along its x and stands along its y. For a wall that you look at towards y, use the normal 0, -1, 0. |
+| `align` | text | `"left"` | Where the plane is along each line. One of left, centred, right. |
+| `level` | text | `"baseline"` | Where the plane is in height. baseline: under the first line. bottom: under the last. One of baseline, middle, top, bottom. |
+| `letter_gap` | number | `0` | Extra space between letters, in mm. May be negative. -100000 to 100000. |
+| `line_gap` | number | `1` | 1 is normal, 2 is twice as far. 0.1 to 100. |
+| `detail` | int | `4` | Straight pieces for each bend of a letter. 1 to 16. |
+
+Gives: `letters` list of geometry (One for each letter, without the spaces); `outlines` list of curve (All outlines and holes on the plane, for a cut file); `width` number (Of the longest line, in mm); `used` text
+
 ### `thicken` Thicken
 
 Gives a surface or an open mesh a thickness, making it a closed solid. A closed mesh becomes hollow.
@@ -3213,6 +3308,18 @@ Covers the same shape with nearly equal triangles of the size you choose. Use it
 | `keep_edges` | number | `40` | Edges sharper than this angle stay sharp. 180 = round everything but open borders. 0 to 180. |
 
 Gives: `mesh` mesh
+
+### `repair_mesh` Repair mesh
+
+Makes a sound solid of a damaged mesh, such as an import: joins points, removes double faces and faces without area, closes cracks and holes, and turns all faces the right way. Report says what was done. A sound mesh stays as it is. Shapes that run through themselves are not taken apart.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `mesh` | mesh | **required** |  |
+| `tolerance` | number | `0.01` | Points closer together than this become one, in mm. Keep it well below the smallest detail. 0 to 1000. |
+| `largest_hole` | number | `100` | Holes up to this size are filled, in mm from corner to corner. 0 fills none. The outer edge of a sheet is not a hole. At least 0. |
+
+Gives: `mesh` mesh; `closed` bool (Is it a closed solid now?); `report` text (What was done, in words); `open_edges` list of curve (The outlines of what is still open)
 
 ### `simplify_mesh` Simplify mesh
 
@@ -3475,6 +3582,32 @@ Gives: `field` field
 
 ## Transform
 
+### `align` Align
+
+Lines objects up by the sides or the middle of the box round each of them: with each other, with another shape or with a point. Every object only moves, and copies stay light copies. A list of lists is lined up row by row.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `objects` | list of geometry | **required** |  |
+| `x` | text | `"left"` | keep: do not move in this direction. One of keep, left, centre, right. |
+| `y` | text | `"keep"` | One of keep, front, centre, back. |
+| `z` | text | `"keep"` | One of keep, bottom, centre, top. |
+| `to` | list of geometry | `[]` | A point, or shapes that count together: left goes to their left side, top to their top. Leave out to use the box round all the objects. |
+
+Gives: `objects` list of geometry (In the order they came); `transforms` list of transform (The move of each object, for Apply transform)
+
+### `apply_transform` Apply transform
+
+Does to other geometry what was done elsewhere. Wire in the transforms of Lay out on sheets, Align, Distribute or Fit to size, and the geometry follows. One transform works on many shapes, two lists go item by item, and one solid with many transforms becomes light copies.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `geometry` | any nesting of geometry | **required** |  |
+| `transform` | any nesting of transform | **required** | A plane counts as the move from the ground to that plane, a light copy as the move from its shape to where it stands, and a vector as a plain move. |
+| `inverse` | bool | `false` | The other way: takes things back to where they were. |
+
+Gives: `geometry` geometry
+
 ### `array_along_curve` Copies along a curve
 
 Repeats geometry at even distances along a curve. Draw it at the origin. "standing" keeps it upright with its x along the curve (posts, people); "along" turns its z along the curve without twisting (rings, beads); "none" only moves it.
@@ -3604,6 +3737,22 @@ Pushes every point of the geometry about with smooth noise, for rock, water and 
 
 Gives: `geometry` geometry
 
+### `distribute` Distribute
+
+Puts objects of different sizes one after the other with equal gaps between them. The gap is fixed, or made to fill a length with the first and last object touching the ends. Objects only move along the direction; Align lines up the rest.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `objects` | list of geometry | **required** |  |
+| `direction` | vector | `[1,0,0]` | Sizes are measured along it. [0, 0, 1] stacks upwards. |
+| `spacing` | text | `"fixed gap"` | One of fixed gap, fill length. |
+| `gap` | number | `100` | mm between one object and the next, for fixed gap. Negative lets them overlap. |
+| `length` | number | `0` | mm from the start of the first to the end of the last, for fill length. 0 keeps the length they take now. At least 0. |
+| `order` | text | `"as in the list"` | by position: in the order in which they stand along the direction. One of as in the list, by position. |
+| `start` | point |  | The first object begins level with this point. Leave out to begin where the objects begin now. |
+
+Gives: `objects` list of geometry (In the order of the list); `gap` number (Space between two objects); `length` number (Of the whole row); `transforms` list of transform (The move of each object, for Apply transform)
+
 ### `drop_onto` Drop onto
 
 Moves points and curves along a direction until they land on a mesh, solid or surface. Curves are divided finely so that they follow it. Other shapes move as a whole until the middle of their underside lands. What misses leaves a gap.
@@ -3617,6 +3766,23 @@ Moves points and curves along a direction until they land on a mesh, solid or su
 | `step` | number | `0` | Distance between the points of a dropped curve. 0 chooses from the target. At least 0. |
 
 Gives: `geometry` geometry (In the same order. A curve that lands only in parts gives a list of its pieces); `hit` bool (Whether it landed. For a curve: whether all of it landed); `planes` plane (Plane where each point or shape landed, z looking back. For a curve, one at each of its points)
+
+### `fit_to_size` Fit to size
+
+Makes a shape exactly so wide, deep and high, measured by the box round it. It can stretch, or keep its proportions. Every shape in a list is fitted by itself. Copies stay light copies.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `geometry` | geometry | **required** |  |
+| `width` | number | `1000` | Along x, in mm. 0 does not ask for a width. At least 0. |
+| `depth` | number | `0` | Along y. 0 does not ask for a depth. At least 0. |
+| `height` | number | `0` | Along z. 0 does not ask for a height. At least 0. |
+| `proportions` | text | `"stretch"` | stretch: each size by itself. fit inside: keep the proportions, as large as fits in the sizes. fill: keep them, as small as covers the sizes. One of stretch, fit inside, fill. |
+| `x` | text | `"centre"` | The side that stays in place. One of left, centre, right. |
+| `y` | text | `"centre"` | One of front, centre, back. |
+| `z` | text | `"bottom"` | One of bottom, centre, top. |
+
+Gives: `geometry` geometry; `transform` transform (The change of size, for Apply transform)
 
 ### `jitter` Jitter
 
@@ -4863,7 +5029,7 @@ Gives: `drawings` list of any (For Drawing sheet); `table` text (The parts as a 
 
 ### `parts_list` Parts list
 
-Counts the parts of a design and measures each one: length, width, thickness, area, volume, weight, cost. Parts that are equal get the same number, however they are moved, turned or mirrored. Copies inside copies count too. Curves count as bars. Wire Text into Panel to read it, Lines into an Output to put the table beside the model, and Label planes and Numbers into Label as lines.
+Counts the parts of a design and measures each one: length, width, thickness, area, volume, weight, cost. Parts that are equal get the same number, however they are moved, turned or mirrored. Copies inside copies count too. Curves count as bars. Wire Text into Panel to read it, Lines into an Output to put the table beside the model, and Label planes and Numbers into Label as lines. It is worked out when you press its button or save the drawings, so that changing the model stays quick. A list that an Output shows is always up to date.
 
 | Input | Type | Default | Notes |
 |---|---|---|---|

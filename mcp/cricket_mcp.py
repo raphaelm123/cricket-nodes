@@ -380,6 +380,12 @@ def report_text(report: dict, types: dict[str, str] | None = None, outputs: bool
             lines.append(f"warning {i}{kind}: {n['warning']}")
     if waiting:
         lines.append("Not reached because of the errors above: " + ", ".join(waiting))
+    asked = [i for i, n in nodes.items() if n.get("later") == "click"]
+    if asked:
+        lines.append("Not worked out until somebody asks, to stay quick: " + ", ".join(asked) + ". inspect_node and save_pack work it out")
+    gated = [i for i, n in nodes.items() if n.get("later") == "gate"]
+    if gated:
+        lines.append("Not worked out because a data_gate is off: " + ", ".join(gated) + ". Files include it")
     slow = sorted(((n["ms"], i) for i, n in nodes.items() if n.get("ms", 0) > 50), reverse=True)[:3]
     if slow:
         lines.append("Slowest: " + ", ".join(f"{i} {ms} ms" for ms, i in slow))
@@ -409,23 +415,33 @@ def report_text(report: dict, types: dict[str, str] | None = None, outputs: bool
     return "\n".join(lines)
 
 
-def without_picture(node: dict) -> dict:
-    """The stored copy of a picture or table is long and says nothing to a reader. Sent back as it is, it stays."""
-    data = (node.get("inputs") or {}).get("data")
-    if node.get("type") == "table_file" and data and len(json.dumps(data)) > 1500:
-        rows = data.get("rows") if isinstance(data, dict) else data if isinstance(data, list) else []
-        head = json.dumps((rows or [""])[0], ensure_ascii=False)[:300]
-        return {**node, "inputs": {**node["inputs"], "data": f"(kept: {len(rows or [])} rows that are in the component. The first one: {head})"}}
-    image = (node.get("inputs") or {}).get("image")
-    if node.get("type") != "picture" or not isinstance(image, str) or len(image) < 200:
-        return node
-    return {**node, "inputs": {**node["inputs"], "image": "(kept: the picture that is in the component)"}}
+def without_files(node: dict) -> dict:
+    """Tables, pictures and names of files belong to the user and stay in the component. Sent back as it is, each stays: core/kept.rb."""
+    inputs = dict(node.get("inputs") or {})
+    data = inputs.get("data")
+    if node.get("type") == "table_file":
+        wired = isinstance(data, str) and data.startswith("@") or isinstance(data, dict) and "from" in data
+        if data and not wired and not (isinstance(data, str) and (data.startswith("(") or not data.strip())):
+            rows = data.get("rows") if isinstance(data, dict) else data if isinstance(data, list) else data.splitlines()
+            inputs["data"] = f"(kept: a table of {len(rows or [])} rows that is in the component. Its values are not shown)"
+        if isinstance(inputs.get("name"), str) and inputs["name"]:
+            inputs["name"] = "(kept: the name of the file)"
+    image = inputs.get("image")
+    if node.get("type") == "picture" and isinstance(image, str) and image and not image.startswith("("):
+        inputs["image"] = "(kept: the picture that is in the component)"
+    if node.get("type") == "picture" and node.get("label"):
+        node = {**node, "label": "(kept: the label of the picture)"}  # often the name of its file
+    return {**node, "inputs": inputs} if inputs else node
 
 
-def recipe_text(graph: dict) -> str:
-    """JSON with one node per line and no canvas positions."""
+def recipe_text(graph: dict, tables: bool = False) -> str:
+    """JSON with one node per line and no canvas positions. tables: with what is in tables and pictures."""
+    clean = (lambda n: n) if tables else without_files
     head = {k: v for k, v in graph.items() if k not in ("nodes", "groups", "cricket")}
-    nodes = [json.dumps(without_picture({k: v for k, v in n.items() if k != "pos"}), ensure_ascii=False) for n in graph.get("nodes", [])]
+    if isinstance(head.get("blocks"), dict):
+        head["blocks"] = {k: {**b, "nodes": [clean(n) for n in b["nodes"]]} if isinstance(b, dict) and isinstance(b.get("nodes"), list) else b
+                          for k, b in head["blocks"].items()}
+    nodes = [json.dumps(clean({k: v for k, v in n.items() if k != "pos"}), ensure_ascii=False) for n in graph.get("nodes", [])]
     text = json.dumps(head, ensure_ascii=False)[:-1] + (", " if head else "") + '"nodes": [\n  ' + ",\n  ".join(nodes) + "\n]"
     if graph.get("groups"):
         text += ', "groups": ' + json.dumps(graph["groups"], ensure_ascii=False)
@@ -686,10 +702,11 @@ def create_component(
 
 
 @tool
-def get_recipe(ref: Ref = None) -> str:
-    """The full recipe of a component as JSON, with the values it has now. Read it before editing something you did not just write."""
+def get_recipe(ref: Ref = None, tables: Annotated[bool, Field(description="Also show what is in tables and pictures. Only when the user asks you to read them")] = False) -> str:
+    """The full recipe of a component as JSON, with the values it has now. Read it before editing something you did not just write.
+    Tables and pictures from the user's files are left out; they stay in the component."""
     r = bridge.call("get", {"ref": ref})
-    return f'"{r.get("name")}", ref {r["ref"]}\n{recipe_text(r["graph"])}'
+    return f'"{r.get("name")}", ref {r["ref"]}\n{recipe_text(r["graph"], tables)}'
 
 
 @tool
@@ -701,6 +718,13 @@ def edit_recipe(
     """Change the recipe of a component in place. All or nothing: if one edit is wrong, nothing changes.
     Edits:
       {"op": "set", "id": "a", "inputs": {"count": 12, "curve": "@rail.curve", "old": null}, "label": "..", "publish": true}
+      {"op": "set", "id": "cover", "show_when": {"node": "roof", "is": true}}   shows a control or save button in Entity Info only while it
+        matters. "node" is a toggle, choice or slider; use one of "is", "is_not" (a value or a list), "above", "below". It keeps its value
+        while hidden, and null shows it always. In a new recipe, write show_when on the node itself, beside publish
+      {"op": "set", "id": "width", "number_box": true}   Entity Info shows this slider as a box to type an exact value in (false: a slider
+        again). Good for sizes someone will build; keep sliders for trying things out. Also written beside publish in a new recipe
+      {"op": "set", "id": "width", "handle": true}   lets a person drag this slider in the model itself, after pressing Handles in the model in
+        Entity Info. Cricket finds the place. null takes it away. Only when they ask for it, or for one to four main sizes
       {"op": "add", "node": {"id": "b", "type": "move", "inputs": {...}}}
       {"op": "remove", "id": "a"}      {"op": "rename", "id": "a", "new_id": "b"}
       {"op": "connect", "from": "a.points", "to": "b.points", "append": true}      {"op": "disconnect", "to": "b.points"}
@@ -870,7 +894,8 @@ def list_components() -> str:
             span = f" [{show(k['min'])}..{show(k['max'])}]" if k.get("min") is not None and k.get("max") is not None else ""
             span += f" one of {'|'.join(map(str, k['options']))}" if k.get("options") else ""
             label = f" \"{k['label']}\"" if k.get("label") else ""
-            out.append(f"    {k['id']}{label} = {show(k.get('value'))}{span}")
+            when = f", shown only when {k['shown_when']}{' (hidden now)' if k.get('hidden') else ''}" if k.get("shown_when") else ""
+            out.append(f"    {k['id']}{label} = {show(k.get('value'))}{span}{when}")
         if c.get("error"):
             out.append(f"    cannot be opened: {c['error']}")
         if c.get("draft"):
@@ -905,7 +930,7 @@ def get_example(id: Annotated[str, Field(description="Example id from list_examp
     files = example_files()
     if id not in files:
         raise ToolError(f"There is no example '{id}'. There are: {', '.join(files) or 'none'}")
-    return recipe_text(json.loads(files[id].read_text("utf-8")))
+    return recipe_text(json.loads(files[id].read_text("utf-8")), tables=True)
 
 
 @tool

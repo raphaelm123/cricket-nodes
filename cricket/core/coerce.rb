@@ -12,7 +12,7 @@ module Cricket
     def literal(value, type)
       case value
       when Array
-        if %i[point vector plane any geometry field].include?(type) && value.size == 3 && value.all?(Numeric) && type != :any
+        if %i[point vector plane any geometry field transform].include?(type) && value.size == 3 && value.all?(Numeric) && type != :any
           return convert(xyz(value), type)
         end
 
@@ -90,7 +90,14 @@ module Cricket
         when Mesh, Surface, Instance then Field.mesh(convert(v, :mesh))
         else raise CricketError, "Expected a shape, got #{describe(v)}"
         end
-      when :transform then v.is_a?(Xform) ? v : (v.is_a?(V3) ? Xform.translate(v) : bad(v, type))
+      when :transform
+        case v
+        when Xform then v
+        when V3 then Xform.translate(v)
+        when Frame then v.to_xform # from the ground to this plane
+        when Instance then v.xform
+        else bad(v, type)
+        end
       else v
       end
     end

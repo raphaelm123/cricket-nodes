@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const CK = window.CK;
-  const { el, S, M, H, V, L, I } = CK;
+  const { el, S, M, H, V, L, I, W } = CK;
   const C = (CK.C = {});
   const stage = () => V.stage;
 
@@ -25,7 +25,9 @@
   C.undo = () => { if (M.undo()) { V.sync(); I.render(); CK.T.sync(); } };
   C.redo = () => { if (M.redo()) { V.sync(); I.render(); CK.T.sync(); } };
   C.remove = () => {
-    if (S.selWire) { const x = V.wires.get(S.selWire); if (x) M.disconnect(x.w); S.selWire = null; done(); } else if (S.sel.size) { M.remove([...S.sel]); done(); }
+    const many = S.selWire && V.wires.get(S.selWire);
+    if (many && many.w.all) CK.toast(`This line stands for ${many.w.all.length} wire${many.w.all.length > 1 ? 's' : ''} of a collapsed group. Open the group to remove one`);
+    else if (S.selWire) { const x = V.wires.get(S.selWire); if (x) M.disconnect(x.w); S.selWire = null; done(); } else if (S.sel.size) { M.remove([...S.sel]); done(); }
   };
   C.copy = () => { const t = M.copy([...S.sel]); if (t && navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); return t; };
   C.cut = () => { const t = C.copy(); if (t) C.remove(); return t; };
@@ -57,20 +59,83 @@
     S.selGroup = null;
     done();
   };
+  // Collapses the groups of the selection, or opens them when all are collapsed. With nothing selected: every group.
+  C.fold = () => {
+    const near = S.groups.filter((g) => g === S.selGroup || g.nodes.some((id) => S.sel.has(id))), list = near.length ? near : S.sel.size ? [] : S.groups;
+    if (!list.length) { CK.toast(S.groups.length ? 'These nodes are not in a group' : 'There are no groups yet. Select some nodes and press Ctrl+G'); return; }
+    V.fold(list, list.some((g) => !g.collapsed));
+  };
+  const allGroups = () => [S.groups.length > 1 && S.groups.some((g) => !g.collapsed) && { label: 'Collapse all groups', icon: 'right', run: () => V.fold(S.groups, true) }, S.groups.length > 1 && S.groups.some((g) => g.collapsed) && { label: 'Open all groups', icon: 'down', run: () => V.fold(S.groups, false) }].filter(Boolean);
   C.groupMenu = (g, anchor) => {
     const box = CK.menu([
+      { label: g.collapsed ? 'Open' : 'Collapse', icon: g.collapsed ? 'down' : 'right', key: 'Ctrl+K', run: () => V.fold([g], !g.collapsed) },
+      ...allGroups(),
       { label: 'Rename', icon: 'edit', run: () => V.renameGroup(g) },
       { label: 'Select its nodes', icon: 'fit', run: () => V.select(g.nodes) },
       { label: 'Ungroup', icon: 'close', key: 'Ctrl+Shift+G', run: () => C.ungroup(g) }], anchor);
     box.prepend(el('div', { class: 'presets' }, M.COLORS.map((c) => el('button', { type: 'button', 'aria-label': 'Colour ' + c, class: c === g.color ? 'on' : '', style: { background: c }, onclick: () => { g.color = c; CK.closePop(); done(); } }))));
   };
-  C.tidy = () => { if (!S.nodes.size) return; const some = S.sel.size > 1; V.arrange(some ? [...S.sel] : null); M.commit(); if (!some) V.fit(); };
+  C.tidy = () => {
+    if (!S.nodes.size) return;
+    if (V.overview()) { S.groups.forEach((g) => { delete g.at; }); V.sync(); M.commit(); V.fit(); return; } // only the boxes
+    const seen = [...S.sel].filter((id) => !V.folded(id)), some = seen.length > 1;
+    V.arrange(some ? seen : null); M.commit(); if (!some) V.fit();
+  };
   C.publish = (ids) => {
     const list = ids.map((id) => S.nodes.get(id)).filter((n) => M.spec(n) && M.spec(n).control);
     if (!list.length) return;
     const on = !list.every((n) => n.publish);
     list.forEach((n) => { if (on) n.publish = true; else delete n.publish; });
     done();
+  };
+  // Entity Info shows a slider as a slider or as a box to type in, never as both.
+  C.numberBox = (ids) => {
+    const list = ids.map((id) => S.nodes.get(id)).filter((n) => n && n.type === 'slider' && n.publish);
+    if (!list.length) return;
+    const on = !list.every((n) => n.number_box);
+    list.forEach((n) => { if (on) n.number_box = true; else delete n.number_box; });
+    done();
+  };
+  // A handle in the model to drag this slider by: only for those that have it switched on. Cricket finds the place, or a click in SketchUp chooses it.
+  C.handle = (ids, on) => {
+    const list = ids.map((id) => S.nodes.get(id)).filter((n) => n && n.type === 'slider');
+    if (!list.length) return;
+    if (on === undefined) on = !list.every((n) => n.handle);
+    list.forEach((n) => { if (on) n.handle = true; else delete n.handle; });
+    done();
+  };
+  C.placeHandle = (id) => { H.send({ t: 'place_handle', node: id }); };
+  // Which control decides whether this one is shown in Entity Info, and how: core/conditions.rb.
+  C.always = (id) => { const n = S.nodes.get(id); if (n && n.show_when) { delete n.show_when; done(); } };
+  C.showWhen = (id, at) => {
+    const n = S.nodes.get(id), leads = n ? M.leads(n) : [], old = n && M.rule(n);
+    if (!leads.length) { CK.toast('Add an On / off, a Choice or a slider first. It decides when this one is shown'); return; }
+    let lead = old ? old.lead : leads[0], way = old && old.way, list = old && old.list.slice();
+    const fresh = () => { way = lead.type === 'slider' ? 'above' : 'is'; list = [lead.type === 'toggle' ? true : lead.type === 'slider' ? M.held(lead, 'min') : String(M.held(lead, 'value'))]; };
+    if (!old) fresh();
+    const pick = (label, options, now, run) => { const s = el('select', { class: 'sel', 'aria-label': label, onchange: () => run(s.value) }, options.map(([v, text]) => el('option', { value: v, text }))); s.value = now; return s; };
+    const go = () => {
+      if (!list.length) { CK.toast('Choose at least one'); return; }
+      n.show_when = { node: lead.id, [way]: list.length > 1 ? list : list[0] };
+      CK.closePop();
+      done();
+    };
+    const rest = el('div', { class: 'when-rest' });
+    const draw = () => {
+      if (lead.type === 'toggle') rest.replaceChildren(pick('On or off', [['on', 'is on'], ['off', 'is off']], list.includes(way === 'is') ? 'on' : 'off', (v) => { way = 'is'; list = [v === 'on']; }));
+      else if (lead.type === 'slider') {
+        rest.replaceChildren(pick('How to compare', [['above', 'is above'], ['below', 'is below'], ['is', 'is exactly'], ['is_not', 'is not']], way, (v) => { way = v; list = list.slice(0, 1); }),
+          W.number({ label: 'Number to compare with', value: list[0], step: M.held(lead, 'step') || undefined, onInput: (v) => { list = [v]; }, enter: go }).el);
+      } else {
+        rest.replaceChildren(pick('How to compare', [['is', 'is'], ['is_not', 'is not']], way, (v) => { way = v; }),
+          el('div', { class: 'when-list' }, [].concat(M.held(lead, 'options')).map(String).map((o) => el('label', {}, el('input', { type: 'checkbox', checked: list.map(String).includes(o), onchange: (e) => { list = list.map(String).filter((x) => x !== o); if (e.target.checked) list.push(o); } }), el('span', { text: o })))));
+      }
+    };
+    draw();
+    const first = pick('The control that decides', leads.map((x) => [x.id, M.title(x) + (x.publish ? '' : ' (not in Entity Info)')]), lead.id, (v) => { lead = S.nodes.get(v); fresh(); draw(); });
+    CK.pop(el('div', { class: 'when-pop', role: 'dialog', 'aria-label': 'Show only when' }, el('div', { class: 'menu-title', text: `Show “${M.title(n)}” in Entity Info only when` }), first, rest,
+      el('div', { class: 'when-do' }, el('button', { type: 'button', class: 'second', onclick: go }, 'Show only then'), n.show_when && el('button', { type: 'button', class: 'second', onclick: () => { CK.closePop(); C.always(id); } }, 'Always show'))), at);
+    first.focus({ preventScroll: true });
   };
   // Any input can become a control in Entity Info; core/expose.rb picks a fitting one.
   C.expose = (id, input) => H.send({ t: 'expose', graph: M.data(), node: id, input });
@@ -88,8 +153,7 @@
   C.usePicture = (id, file) => C.readPicture(file).then((data) => {
     const n = S.nodes.get(id);
     if (!n) return;
-    n.inputs.image = data;
-    if (!n.label) n.label = file.name.replace(/\.[^.]*$/, '').slice(0, 40);
+    n.inputs.image = data; // not the name of the file: recipes are passed on
     M.commit(); V.sync(); I.render();
   }, () => CK.toast(`"${file.name}" is not a picture that can be read`, 'error'));
   C.picture = (id) => {
@@ -151,6 +215,7 @@
   C.saveCut = (id) => H.send({ t: 'cut', node: id });
   C.dimension = (id) => H.send({ t: 'dimension', node: id });
   C.saveSheets = (id) => H.send({ t: 'sheets', node: id });
+  C.workOut = (id) => H.send({ t: 'work_out', node: id });
   C.savePack = (id) => H.send({ t: 'save_pack', node: id });
   C.showPicked = (id, index) => H.send({ t: 'picked', node: id, index });
   C.exposable = (n, p) => {
@@ -277,6 +342,7 @@
     const node = t.closest('.node'), wire = t.closest('.wire'), head = t.closest('.group > header');
     if (wire) {
       const w = V.wires.get(wire.dataset.wire).w;
+      if (w.all) { const shut = [...new Set(w.all.flatMap((o) => [o.from, o.to]))].filter(V.folded); CK.menu([{ label: 'Open its groups', icon: 'down', doc: `Stands for ${w.all.length} wire${w.all.length > 1 ? 's' : ''}`, run: () => V.openGroups(shut) }], at); return; }
       S.sel.clear(); S.selWire = w.key; V.selection();
       CK.menu([{ label: 'Remove wire', icon: 'close', key: 'Alt+click', run: () => { M.disconnect(w); S.selWire = null; done(); } },
         { label: 'Go to its start', icon: 'target', off: w.lost, run: () => { V.select([w.from]); V.reveal(w.from); } }, { label: 'Go to its end', icon: 'target', run: () => { V.select([w.to]); V.reveal(w.to); } }], at);
@@ -311,6 +377,10 @@
         one && n && n.type === 'table_file' && { label: 'Choose a file', icon: 'open', run: () => C.table(id) },
         one && n && n.type === 'tagged_geometry' && { label: 'Choose a tag', icon: 'target', run: () => C.tags(id) },
         control && { label: n.publish ? 'Hide from Entity Info' : 'Show in Entity Info', icon: 'pin', run: () => C.publish([...S.sel]) },
+        n && n.type === 'slider' && n.publish && { label: n.number_box ? 'Slider in Entity Info' : 'Number box in Entity Info', icon: 'pin', off: !n.number_box && M.tooFine(n), doc: n.number_box ? 'To drag the value again' : M.tooFine(n) ? CK.TOO_FINE : 'To type the exact value there', run: () => C.numberBox([...S.sel]) },
+        n && n.type === 'slider' && { label: n.handle ? 'No handle in the model' : 'Handle in the model', icon: 'target', doc: n.handle ? '' : 'To drag it in SketchUp itself', run: () => C.handle([...S.sel], !n.handle) },
+        one && n && n.type === 'slider' && n.handle && { label: 'Choose the place of its handle', icon: 'target', doc: 'Then click a point in the model', run: () => C.placeHandle(id) },
+        one && M.inInfo(n) && { label: 'Show only when…', icon: 'pin', doc: M.ruleText(n) ? `Now: when ${M.ruleText(n)}` : 'Keeps Entity Info short', run: () => C.showWhen(id, at) },
         [...S.sel].some((x) => C.canSwitch(S.nodes.get(x))) && { label: [...S.sel].every((x) => !C.canSwitch(S.nodes.get(x)) || S.nodes.get(x).off) ? 'Switch on' : 'Switch off', icon: 'power', key: 'Ctrl+E', run: C.power },
         one && n && n.type === 'output' && { label: 'Always show in a draft', icon: n.draft === 'keep' ? 'check' : 'bolt', run: () => C.draftWay(n, 'keep') },
         one && n && n.type === 'output' && { label: 'Leave out of a draft', icon: n.draft === 'skip' ? 'check' : 'bolt', run: () => C.draftWay(n, 'skip') },
@@ -329,7 +399,7 @@
     }
     const where = V.toWorld(e.clientX, e.clientY);
     CK.menu([{ label: 'Add a node', icon: 'plus', key: 'Tab', run: () => CK.palette(at) }, { label: 'Add a note', icon: 'note', run: () => C.addNote(where.map(Math.round)) }, { label: 'Paste', key: 'Ctrl+V', off: !M.clip(), run: () => C.paste(null, where) }, null,
-      { label: 'Select all', key: 'Ctrl+A', run: () => V.select([...S.nodes.keys()]) }, { label: 'Fit everything', icon: 'fit', key: 'Home', run: () => V.fit() }, { label: 'Tidy up', icon: 'tidy', key: 'Ctrl+L', run: C.tidy }], at);
+      { label: 'Select all', key: 'Ctrl+A', run: () => V.select([...S.nodes.keys()]) }, { label: 'Fit everything', icon: 'fit', key: 'Home', run: () => V.fit() }, { label: 'Tidy up', icon: 'tidy', key: 'Ctrl+L', run: C.tidy }, ...(S.groups.length ? [null, ...(S.groups.length > 1 ? allGroups() : [{ label: S.groups[0].collapsed ? 'Open the group' : 'Collapse the group', icon: S.groups[0].collapsed ? 'down' : 'right', run: () => V.fold(S.groups, !S.groups[0].collapsed) }])] : [])], at);
   };
 
   // ---- top bar ---------------------------------------------------------------------------
@@ -352,7 +422,7 @@
       show: CK.button('eye', 'Show results in SketchUp', () => showing(ui.show), { text: 'Show', tip: 'Highlight the results of nodes in SketchUp' }),
       status: el('button', { type: 'button', class: 'status', onclick: firstProblem }, el('i', { class: 'lamp' }), el('span')),
       theme: CK.button('moon', 'Light or dark', () => T.theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')),
-      help: CK.button('help', 'Help', () => CK.help(), { tip: 'Keyboard and mouse (?)' }), more: CK.button('more', 'More', () => more(ui.more)),
+      help: CK.button('help', 'Help', () => CK.help(), { tip: 'Help, keyboard and mouse (?)' }), more: CK.button('more', 'More', () => more(ui.more)),
       ins: CK.button('panel', 'Details', () => I.open(!I.isOpen()), { tip: 'Details (Ctrl+I)' })
     };
     CK.$('#bar').append(ui.home, name, el('span', { class: 'sep' }), ui.lib, ui.undo, ui.redo, el('span', { class: 'sep' }), ui.examples, ui.draft, ui.saved, ui.show, ui.tidy, ui.fit, el('span', { class: 'grow' }), ui.status, el('span', { class: 'sep' }), ui.theme, ui.help, ui.more, ui.ins);
@@ -396,9 +466,10 @@
       { label: 'Nothing', icon: 'close', off: !S.show.all && !S.show.follow && !S.shown.size, run: C.showNone }, { title: 'Or press the eye on a node' }], anchor);
   }
   function more(anchor) {
-    CK.menu([{ label: 'Find it in SketchUp', icon: 'target', run: () => H.send({ t: 'zoom' }) }, { label: 'Bake a plain copy', icon: 'Solids', off: !S.open, doc: 'Ordinary geometry beside this one, which stays live', run: () => H.send({ t: 'bake', ref: S.ref }) },
+    CK.menu([{ label: 'Find it in SketchUp', icon: 'target', run: () => H.send({ t: 'zoom' }) }, { label: 'Handles in the model', icon: 'target', off: !S.open, doc: 'Drag the sizes in SketchUp itself', run: () => H.send({ t: 'handles' }) }, { label: 'Bake a plain copy', icon: 'Solids', off: !S.open, doc: 'Ordinary geometry beside this one, which stays live', run: () => H.send({ t: 'bake', ref: S.ref }) },
       { label: 'Bake and replace', icon: 'Solids', off: !S.open, doc: 'This component loses its recipe. Undo in SketchUp brings it back', run: () => H.send({ t: 'bake', ref: S.ref, replace: true }) }, null, { label: 'Save as a file', icon: 'Finish', off: !S.open, run: C.export }, { label: 'Open a file', icon: 'open', run: C.import }, null,
-      { label: 'Examples', icon: 'open', run: () => examples(anchor) }, { label: 'Keyboard and mouse', icon: 'help', key: '?', run: CK.help }, { title: `Cricket ${S.version}` }], anchor);
+      { label: 'Examples', icon: 'open', run: () => examples(anchor) }, { label: 'Keyboard and mouse', icon: 'help', key: '?', run: CK.help },
+      { label: 'First steps', icon: 'help', doc: 'A fence in ten minutes. Opens in your browser', run: () => H.send({ t: 'help', page: 'first_steps' }) }, { label: 'Report a problem', icon: 'note', doc: 'A form on GitHub. Opens in your browser', run: () => H.send({ t: 'help', page: 'problem' }) }, { title: `Cricket ${S.version}` }], anchor);
   }
   const problems = () => [...S.nodes.values()].filter((n) => !M.spec(n) || M.state(n.id).kind === 'err');
   let nextProblem = 0;
@@ -419,7 +490,7 @@
     else if (r && r.error) { kind = 'err'; text = r.error; }
     else if (bad) { kind = 'err'; text = `${CK.plural(bad, 'node')} ${bad === 1 ? 'has' : 'have'} a problem`; }
     else if (r) {
-      const s = r.stats || {}, bits = [r.draft ? 'Draft' : 'Up to date', CK.ms(r.ms || 0)];
+      const s = r.stats || {}, bits = [r.draft ? 'Draft' : r.older ? 'A Freeze holds an older result' : 'Up to date', CK.ms(r.took || s.total_ms || r.ms || 0)];
       if (s.faces) bits.push(CK.plural(s.faces, 'face'));
       if (s.copies) bits.push(CK.plural(s.copies, 'copy', 'copies'));
       if (r.draft && r.draft.left_out.length) bits.push(`${r.draft.left_out.slice(0, 2).join(' and ')}${r.draft.left_out.length > 2 ? ` and ${r.draft.left_out.length - 2} more` : ''} left out`);
@@ -427,14 +498,24 @@
     } else text = S.nodes.size ? 'Not worked out yet' : 'Empty recipe';
     ui.status.className = 'status is-' + kind;
     ui.status.lastChild.textContent = text;
-    ui.status.dataset.tip = (H.online ? (H.kind() === 'sketchup' ? 'Connected to SketchUp. ' : 'Connected to the test server. ') : '') + text + (bad ? '. Click to go to it' : '');
+    ui.status.dataset.tip = (H.online ? (H.kind() === 'sketchup' ? 'Connected to SketchUp. ' : 'Connected to the test server. ') : '') + text + (bad ? '. Click to go to it' : '') + spent(r);
   };
+
+  // Where the time of the last change went.
+  function spent(r) {
+    if (!r || r.ms == null || !S.open) return '';
+    const s = r.stats || {}, all = Object.keys(r.nodes || {}).length, bits = [`Calculating ${CK.ms(r.ms)}, ${r.computed || 0} of ${CK.plural(all, 'node')} worked out anew`];
+    if (s.write_ms != null) bits.push(`drawing in SketchUp ${CK.ms(s.write_ms)}`);
+    if (r.took) { const rest = r.took - r.ms - (s.write_ms || 0); if (rest >= 1) bits.push(`the rest ${CK.ms(rest)}`); bits.push(`all together ${CK.ms(r.took)}`); }
+    return `. ${bits.join('; ')}.${S.compiled === true ? ' The quick C++ part is on.' : S.compiled ? ` The quick C++ part is off: ${S.compiled}.` : ''}`;
+  }
 
   // ---- messages ----------------------------------------------------------------------------------
   H.on('online', () => { T.status(); if (!S.open) CK.start.show(); });
   H.on('busy', () => { T.status(); if (H.busySince) setTimeout(T.status, 200); });
   H.on('silent', () => CK.toast('SketchUp did not answer. Your change is kept here and will be sent with the next one', 'error'));
   H.on('init', (m) => {
+    S.compiled = m.compiled;
     S.specs = new Map(m.nodes.map((s) => [s.id, Object.assign({ inputs: [], outputs: [], keywords: [] }, s, { inputs: (s.inputs || []).map(portIn), outputs: (s.outputs || []).map(portIn) })]));
     S.base = m.categories.filter((c) => m.nodes.some((s) => s.category === c));
     S.library = m.library || {};
@@ -470,6 +551,7 @@
     document.body.classList.remove('starting');
     CK.$('#start').hidden = true;
     V.measure();
+    if (!same) V.forgetOverview();
     M.load(m.graph, { keep: same });
     mine();
     V.placeMissing();
@@ -482,7 +564,7 @@
       const b = news.length && V.bounds(news), a = b && V.toScreen(b[0], b[1]);
       if (m.origin === 'mcp' && b && !V.inside({ x: a[0], y: a[1] })) V.fit();
     }
-    if (m.look && m.look.length) { V.select(m.look); V.fit(m.look, true); }
+    if (m.look && m.look.length) { V.openGroups(m.look); V.select(m.look); V.fit(m.look, true); }
     I.render();
     T.sync();
     T.status();
@@ -496,8 +578,17 @@
   });
   H.on('result', (m) => { S.result = m; V.results(); I.results(); T.status(); CK.paper.stale(); });
   H.on('values', (m) => {
-    for (const id in m.values) { const n = S.nodes.get(id); if (n) { const x = m.values[id]; M.set(n, 'value', n.type === 'slider_2d' && typeof x === 'string' ? x.split(/[;,\s]+/).map(Number) : x); I.values(id); } }
+    for (const id in m.values) { const n = S.nodes.get(id); if (n) { const x = m.values[id]; M.widen(n, x); M.set(n, 'value', n.type === 'slider_2d' && typeof x === 'string' ? x.split(/[;,\s]+/).map(Number) : x); I.values(id); } }
     M.commit('entity-info', true);
+    V.sync();
+  });
+  // Somebody drags a handle in the model. A length can go past its ends there, and they go along.
+  H.on('dragged', (m) => {
+    const n = S.nodes.get(m.node);
+    if (!n) return;
+    for (const k in m.inputs) M.set(n, k, m.inputs[k]);
+    I.values(m.node);
+    M.commit('handle', true);
     V.sync();
   });
   H.on('exposed', (m) => {
@@ -509,6 +600,7 @@
     T.sync();
     CK.toast(m.text);
   });
+  H.on('dropped', () => CK.toast('Nothing was saved, because the last change gave no result. Press the button again', 'error'));
   H.on('page', CK.paper.show);
   H.on('script_ok', CK.script.done);
   H.on('script_bad', CK.script.bad);
@@ -528,7 +620,7 @@
     const at = from ? mid(from) : V.centre();
     let best = Infinity, got = null;
     for (const id of S.nodes.keys()) {
-      if (S.sel.has(id)) continue;
+      if (S.sel.has(id) || V.folded(id)) continue;
       const p = mid(V.bounds([id])), x = p[0] - at[0], y = p[1] - at[1], along = x * dx + y * dy, off = Math.abs(x * dy) + Math.abs(y * dx);
       if (from && along <= 4) continue;
       const d = Math.abs(along) + off * (dx ? 1.2 : 2);
@@ -559,7 +651,7 @@
     if (CK.popOpen() && !ctrl) return;
     if (ctrl && e.shiftKey && k.toLowerCase() === 'd') { e.preventDefault(); C.draft(); return; }
     if (ctrl) {
-      const run = { h: C.quiet, z: e.shiftKey ? C.redo : C.undo, y: C.redo, d: C.duplicate, g: e.shiftKey ? () => C.ungroup() : C.group, l: C.tidy, a: () => V.select([...S.nodes.keys()]), 0: () => V.fit(), '=': () => V.zoomBy(1.25), '+': () => V.zoomBy(1.25), '-': () => V.zoomBy(0.8), i: () => I.open(!I.isOpen()), e: C.power, m: () => C.pack(), b: () => L.open(!document.body.classList.contains('lib-open')), f: L.focus, s: () => { if (S.open) C.export(); } }[k.toLowerCase()];
+      const run = { h: C.quiet, z: e.shiftKey ? C.redo : C.undo, y: C.redo, d: C.duplicate, g: e.shiftKey ? () => C.ungroup() : C.group, l: C.tidy, k: C.fold, a: () => V.select([...S.nodes.keys()]), 0: () => V.fit(), '=': () => V.zoomBy(1.25), '+': () => V.zoomBy(1.25), '-': () => V.zoomBy(0.8), i: () => I.open(!I.isOpen()), e: C.power, m: () => C.pack(), b: () => L.open(!document.body.classList.contains('lib-open')), f: L.focus, s: () => { if (S.open) C.export(); } }[k.toLowerCase()];
       if (!run || (field && 'zyda'.includes(k.toLowerCase())) || !S.open) return;
       e.preventDefault();
       run();
@@ -573,7 +665,7 @@
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
     if (arrow) {
       e.preventDefault();
-      if (e.altKey && S.sel.size) { const d = e.shiftKey ? 40 : 8; S.sel.forEach((id) => { const n = S.nodes.get(id); n.pos = [n.pos[0] + arrow[0] * d, n.pos[1] + arrow[1] * d]; }); M.commit('nudge'); V.sync(); } else step(arrow[0], arrow[1]);
+      if (e.altKey && S.sel.size) { const d = e.shiftKey ? 40 : 8; S.sel.forEach((id) => { const n = S.nodes.get(id); if (!V.overview()) n.pos = [n.pos[0] + arrow[0] * d, n.pos[1] + arrow[1] * d]; }); S.groups.forEach((g) => { if (V.overview() && g.at && g.nodes.some((id) => S.sel.has(id))) g.at = [g.at[0] + arrow[0] * d, g.at[1] + arrow[1] * d]; }); M.commit('nudge'); V.sync(); } else step(arrow[0], arrow[1]);
       return;
     }
     const run = { Delete: C.remove, Backspace: C.remove, F2: C.rename, Home: () => V.fit(e.shiftKey ? [...S.sel] : null),

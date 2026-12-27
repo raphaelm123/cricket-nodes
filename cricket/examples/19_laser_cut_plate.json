@@ -7,6 +7,7 @@
    "type": "slider",
    "label": "Width",
    "publish": true,
+   "handle": true,
    "inputs": {
     "value": 320,
     "min": 200,
@@ -20,6 +21,7 @@
    "type": "slider",
    "label": "Height",
    "publish": true,
+   "handle": true,
    "inputs": {
     "value": 220,
     "min": 180,
@@ -33,6 +35,7 @@
    "type": "slider",
    "label": "Corner radius",
    "publish": true,
+   "handle": true,
    "inputs": {
     "value": 24,
     "min": 2,
@@ -46,6 +49,7 @@
    "type": "slider",
    "label": "Middle hole",
    "publish": true,
+   "handle": {"piece":0,"kind":"vertex","low":[184.7487,85.2513,6.0],"high":[135.2513,134.7487,0.0],"at":[24.7487,-24.7487,6.0],"part":"Plate","index":419,"of":730},
    "inputs": {
     "value": 70,
     "min": 20,
@@ -71,6 +75,7 @@
    "type": "slider",
    "label": "Thickness",
    "publish": true,
+   "handle": true,
    "inputs": {
     "value": 6,
     "min": 1,

@@ -105,7 +105,7 @@ module Cricket
     end
 
     def full(d)
-      Host.whole(d)
+      Host.ready(d)
       { ref: Host.ref(d), name: d.name, report: Host.report(d) }
     end
 
@@ -152,7 +152,7 @@ module Cricket
       d = Host.find(p['ref'])
       Host.report(d)
       n = Host.graph(d).fetch(p['node'])
-      vals = Host.whole(d)&.values&.dig(n.id) or raise CricketError, "#{n.id} has no result: #{Host.state(d).result&.errors&.dig(n.id)}"
+      vals = Host.values_of(d, n.id) or raise CricketError, "#{n.id} has no result: #{Host.state(d).result&.errors&.dig(n.id) || ('a Data gate before it is off' if Host.report(d).dig(:nodes, n.id, :later) == 'gate')}"
       ports = p['port'] ? [p['port'].to_sym] : n.spec.outputs.keys
       { node: n.id, outputs: ports.to_h { |o| s = Report.output(vals[o], (p['limit'] || 20).clamp(1, 500)); [o, s.except(:sample).merge(values: s[:sample])] } }
     end

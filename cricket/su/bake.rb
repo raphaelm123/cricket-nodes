@@ -11,7 +11,7 @@ module Cricket
 
     # A plain copy beside the live component, which stays as it is.
     def copy(d)
-      Host.report(d)
+      whole!(d)
       from = d.instances.first
       Host.operation("Bake #{d.name}") do |m|
         n = m.definitions.add("#{d.name} (baked)")
@@ -35,7 +35,7 @@ module Cricket
 
     # The component itself becomes plain, everywhere it is used. Undo brings the recipe back.
     def replace(d)
-      Host.report(d)
+      whole!(d)
       raise CricketError, 'There is nothing to bake: this recipe shows no geometry yet' if parts(d).empty?
 
       Host.operation("Bake #{d.name}") do |m|
@@ -57,6 +57,19 @@ module Cricket
     end
 
     def parts(d) = Writer.pieces(d)
+
+    # A draft leaves things out, and baking would lose them for good.
+    def whole!(d)
+      raise CricketError, 'Draft is on, so the model does not show everything. Switch Draft off first, then bake' if Draft.on?(Host.graph(d))
+
+      Host.report(d)
+      r = Host.state(d).result
+      return if r.nil? || r.up_to_date?
+
+      raise CricketError, 'A Data gate is off, so the model does not show everything. Turn it on first, then bake' if r.gated.to_a.any?
+
+      raise CricketError, 'A Freeze may hold an older result, so the model is not up to date. Turn its On off first, then bake'
+    end
 
     # Gives the baked copy definitions of its own, one for each shape: editing it leaves the live one alone.
     def own(ents, made)

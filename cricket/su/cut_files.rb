@@ -11,7 +11,7 @@ module Cricket
     def nodes(graph) = graph.nodes.each_value.select { |n| n.type == TYPE }
 
     def sheet(d, id)
-      r = Host.whole(d)
+      r = Host.for_files(d)
       raise CricketError, "#{id}: #{r.errors[id]}" if r&.errors&.key?(id)
 
       r&.values&.dig(id, :file) or raise CricketError, "'#{id}' is not a Cutting file node with a result"

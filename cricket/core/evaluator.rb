@@ -20,10 +20,12 @@ module Cricket
     def key = @key ||= Digest::MD5.hexdigest([@curves, @faces].map { |l| l.map { |c| [c.closed, c.points.map(&:to_a)] } }.inspect + @points.map(&:to_a).inspect + @picks.map { |k, s| [k, s&.key] }.inspect)
   end
 
-  # waiting: ids of workshop nodes that were left for later, see LATER.
+  # waiting: ids of workshop nodes that were left for later, see LATER. clicks: those among them that a person has to ask for.
   # left_out: ids of outputs a draft skips. thinned: { part name => only every nth piece is shown }
-  Result = Struct.new(:values, :errors, :warnings, :times, :parts, :ms, :computed, :left_out, :thinned, :waiting, keyword_init: true) do
+  # gated: those of waiting that a Data gate holds back. held: Freeze nodes with an older result. unused: nodes that nothing needs now.
+  Result = Struct.new(:values, :errors, :warnings, :times, :parts, :ms, :computed, :left_out, :thinned, :waiting, :clicks, :gated, :held, :unused, keyword_init: true) do
     def ok? = errors.empty?
+    def up_to_date? = [gated, held].all? { |l| l.nil? || l.empty? }
   end
 
   # Runs a graph.
@@ -42,17 +44,33 @@ module Cricket
 
     # Making drawings and packs takes time and changes nothing in the model. With later: true they are left out,
     # unless an Output needs them, so that a slider stays quick. A second run without it only does what was left.
-    LATER = %w[how_made part_drawings drawing_set export].freeze
+    LATER = %w[how_made parts_list part_drawings drawing_set export].freeze
+    # Of those, what is worked out only when a person asks for it, together with everything after it. With later: :click only
+    # these are left out.
+    ON_CLICK = %w[parts_list].freeze
+
+    # Nodes that need only some of their inputs, and the input that says which. That one is worked out first.
+    DECIDES = { 'switch' => 'condition', 'pick' => 'index', 'data_gate' => 'on', 'freeze' => 'on' }.freeze
+    PASSES = %w[data_gate freeze].freeze
+    OLDER = 'Holds an older result: what comes into it has changed since. Turn On off to bring it up to date'
+    DOUBT = 'After Undo the model may show an older result here. Turn On off to be sure'
 
     def initialize(budget: 40.0)
       @budget = budget
       @cache = {}
+      @kept = {}
     end
 
     attr_reader :cache
+    # kept: what the Freeze nodes hold, { id => [sign, key, outputs, warnings] }. doubt: the model was changed behind our back
+    # (Undo), so what it shows may be older than what is kept.
+    attr_accessor :kept, :doubt
 
     # only: evaluate just what this node id needs.
-    def run(graph, context = Context.new, only: nil, later: false)
+    # hold: whether Data gate and Freeze do their work. Without it everything is worked out live, as files need it.
+    # With :look nothing that a Freeze keeps is changed, for a look at other values.
+    def run(graph, context = Context.new, only: nil, later: false, hold: false)
+      @hold = hold
       return run_flat(graph, context, only, later) unless graph.nodes.each_value.any? { |n| Blocks.open?(n, graph) }
 
       t0 = now
@@ -65,6 +83,11 @@ module Cricket
       r
     rescue CricketError => e # a definition that cannot be unpacked
       nothing({ graph: e.message })
+    end
+
+    # The values of one node. One that nothing needs is worked out now, because somebody looks at it. The block gives the context.
+    def values_of(id, result, graph)
+      result.values[id] || (result.unused&.include?(id) ? run(graph, yield, only: id, hold: :look).values[id] : nil)
     end
 
     def nothing(errors) = Result.new(values: {}, errors: errors, warnings: {}, times: {}, parts: [], ms: 0, computed: 0, left_out: [], thinned: {})
@@ -80,27 +103,33 @@ module Cricket
       times = {}
       keys = {}
       computed = 0
-      graph.problems.each { |p| (errors[p[:node] || :graph] ||= p[:message]) }
-      if errors[:graph]
-        return nothing(errors)
+      links = graph.links # once: everything below asks for them again and again
+      graph.problems(false).each { |p| (errors[p[:node] || :graph] ||= p[:message]) }
+      begin
+        order = graph.order(links) unless errors[:graph]
+      rescue CricketError => e
+        errors[:graph] = e.message
       end
+      return nothing(errors) if errors[:graph]
 
-      order = graph.order
+      @kept.delete_if { |id, _| graph[id]&.type != 'freeze' } if hold? && !only
+      all = order
       skip = only ? [] : Draft.skipped(graph)
-      if only then order &= upstream(graph, graph[only] ? [only] : order.select { |id| id.start_with?("#{only}/") })
-      elsif skip.any? then order &= upstream(graph, ends(graph) - skip)
+      if only then order &= upstream(links, graph[only] ? [only] : order.select { |id| id.start_with?("#{only}/") })
+      elsif skip.any? then order &= upstream(links, ends(links) - skip)
       end
-      waiting = later ? postponed(graph, order) : []
-      order -= waiting
+      clicks = later ? postponed(graph, order, ON_CLICK, links) : []
+      waiting = later && later != :click ? postponed(graph, order, LATER, links) : clicks
       @draft = Draft.on?(graph)
-      order.each do |id|
+      # need: the nodes it takes something from. ports: the inputs it uses, nil for all.
+      solve = lambda do |id, need, ports|
         node = graph[id]
         next if errors[id]
 
-        blocked = node.sources.find { |s| errors[s] }
+        blocked = need.find { |s| errors[s] }
         next errors[id] = "Waiting for '#{graph[blocked].label || blocked.split('/').first}'" if blocked
 
-        keys[id] = key = cache_key(node, keys, context, graph)
+        keys[id] = key = cache_key(node, keys, context, graph, ports)
         if (hit = @cache[key])
           values[id], warnings[id] = hit
           times[id] = 0.0
@@ -111,7 +140,7 @@ module Cricket
         context.warnings.clear
         begin
           # Between items the time is checked by tick; this stops one endless step, so SketchUp always comes back.
-          values[id] = Timeout.timeout(LONGEST, TooLong) { run_node(node, values, context, graph) }
+          values[id] = Timeout.timeout(LONGEST, TooLong) { run_node(node, values, context, graph, ports) }
           warnings[id] = context.warnings.uniq unless context.warnings.empty?
           @cache[key] = [values[id], warnings[id]]
           computed += 1
@@ -128,12 +157,27 @@ module Cricket
         end
         times[id] = ((now - t) * 1000).round(2)
       end
+      if order.any? { |id| DECIDES.key?(graph[id].type) }
+        roots = only ? order & [only, *order.select { |id| id.start_with?("#{only}/") }] : ends(links) - skip
+        wait = (waiting | clicks).select { |id| LATER.include?(graph[id].type) }.to_h { |id| [id, ON_CLICK.include?(graph[id].type) ? :click : :later] }
+        done, held = walk(graph, roots, links, wait, { values: values, errors: errors, warnings: warnings, times: times, keys: keys }, solve,
+                          tails: only ? {} : tails(graph, roots), sign: signs(graph, all, context))
+        waiting = order.select { |id| wait[id] && done[id] }
+        clicks = waiting.select { |id| wait[id] == :click }
+        gated = waiting.select { |id| wait[id] == :gate }
+        unused = order.reject { |id| done[id] }
+        # What is missing there does not matter now, but it is good to know.
+        unused.each { |id| (text = errors.delete(id)) && warnings[id] = [text] }
+      else
+        (order - waiting).each { |id| solve.(id, links[id], nil) }
+      end
       most = [600, order.size * 3].max
       @cache.shift while @cache.size > most
       parts = only ? [] : collect_parts(graph, values, order)
       parts, thinned = Draft.thin(parts) if @draft
       Result.new(values: values, errors: errors, warnings: warnings.compact, times: times,
-                 parts: parts, ms: ((now - t0) * 1000).round(1), computed: computed, left_out: skip, thinned: thinned || {}, waiting: waiting)
+                 parts: parts, ms: ((now - t0) * 1000).round(1), computed: computed, left_out: skip, thinned: thinned || {}, waiting: waiting, clicks: clicks,
+                 gated: gated || [], held: held || [], unused: unused || [])
     end
 
     def self.depth(v) = v.is_a?(Array) ? 1 + (v.map { |x| depth(x) }.max || 0) : 0
@@ -147,7 +191,7 @@ module Cricket
         next v.each(&walk) if v.is_a?(Array)
 
         leaves += 1
-        types[Coerce.describe(v).sub(/\Aan? /, '')] += 1 unless v.nil?
+        types[v.is_a?(Numeric) ? 'a number' : Coerce.describe(v)] += 1 unless v.nil?
         first << (v.nil? ? 'nothing' : Coerce.text(v)) if first.size < sample
       end
       walk.(value)
@@ -158,46 +202,159 @@ module Cricket
         shape << v.size
         v = v.first
       end
-      { type: types.keys.join(' + '), depth: d, count: leaves, shape: shape, sample: first }
+      { type: types.keys.map { |t| t.sub(/\Aan? /, '') }.uniq.join(' + '), depth: d, count: leaves, shape: shape, sample: first }
     end
 
     private
 
     def now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
-    def upstream(graph, ids)
+    def upstream(links, ids)
       seen = {}
       stack = ids.dup
       while (n = stack.pop)
-        next if seen[n] || !graph[n]
+        next if seen[n] || !links[n]
 
         seen[n] = true
-        stack.concat(graph[n].sources)
+        stack.concat(links[n])
       end
       seen.keys
     end
 
     # The workshop nodes and what comes after them, except what the model itself needs.
-    def postponed(graph, order)
+    def postponed(graph, order, types, links)
+      needed = upstream(links, order.select { |id| graph[id].type == 'output' }).to_h { |id| [id, true] }
       out = {}
-      order.each { |id| out[id] = true if LATER.include?(graph[id].type) || graph[id].sources.any? { |s| out[s] } }
-      out.empty? ? [] : out.keys - upstream(graph, order.select { |id| graph[id].type == 'output' })
+      order.each { |id| out[id] = true if !needed[id] && (types.include?(graph[id].type) || links[id].any? { |s| out[s] }) }
+      out.keys
     end
 
     # Nodes that nothing else uses.
-    def ends(graph)
-      used = graph.nodes.each_value.flat_map(&:sources).to_h { |s| [s, true] }
-      graph.nodes.keys.reject { |id| used[id] }
+    def ends(links)
+      used = links.each_value.flat_map(&:itself).to_h { |s| [s, true] }
+      links.keys.reject { |id| used[id] }
     end
 
-    def cache_key(node, keys, context, graph)
-      parts = node.inputs.sort.map do |k, v|
+    def hold? = @hold == true
+
+    # Works out what the roots need, asking back from there: a node that decides first gets the input that says what it needs,
+    # and then only that. Everything comes before what uses it. => [{ id => seen }, ids of Freeze nodes with an older result]
+    # wait: { id => why it is left for later }, which grows. found: values, errors and so on by id.
+    # tails: loose ends inside a node of your own, by its id: they are worked out as soon as anything else in it is.
+    def walk(graph, roots, links, wait, found, solve, tails:, sign:)
+      errors = found[:errors]
+      done = {}
+      plan = {}
+      old = {} # made from an older result
+      held = []
+      roots -= tails.values.flatten
+      stack = roots.reverse.map { |id| [id, :first] }
+      until stack.empty?
+        id, step = stack.pop
+        node = graph[id]
+        next if done[id] || !node
+
+        decides = DECIDES[node.type] unless node.off || errors[id]
+        case step
+        when :first
+          tails.delete(id.split('/').first)&.each { |t| stack.unshift([t, :first]) } unless tails.empty?
+          @kept.delete(id) if node.off && hold?
+          need = decides ? sources(node, [decides]) : links[id]
+          plan[id] = [need, nil]
+          stack << [id, decides ? :decide : :work]
+        when :decide
+          need = plan[id][0]
+          next stack << [id, :work] if need.any? { |s| wait[s] || errors[s] }
+
+          on, ports = decide(node, decides, found[:values], graph)
+          if node.type == 'data_gate' && on == false && @hold
+            wait[id] = :gate
+            next done[id] = true
+          elsif node.type == 'freeze' && on && @hold && (kept = @kept[id])
+            stale = kept[0] != sign.(id)
+            hand_on(id, kept, found, stale ? OLDER : (DOUBT if @doubt))
+            held << id if stale || @doubt
+            old[id] = true if stale
+            next done[id] = true
+          end
+          @kept.delete(id) if node.type == 'freeze' && !on && hold?
+          need = ports ? need | sources(node, ports) : links[id]
+          plan[id] = [need, ports, on]
+          stack << [id, :work]
+        else
+          done[id] = true
+          need, ports, on = plan[id]
+          unless wait.empty?
+            why = [wait[id], *need.map { |s| wait[s] }]
+            next wait[id] = %i[gate click later].find { |w| why.include?(w) } if why.any?
+          end
+
+          solve.(id, need, ports)
+          old[id] = true if !old.empty? && need.any? { |s| old[s] }
+          next unless node.type == 'freeze' && on && @hold && !errors[id]
+
+          @kept[id] = [old[id] ? nil : sign.(id), found[:keys][id], found[:values][id], found[:warnings][id]] if hold?
+          next unless @doubt
+
+          held << id
+          found[:warnings][id] = [*found[:warnings][id], DOUBT]
+          next
+        end
+        need.reverse_each { |s| stack << [s, :first] unless done[s] }
+      end
+      [done, held]
+    end
+
+    # A Freeze that is on. It gets the key its result had when that was worked out, so what comes after it has the same keys as
+    # then: a stored result always belongs to the values it was made from, also when a live run for files shares the cache.
+    def hand_on(id, kept, found, note)
+      _, found[:keys][id], found[:values][id], warnings = kept
+      found[:warnings][id] = note ? [*warnings, note] : warnings
+      found[:times][id] = 0.0
+    end
+
+    # => [the value that decides, the inputs that are needed], or nothing when all are: for a list, or for a value that is no good.
+    def decide(node, port, values, graph)
+      v = given(node, node.spec.inputs[port.to_sym], values, graph)
+      case node.type
+      when 'switch' then [v, [v ? 'yes' : 'no']] if [true, false].include?(v)
+      when 'pick' then [v, v.negative? ? [] : [%w[a b c d e f][v]].compact] if v.is_a?(Integer)
+      else [Passing.on?(v), ['value']]
+      end
+    rescue StandardError # told when the node itself runs
+      nil
+    end
+
+    def sources(node, ports) = ports.flat_map { |k| (v = node.inputs[k]).is_a?(Hash) && v.key?('from') ? Array(v['from']).map { |r| Graph.split(r).first } : [] }
+
+    # { id of a node of your own that something uses => the ends inside it that nothing uses }
+    def tails(graph, roots)
+      inside = roots.select { |id| id.include?('/') }
+      return {} if inside.empty?
+
+      used = graph.origin.links.each_value.flat_map(&:itself).to_h { |s| [s, true] }
+      inside.group_by { |id| id.split('/').first }.select { |id, _| used[id] }
+    end
+
+    # What a result depends on when everything is live, without working anything out. A Freeze is up to date while this is the same.
+    def signs(graph, order, context)
+      all = nil
+      lambda do |id|
+        all ||= order.each_with_object({}) { |i, h| h[i] = cache_key(graph[i], h, context, graph, PASSES.include?(graph[i].type) ? ['value'] : nil) }
+        all[id]
+      end
+    end
+
+    # ports: the inputs that were chosen. The others, and what chose, make no difference to the result, so they are not in the key.
+    def cache_key(node, keys, context, graph, ports = nil)
+      parts = (ports ? node.inputs.slice(*ports) : node.inputs).sort.map do |k, v|
         if v.is_a?(Hash) && v.key?('from')
           "#{k}<#{Array(v['from']).map { |r| a, b = Graph.split(r); "#{keys[a]}.#{b}" }.join('+')}#{'*' if v['from'].is_a?(Array)}"
         else
           "#{k}=#{v.inspect}"
         end
       end
+      parts << "only #{ports.join}" if ports
       parts << context.key if node.spec.category == 'Controls'
       parts << 'off' if node.off
       parts << node.lists.inspect if node.lists
@@ -208,21 +365,14 @@ module Cricket
       Digest::MD5.hexdigest("#{node.type}|#{parts.join('|')}")
     end
 
-    def run_node(node, values, context, graph)
+    def run_node(node, values, context, graph, ports = nil)
       spec = node.spec
       return pass_on(node, values, graph) if node.off
 
       args = {}
       spec.inputs.each_value do |p|
-        raw = node.inputs[p.name.to_s]
-        v = if raw.is_a?(Hash) && raw.key?('from')
-              Coerce.deep(read_wire(raw['from'], values, graph), p.type)
-            else
-              p.access == :tree && !p.wire ? raw : Coerce.literal(raw.nil? ? p.default : raw, p.type) # a link is kept as it is
-            end
-        args[p.name] = node.lists ? PortLists.apply(v, node.lists["in.#{p.name}"]) : v
-      rescue CricketError => e
-        raise CricketError, "#{p.label}: #{e.message}"
+        unasked = ports && !ports.include?(p.name.to_s) && DECIDES[node.type] != p.name.to_s
+        args[p.name] = unasked ? nil : given(node, p, values, graph)
       end
       args = Draft.lighter(spec, args) if @draft
       args = Finer.args(spec, args) if Finer.on?
@@ -232,6 +382,19 @@ module Cricket
               loop_over(spec, args, context, spec.outputs.size == 1 ? spec.outputs.keys.first : nil)
             end
       node.lists && out.is_a?(Hash) ? out.to_h { |k, v| [k, PortLists.apply(v, node.lists["out.#{k}"])] } : out
+    end
+
+    # What an input holds, as the type it wants.
+    def given(node, p, values, graph)
+      raw = node.inputs[p.name.to_s]
+      v = if raw.is_a?(Hash) && raw.key?('from')
+            Coerce.deep(read_wire(raw['from'], values, graph), p.type)
+          else
+            p.access == :tree && !p.wire ? raw : Coerce.literal(raw.nil? ? p.default : raw, p.type) # a link is kept as it is
+          end
+      node.lists ? PortLists.apply(v, node.lists["in.#{p.name}"]) : v
+    rescue CricketError => e
+      raise CricketError, "#{p.label}: #{e.message}"
     end
 
     SHAPES = %i[geometry mesh surface curve].freeze
@@ -349,7 +512,7 @@ module Cricket
       outs = graph.nodes.values.select { |n| n.type == 'output' && !n.inputs['geometry'].nil? }
       return outs.filter_map { |n| values[n.id] && values[n.id][:part] }.flatten.compact if outs.any?
 
-      (ends(graph) & order).map { |id| graph[id] }.reject { |n| n.off || n.type == 'output' }.filter_map do |n|
+      (ends(graph.links) & order).map { |id| graph[id] }.reject { |n| n.off || n.type == 'output' }.filter_map do |n|
         v = values[n.id] or next
         port = n.spec.outputs.values.find { |p| %i[geometry mesh curve surface].include?(p.type) } or next
         Part.new(name: n.label || n.spec.name, geometry: [v[port.name]].flatten.compact)

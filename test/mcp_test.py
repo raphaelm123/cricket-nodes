@@ -96,6 +96,7 @@ class FakeSketchUp:
             "status": lambda: {"version": "0.1.0", "sketchup": "27.0", "model": self.name, "components": 1, "active": "42"},
             "nodes": lambda: NODES,
             "components": lambda: [{"ref": "42", "name": "Rail", "recipe": "Rail", "nodes": 3, "copies": 2, "active": True, "controls": [
+                {"id": "cover", "label": "Roof cover", "type": "slider", "value": 40, "min": 0, "max": 100, "shown_when": "Roof is on", "hidden": True},
                 {"id": "n", "label": "Posts", "type": "slider", "value": 11, "min": 2, "max": 40},
                 {"id": "c", "label": None, "type": "choice", "value": "A", "options": ["A", "B"]}]}],
             "create": lambda: {**full, "report": BAD if p["graph"].get("name") == "Broken" else GOOD},
@@ -250,6 +251,7 @@ class McpTest(unittest.IsolatedAsyncioTestCase):
             self.assertHas(await s.ok("inspect_node", node="pts", limit=2), "pts.points: point 12, 12 in all", "(1, 0, 0)", "... 10 more")
             self.assertIn("ref 43", await s.ok("make_variant", values={"n": 9}, name="B"))
             self.assertIn('"Rail"', await s.ok("list_components"))
+            self.assertIn('cover "Roof cover" = 40 [0..100], shown only when Roof is on (hidden now)', await s.ok("list_components"))
             self.assertIn("ref 42", await s.ok("place_example", id="stair"))
             r = await s.raw("screenshot", ref="42", view="top")
             self.assertEqual((r.content[0].type, r.content[0].mime_type, r.content[0].data), ("image", "image/png", PNG))
@@ -350,7 +352,7 @@ class McpTest(unittest.IsolatedAsyncioTestCase):
 class DocsTest(unittest.TestCase):
     """Everything the guides name must exist, and every recipe in them must run cleanly."""
 
-    FIELDS = {"id", "type", "label", "publish", "inputs", "note", "pos", "doc", "groups", "true", "_"}
+    FIELDS = {"id", "type", "label", "publish", "show_when", "number_box", "handle", "inputs", "note", "pos", "doc", "groups", "true", "false", "_"}
 
     @classmethod
     def setUpClass(cls):
@@ -359,6 +361,19 @@ class DocsTest(unittest.TestCase):
         cls.server = cricket_mcp
         cls.nodes = {n["id"]: n for n in cricket_mcp.engine("nodes")}
         cls.guide = (ROOT / "docs/RECIPES.md").read_text("utf-8")
+
+    def test_files_of_the_user_are_not_shown(self):
+        nodes = [{"id": "t", "type": "table_file", "inputs": {"name": "Private.xlsx", "data": {"rows": [["Client", "Price"], ["Jansen", 999]]}}},
+                 {"id": "c", "type": "table_file", "inputs": {"data": "Client;Price\nJansen;999"}},
+                 {"id": "w", "type": "table_file", "inputs": {"data": "@t.rows"}},
+                 {"id": "p", "type": "picture", "label": "Private holiday", "inputs": {"image": "data:image/png;base64,QUJD"}}]
+        g = {"nodes": nodes, "blocks": {"my:x": {"name": "X", "nodes": nodes}}}
+        text = self.server.recipe_text(g)
+        for secret in ("Jansen", "999", "Client", "Private", "QUJD"):
+            self.assertNotIn(secret, text)
+        self.assertIn("a table of 2 rows", text)
+        self.assertIn("Jansen", self.server.recipe_text(g, tables=True))
+        self.assertIn("Jansen", json.dumps(g), "the recipe itself is not changed")
 
     def port_names(self, node):
         return {p["name"] for p in self.nodes[node]["inputs"] + self.nodes[node]["outputs"]}

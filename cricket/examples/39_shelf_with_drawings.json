@@ -8,6 +8,8 @@
       "type": "slider",
       "label": "Width",
       "publish": true,
+      "number_box": true,
+      "handle": true,
       "inputs": {
         "value": 900,
         "min": 400,
@@ -21,6 +23,8 @@
       "type": "slider",
       "label": "Height",
       "publish": true,
+      "number_box": true,
+      "handle": true,
       "inputs": {
         "value": 1100,
         "min": 500,
@@ -34,6 +38,8 @@
       "type": "slider",
       "label": "Depth",
       "publish": true,
+      "number_box": true,
+      "handle": true,
       "inputs": {
         "value": 300,
         "min": 200,
@@ -47,6 +53,8 @@
       "type": "slider",
       "label": "Board thickness",
       "publish": true,
+      "number_box": true,
+      "handle": true,
       "inputs": {
         "value": 18,
         "min": 9,

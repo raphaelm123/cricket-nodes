@@ -5,21 +5,31 @@ module Cricket
   module Report
     module_function
 
-    def build(graph, result, stats: {}, sample: 6)
+    # known: what was said about results before, from the last call. A result that is still the same object is not looked at again.
+    def build(graph, result, stats: {}, sample: 6, known: nil)
+      still = {}.compare_by_identity
       waiting = (result.waiting || []).to_h { |id| [id.split('/').first, true] }
+      clicks = (result.clicks || []).to_h { |id| [id.split('/').first, true] }
+      gated = (result.gated || []).to_h { |id| [id.split('/').first, true] }
+      idle = (result.unused || []).to_h { |id| [id, true] }
       nodes = graph.nodes.each_with_object({}) do |(id, n), h|
         r = { ms: result.times[id] || 0 }
         r[:error] = result.errors[id] if result.errors[id]
-        r[:warning] = result.warnings[id].join('. ') if result.warnings[id]
-        r[:later] = true if waiting[id]
+        said = [*result.warnings[id], n.show_when && Conditions.trouble(graph, n), n.publish && SliderInfo.trouble(n)].select(&:itself)
+        r[:warning] = said.join('. ') if said.any?
+        r[:later] = gated[id] ? 'gate' : clicks[id] ? 'click' : true if waiting[id]
+        r[:idle] = true if idle[id]
         if (v = result.values[id])
-          r[:outputs] = n.spec.outputs.keys.to_h { |o| [o, output(v[o], sample)] }
-          r[:lines] = lines(v[:value]) if n.type == 'panel'
+          still[v] = said = known&.dig(v) || { type: n.type, outputs: n.spec.outputs.keys.to_h { |o| [o, output(v[o], sample)] }, lines: (lines(v[:value]) if n.type == 'panel') }
+          r[:outputs] = said[:outputs]
+          r[:lines] = said[:lines] if said[:lines]
         end
         h[id] = r
       end
+      known&.replace(still)
       { ok: result.ok?, ms: result.ms, computed: result.computed, error: result.errors[:graph], nodes: nodes,
         parts: result.parts.map { |p| { name: p.name, material: p.material, tag: p.tag, pieces: p.geometry.size } }, stats: stats }
+        .merge(result.held.to_a.any? ? { older: true } : {})
         .merge(Draft.on?(graph) ? { draft: { left_out: (result.left_out || []).map { |id| graph[id].inputs['name'].then { |x| x.is_a?(String) ? x : graph[id].title } }, thinned: result.thinned || {} } } : {})
     end
 

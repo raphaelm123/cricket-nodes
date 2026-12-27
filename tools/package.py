@@ -3,7 +3,7 @@ import pathlib, re, zipfile
 
 root = pathlib.Path(__file__).resolve().parent.parent
 version = re.search(r"VERSION = '([^']+)'", (root / "cricket/engine.rb").read_text("utf8")).group(1)
-PARTS = {".rb", ".json", ".js", ".css", ".html", ".svg", ".png"}  # what the plugin itself needs
+PARTS = {".rb", ".json", ".js", ".css", ".html", ".svg", ".png", ".dll"}  # what the plugin itself needs
 out = root / "dist" / f"cricket-{version}.rbz"
 out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

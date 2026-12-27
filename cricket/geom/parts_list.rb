@@ -76,8 +76,11 @@ module Cricket
         x, y, z = xform.x, xform.y, xform.z
         stretch = [x.dot(x), y.dot(y), z.dot(z), x.dot(y), x.dot(z), y.dot(z)].map { |v| v.round(6) + 0.0 }
         kind, place = (@seen[shape] ||= {})[stretch] ||= begin
-          base = stretch == [1, 1, 1, 0, 0, 0] ? Xform.identity : xform
-          k, move = match(Kind.new(shape, base, @profile, @tolerance))
+          plain = stretch == [1, 1, 1, 0, 0, 0]
+          base = plain ? Xform.identity : xform
+          # The list, the drawings and How it's made ask the same about the same shapes.
+          kind = plain && shape.is_a?(Mesh) ? shape.kept[[:kind, @tolerance]] ||= Kind.new(shape, nil, nil, @tolerance) : Kind.new(shape, base, @profile, @tolerance)
+          k, move = match(kind)
           [k, base.inverse * move]
         end
         [kind, xform * place]
@@ -106,7 +109,7 @@ module Cricket
 
       def initialize(shape, xform, profile, tolerance)
         shape = shape.to_mesh if shape.is_a?(Surface)
-        @shape = shape.transform(xform)
+        @shape = xform ? shape.transform(xform) : shape
         @tolerance = tolerance
         @profile = profile if shape.is_a?(Curve)
         raise CricketError, 'One of the parts is empty' if points.empty?
@@ -115,6 +118,7 @@ module Cricket
       end
 
       def bar? = @shape.is_a?(Curve)
+      def closed? = @shape.closed ? true : false
       def points = bar? ? @shape.points : @shape.verts
 
       def measure
@@ -157,6 +161,7 @@ module Cricket
         t = @tolerance
         return false if other.corners.size != @corners.size || (other.reach - @reach).abs > t
 
+        return false if bar? && (other.closed? != closed? || (other.length - @length).abs > t * 4)
         return false if (sorted.zip(other.sorted).map { |a, b| (a - b).abs }.max || 0) > t
 
         rough = [@reach * t * 20, 1e-6].max
@@ -174,6 +179,10 @@ module Cricket
         a, b = guides
         return move(Frame.new, Frame.new, 1, other) unless a
 
+        if (found = Compiled.fits(numbers, other.numbers, a, b, side, @tolerance))
+          i, j = found
+          return i && move(frame_on(@arms[a], b && @arms[b]), frame_on(other.arms[i], b && other.arms[j]), side, other)
+        end
         table = other.table
         from = frame_on(@arms[a], b && @arms[b])
         first = other.like(@radii[a])
@@ -188,7 +197,12 @@ module Cricket
             next if i == j || (q && (p.dot(q) - want).abs > slack)
 
             to = frame_on(p, q)
-            return move(from, to, side, other) if covers?(from, to, side, table) || (tries += 1) > TRIES # a ball or the like
+            return move(from, to, side, other) if covers?(from, to, side, table)
+            next if (tries += 1) <= TRIES
+
+            # A ball or the like. A copy has its corners in the same order, so that is looked at last; otherwise they count as different.
+            to = frame_on(other.arms[a], b && other.arms[b])
+            return covers?(from, to, side, table) ? move(from, to, side, other) : nil
           end
         end
         nil
@@ -205,6 +219,9 @@ module Cricket
       attr_reader :arms, :radii, :middle
 
       def like(radius) = @radii.each_index.select { |i| (@radii[i] - radius).abs <= @tolerance }
+
+      # For the compiled code.
+      def numbers = @numbers ||= @arms.flat_map(&:to_a)
 
       # Corners by place, to look them up.
       def table
@@ -277,15 +294,19 @@ module Cricket
       def solid_box
         best = nil
         ball = @reach - @radii.min < @reach * 0.005 && (@volume || 0) > 3.5 * (@reach**3)
-        ways.each_with_index do |z, nth|
+        flat = @corners.flat_map(&:to_a) if Compiled.on?
+        seen = nil
+        list = ways
+        list.each_with_index do |z, nth|
           f = Frame.from_normal(V3::O, z)
-          low, high = @corners.map { |p| p.dot(z) }.minmax
-          rim = Fabrication.hull_2d(@corners.map { |p| l = f.local(p); [l.x.round(9), l.y.round(9)] })
+          # The first one is often enough.
+          seen = nth.zero? ? Compiled.outlines(flat, [z]) : [nil, *Compiled.outlines(flat, list.drop(1))] if flat && nth < 2
+          low, high, rim = seen && seen[nth] || outline_from(f, z)
           # A box in this direction is at least as large as the outline times the height.
           next if best && Poly.area_2d(rim).abs * [high - low, @tolerance].max * 0.95 > best[0]
 
-          flat = rectangle(rim).map { |size, (x, y), twice| [size, (f.x * x) + (f.y * y), twice] }
-          spans = [*flat, [high - low, z, low + high]]
+          sides = rectangle(rim).map { |size, (x, y), twice| [size, (f.x * x) + (f.y * y), twice] }
+          spans = [*sides, [high - low, z, low + high]]
           # A round bar drawn with 24 sides is as wide as its corners, on both sides.
           wide = round(rim)
           room = spans.map { |s,| [s, @tolerance].max }.reduce(:*) * (wide ? 0.95 : 1)
@@ -300,6 +321,10 @@ module Cricket
         spans = best[1].sort_by.with_index { |s, i| [-s[0].round(4), i] }
         middle = spans.sum(V3::O) { |_, way, twice| way * (twice / 2) }
         [ball ? [2 * @reach] * 3 : spans.map(&:first), Frame.new(middle, spans[0][1], spans[1][1])]
+      end
+
+      def outline_from(f, z)
+        [*@corners.map { |p| p.dot(z) }.minmax, Fabrication.hull_2d(@corners.map { |p| l = f.local(p); [l.x.round(9), l.y.round(9)] })]
       end
 
       # The ends of a bar with many sides are small, so nobody may have looked at it from there yet.

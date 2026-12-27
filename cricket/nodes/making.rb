@@ -44,7 +44,8 @@ module Cricket
                   'inventory', 'peter', 'elefront'],
        doc: 'Counts the parts of a design and measures each one: length, width, thickness, area, volume, weight, cost. Parts that are equal get the same number, ' \
             'however they are moved, turned or mirrored. Copies inside copies count too. Curves count as bars. Wire Text into Panel to read it, ' \
-            'Lines into an Output to put the table beside the model, and Label planes and Numbers into Label as lines.' do
+            'Lines into an Output to put the table beside the model, and Label planes and Numbers into Label as lines. ' \
+            'It is worked out when you press its button or save the drawings, so that changing the model stays quick. A list that an Output shows is always up to date.' do
     input :parts, :geometry, access: :tree, doc: 'Solids, plates, copies, or curves for bars. A copy that holds several solids counts as several pieces'
     input :names, :text, access: :list, default: [], doc: 'One for all, one for each connected shape, or one for each different part in the order of the list. An empty text keeps the name a copy has already, as bolts do'
     input :materials, :text, access: :list, default: [], doc: 'Given like Names'

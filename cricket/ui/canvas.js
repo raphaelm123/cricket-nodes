@@ -14,6 +14,7 @@
   const vary = (e, name, v) => { if (varied[name] !== v) { varied[name] = v; e.style.setProperty(name, v); } };
   function applyView() {
     world.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.z})`;
+    cull();
     const s = stage.style, minor = 24 * V.z, major = 120 * V.z;
     // Plain properties, not variables: a changed variable makes the browser restyle every node.
     s.backgroundPosition = `${V.x}px ${V.y}px`;
@@ -24,11 +25,27 @@
     if (V.z < 0.45) vary(world, '--big', V.z > 0.28 ? '34px' : '56px'); // names stay readable from afar; few steps, as each one restyles every node
     CK.$('#zoom').textContent = Math.round(V.z * 100) + '%';
     // Keep the layer on the graphics card while moving; let it redraw crisp when it stops.
-    if (!calm) world.style.willChange = 'transform';
+    // Not in a large recipe: there the layer is so big that keeping it takes seconds.
+    if (cover) world.style.willChange = ''; else if (!calm) world.style.willChange = 'transform';
     clearTimeout(calm);
     calm = setTimeout(() => { calm = 0; world.style.willChange = ''; }, 160);
   }
   V.apply = applyView;
+  // In a large recipe only what is in or near the window is painted. `cover` is the area that is ready; it is looked at again when the view leaves it.
+  const MANY = 300;
+  let cover = null;
+  function cull(again) {
+    if (!rect || !nodeLayer) return;
+    const many = V.nodes.size - folded.size > MANY;
+    if (!many && !cover) return;
+    const w = rect.width / V.z, h = rect.height / V.z, x = -V.x / V.z, y = -V.y / V.z;
+    if (many && !again && cover && x >= cover[0] && y >= cover[1] && x + w <= cover[2] && y + h <= cover[3] && w * 4 > cover[2] - cover[0]) return;
+    const c = many ? [x - w * 0.5, y - h * 0.5, x + w * 1.5, y + h * 1.5] : [-Infinity, -Infinity, Infinity, Infinity];
+    cover = many ? c : null;
+    const hide = (o, e, out) => { if (!!o.out !== out) { o.out = out; e.classList.toggle('out', out); } };
+    for (const [id, v] of V.nodes) if (!v.away && v.n.pos) { const p = v.n.pos; hide(v, v.el, !S.sel.has(id) && (p[0] > c[2] || p[1] > c[3] || p[0] + v.w < c[0] || p[1] + v.h < c[1])); }
+    for (const q of V.wires.values()) if (q.ends) { const [x1, y1, x2, y2] = q.ends; hide(q, q.g, Math.min(x1, x2) - 270 > c[2] || Math.max(x1, x2) + 270 < c[0] || Math.min(y1, y2) - 10 > c[3] || Math.max(y1, y2) + 10 < c[1]); }
+  }
   V.measure = () => { rect = stage.getBoundingClientRect(); };
   V.toWorld = (cx, cy) => [(cx - rect.left - V.x) / V.z, (cy - rect.top - V.y) / V.z];
   V.toScreen = (x, y) => [x * V.z + V.x + rect.left, y * V.z + V.y + rect.top];
@@ -61,9 +78,9 @@
   V.bounds = (ids) => {
     let b = null;
     for (const id of ids) {
-      const n = S.nodes.get(id), v = V.nodes.get(id);
-      if (!n || !v || !n.pos) continue;
-      const q = [n.pos[0], n.pos[1], n.pos[0] + v.w, n.pos[1] + v.h];
+      const n = S.nodes.get(id), v = V.nodes.get(id), f = folded.get(id);
+      if (!f && (!n || !v || !n.pos)) continue;
+      const q = f ? [f.x, f.y, f.x + f.w, f.y + BOX_H] : [n.pos[0], n.pos[1], n.pos[0] + v.w, n.pos[1] + v.h];
       b = b ? [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])] : q;
     }
     return b;
@@ -84,6 +101,7 @@
     V.glideTo(36 - (b[0] - 14) * z, (rect.height - (b[1] + b[3]) * z) / 2, z, true);
   };
   V.reveal = (id) => {
+    V.openGroups([id]);
     const b = V.bounds([id]);
     if (!b) return;
     const [x0, y0] = V.toScreen(b[0], b[1]), [x1, y1] = V.toScreen(b[2], b[3]);
@@ -135,7 +153,7 @@
     return { list: show, hidden, open: false };
   }
 
-  const signature = (n, ports, vis) => JSON.stringify([n.type, n.label, n.publish, n.note, S.specs.has(n.type), vis.hidden, vis.open,
+  const signature = (n, ports, vis) => JSON.stringify([n.type, n.label, n.publish, n.show_when && [M.ruleText(n), M.hidden(n)], n.note, S.specs.has(n.type), vis.hidden, vis.open,
     vis.list.map((p) => [p.name, p.label, M.isWire(n.inputs[p.name]), p.broken, W.kind(p, M.isWire(n.inputs[p.name]) ? undefined : n.inputs[p.name])]), ports.outs.map((p) => p.name),
     n.lists, n.type === 'loop' && M.ownNames(), n.type === 'choice' && n.inputs.options, n.type === 'slider' && n.inputs.unit, n.type === 'picture' && n.inputs.image, n.type === 'note' && n.inputs, n.type === 'tagged_geometry' && n.inputs.tag, n.type === 'table_file' && n.inputs.name, /^dimension(_angle)?$/.test(n.type) && [!!n.inputs.link, M.isWire(n.inputs.from), M.isWire(n.inputs.to)]]);
 
@@ -182,6 +200,7 @@
       el('div', { class: 'note-text' + (text ? '' : ' blank'), text: text || 'Double-click to write' }), el('span', { class: 'time' }), el('div', { class: 'msg', hidden: true })) };
   }
   V.editNote = (id) => {
+    V.openGroups([id]);
     const v = V.nodes.get(id), n = S.nodes.get(id), old = n.inputs.text || '';
     const span = v.el.querySelector('.note-text'), f = el('textarea', { class: 'note-edit', 'aria-label': 'Text of the note', spellcheck: 'false' });
     f.value = old;
@@ -214,7 +233,8 @@
     const box = el('article', { class: 'node' + (spec ? '' : ' broken') + (CONTROLS.includes(n.type) ? ' control' : ''), tabindex: -1, data: { id: n.id }, 'aria-label': `${M.title(n)}, ${spec ? spec.name : 'unknown node'}` }, head);
     head.append(el('span', { class: 'time' }));
     if (n.note) head.append(el('span', { class: 'flag', 'data-tip': n.note }, CK.icon('note', 13)));
-    if (n.publish) head.append(el('span', { class: 'flag', 'data-tip': "Shown in SketchUp's Entity Info" }, CK.icon('pin', 13)));
+    const when = M.inInfo(n) && M.ruleText(n), away = when && M.hidden(n);
+    if (n.publish || when) head.append(el('span', { class: 'flag' + (when ? ' when' : '') + (away ? ' away' : ''), 'data-tip': when ? `In SketchUp's Entity Info only when ${when}${away ? '. Not shown now' : ''}` : "Shown in SketchUp's Entity Info" }, CK.icon('pin', 13)));
     if (M.showable(n)) head.append(el('button', { type: 'button', class: 'flag eye', tabindex: -1, 'aria-label': 'Show this result in SketchUp', 'data-tip': 'Show this result in SketchUp', onclick: () => CK.C.preview(n.id) }, CK.icon('eye', 14)));
     let outs = ports.outs;
 
@@ -288,6 +308,7 @@
     if (/^dimension(_angle)?$/.test(n.type) && !M.isWire(n.inputs.from) && !M.isWire(n.inputs.to)) box.append(el('div', { class: 'body' }, el('button', { type: 'button', class: 'wide-btn pick', 'data-tip': n.type === 'dimension' ? 'Then click two corners, middles of edges or centres of holes in SketchUp' : 'Then click the corner in SketchUp, and a point on each side of it', text: n.inputs.link ? 'Pick again' : 'Pick points', onclick: () => CK.C.dimension(n.id) })));
     if (n.type === 'script' || M.script(n)) box.append(el('div', { class: 'body' }, el('button', { type: 'button', class: 'wide-btn pick', text: n.type === 'script' ? 'Write the script' : 'Open the script', onclick: () => CK.script.open(n.id) })));
     if (n.type === 'export') box.append(el('div', { class: 'body' }, el('button', { type: 'button', class: 'wide-btn pick', text: 'Save everything', onclick: () => CK.C.savePack(n.id) })));
+    if (M.onClick(n)) box.append(el('div', { class: 'body' }, el('button', { type: 'button', class: 'wide-btn pick work-out', disabled: true, 'data-tip': 'It is not worked out by itself, so that changing the model stays quick', text: 'Work out the list', onclick: () => CK.C.workOut(n.id) })));
     if (n.type === 'drawing_set') box.append(CK.paper.body(n.id));
     if (n.type === 'goal') box.append(el('div', { class: 'body hunt', 'aria-live': 'polite' }, CK.hunt.body(n.id)));
     if (n.type === 'picture') box.append(el('div', { class: 'body picture' }, n.inputs.image && el('img', { src: n.inputs.image, alt: '', draggable: 'false' }), el('button', { type: 'button', class: 'wide-btn pick', text: n.inputs.image ? 'Change picture' : 'Choose picture', onclick: () => CK.C.picture(n.id) })));
@@ -321,21 +342,23 @@
 
   // The last message or size of each node is remembered so a new result only touches what changed.
   function refreshState(id) {
+    if (folded.has(id)) return;
     const v = V.nodes.get(id), n = S.nodes.get(id);
     if (!v || !n) return;
     const st = S.specs.has(n.type) ? M.state(id) : { kind: 'err', text: '' };
     const r = S.result && S.result.nodes && S.result.nodes[id], ms = r && r.ms >= 40 ? CK.ms(r.ms) : '';
-    const text = st.kind === 'wait' ? 'Waiting for ' + ((/'(.*)'/.exec(st.text) || [])[1] || 'another node') : st.text;
-    const left = M.leftOut(n), key = `${st.kind}|${text}|${ms}|${M.shows(id)}|${S.sel.has(id)}|${n.off}|${left}`;
+    const text = st.kind === 'wait' && M.onClick(n) && r && r.later === 'click' ? 'Not worked out yet' : st.kind === 'wait' && !/^Off/.test(st.text) ? 'Waiting for ' + ((/'(.*)'/.exec(st.text) || [])[1] || 'another node') : st.text;
+    const left = M.leftOut(n), idle = !!(r && r.idle), key = `${st.kind}|${text}|${ms}|${M.shows(id)}|${S.sel.has(id)}|${n.off}|${left}|${idle}`;
     if (n.type === 'panel') showLines(v, r && r.lines);
+    if (M.onClick(n)) { const b = v.el.querySelector('.work-out'); if (b) b.disabled = !(r && r.later === 'click'); }
     if (v.key !== key) {
       v.key = key;
       const c = v.el.classList;
       ['err', 'warn', 'wait'].forEach((k) => c.toggle(k, st.kind === k));
       c.toggle('previewing', M.shows(id));
       c.toggle('picked', S.sel.has(id));
-      c.toggle('off', !!n.off || left);
-      const note = text || (n.off ? 'Switched off' : left ? 'Left out of this draft' : '');
+      c.toggle('off', !!n.off || left || idle);
+      const note = text || (n.off ? 'Switched off' : left ? 'Left out of this draft' : idle ? 'Not needed now' : '');
       if (S.specs.has(n.type)) if (v.note !== note) { // redrawn only when it changes: a press on its button also selects the node
         v.note = note; v.msg.textContent = note; v.msg.hidden = !note;
         if (/^The lists have different lengths/.test(st.text)) v.msg.append(' ', el('button', { type: 'button', class: 'fix', text: 'Match the lists', onclick: () => CK.C.match(id) }));
@@ -359,16 +382,20 @@
 
   // Brings the page in line with the recipe. Cheap when little changed.
   V.sync = () => {
-    const fresh = [];
+    const fresh = [], used = M.usedOuts();
     for (const [id, v] of V.nodes) if (!S.nodes.has(id)) { sizes.unobserve(v.el); v.el.remove(); V.nodes.delete(id); }
+    const over0 = overview;
+    findFolded();
     for (const n of S.nodes.values()) {
-      const ports = M.ports(n), vis = visible(n, ports), sig = signature(n, ports, vis);
+      if (folded.has(n.id)) { putAway(n); continue; }
+      const ports = M.ports(n, used), vis = visible(n, ports), sig = signature(n, ports, vis);
       let v = V.nodes.get(n.id);
+      if (v && v.away && v.sig === sig) { v.away = false; nodeLayer.append(v.el); sizes.observe(v.el); }
       if (!v || v.sig !== sig) {
         const { box, live } = build(n, ports, vis);
         const w = widthOf(n, ports), focus = v && v.el.contains(document.activeElement) && document.activeElement.getAttribute('aria-label');
         box.style.width = w + 'px';
-        if (v) { sizes.unobserve(v.el); v.el.replaceWith(box); } else nodeLayer.append(box);
+        if (v && !v.away) { sizes.unobserve(v.el); v.el.replaceWith(box); } else nodeLayer.append(box);
         v = { el: box, live, sig, n, w, h: 60, key: '', ins: {}, outs: {}, msg: box.querySelector('.msg'), time: box.querySelector('.time'), badges: {} };
         box.querySelectorAll('.outs .port').forEach((r) => { v.badges[r.dataset.port] = r.querySelector('.badge'); });
         v.refresh = (skip) => { for (const k in v.live) if (k !== skip || k === 'value') v.live[k].set(M.isWire(v.n.inputs[k]) ? undefined : CONTROLS.includes(v.n.type) ? val(v.n, k) : v.n.inputs[k]); };
@@ -388,6 +415,7 @@
     fresh.forEach((v) => v.el.style.setProperty('--cap', v.cap + 'px'));
     syncWires();
     syncGroups();
+    if (over0 && !overview && !allOpen && !folding) V.first(); // the nodes are at their own places again, perhaps far away
   };
   // The largest size at which a name fits the node when it stands alone on it.
   function bigSize(text, w, h) {
@@ -401,12 +429,12 @@
   }
   const move = (v, n) => { const t = `translate(${n.pos[0]}px,${n.pos[1]}px)`; if (v.at !== t) { v.at = t; v.el.style.transform = t; } };
   const sizes = new ResizeObserver((list) => {
-    for (const e of list) { const v = V.nodes.get(e.target.dataset.id); if (v && v.el === e.target) v.h = e.borderBoxSize[0].blockSize; }
+    for (const e of list) { const v = V.nodes.get(e.target.dataset.id); if (v && v.el === e.target && !v.away) v.h = e.borderBoxSize[0].blockSize; }
     drawGroups();
   });
 
-  V.results = () => { for (const id of V.nodes.keys()) refreshState(id); wireStyles(); };
-  V.selection = () => { for (const id of V.nodes.keys()) refreshState(id); wireStyles(); drawGroups(); };
+  V.results = () => { for (const id of V.nodes.keys()) refreshState(id); wireStyles(); drawGroups(true); };
+  V.selection = () => { for (const id of V.nodes.keys()) refreshState(id); wireStyles(); drawGroups(); cull(true); };
   V.flash = (ids) => { if (!CK.reduced()) ids.forEach((id) => { const v = V.nodes.get(id); if (v) { v.el.classList.remove('flash'); void v.el.offsetWidth; v.el.classList.add('flash'); setTimeout(() => v.el.classList.remove('flash'), 1800); } }); };
 
   // ---- automatic layout ------------------------------------------------------------------
@@ -428,6 +456,7 @@
     };
   }
   V.arrange = (ids) => {
+    if (folded.size) { allOpen = true; V.sync(); allOpen = false; } // the layout needs the real size of every node
     const only = ids && ids.length > 1 ? new Set(ids) : null;
     const pick = [...S.nodes.values()].filter((n) => (!only || only.has(n.id)) && n.type !== 'note'), beside = notes(only);
     if (!pick.length) return;
@@ -476,12 +505,25 @@
     const dx = x2 - x1, d = dx >= 0 ? clamp(dx * 0.5, Math.min(28, 14 + Math.abs(y2 - y1) / 4), 180) : clamp(-dx * 0.6 + 40, 40, 260);
     return `M${x1} ${y1}C${x1 + d} ${y1} ${x2 - d} ${y2} ${x2} ${y2}`;
   };
-  const outAt = (id, port) => { const v = V.nodes.get(id); return v && v.n.pos && [v.n.pos[0] + v.w, v.n.pos[1] + (v.outs[port] || 14)]; };
-  const inAt = (id, port) => { const v = V.nodes.get(id); return v && v.n.pos && [v.n.pos[0], v.n.pos[1] + (v.ins[port] || 14)]; };
+  const outAt = (id, port) => { const f = folded.get(id); if (f) return [f.x + f.w, f.y + BOX_H / 2]; const v = V.nodes.get(id); return v && v.n.pos && [v.n.pos[0] + v.w, v.n.pos[1] + (v.outs[port] || 14)]; };
+  const inAt = (id, port) => { const f = folded.get(id); if (f) return [f.x, f.y + BOX_H / 2]; const v = V.nodes.get(id); return v && v.n.pos && [v.n.pos[0], v.n.pos[1] + (v.ins[port] || 14)]; };
   V.outAt = outAt;
   V.inAt = inAt;
+  // The wires to draw. Wires inside a closed group are left out; those between the same two ends become one, with `all` of them in it.
+  function drawn() {
+    const now = new Map(), number = new Map(frames.map((f, i) => [f, i]));
+    for (const w of M.wires()) {
+      const a = folded.get(w.from), b = folded.get(w.to);
+      if (!a && !b) { now.set(w.key, w); continue; }
+      if (w.lost || a === b) continue;
+      const key = `${a ? 'group ' + number.get(a) : `${w.from}.${w.out}`}>${b ? 'group ' + number.get(b) : `${w.to}.${w.in}`}`, have = now.get(key);
+      if (have) have.all.push(w); else now.set(key, Object.assign({}, w, { key, all: [w] }));
+    }
+    return now;
+  }
+  const each = (w) => w.all || [w];
   function syncWires() {
-    const now = new Map(M.wires().map((w) => [w.key, w]));
+    const now = drawn();
     for (const [k, x] of V.wires) if (!now.has(k)) { x.g.remove(); V.wires.delete(k); }
     for (const [k, w] of now) {
       let x = V.wires.get(k);
@@ -499,11 +541,15 @@
   function wireStyles() {
     const names = new Map(); // what comes in where a wire is not drawn
     for (const [k, x] of V.wires) {
-      const w = x.w, near = S.sel.has(w.from) || S.sel.has(w.to);
-      const from = M.state(w.from).kind, source = S.nodes.get(w.from);
-      const cls = `wire t-${M.flow(w.from, w.out)} d${M.depth(w.from, w.out)}${S.selWire === k ? ' picked' : ''}${near ? ' near' : ''}${from === 'err' || from === 'wait' ? ' dead' : ''}${source && source.quiet ? ' quiet' : ''}`;
-      if (source && source.quiet) { const to = V.nodes.get(w.to), at = `${w.to} ${w.in}`; if (to) names.set(at, (names.has(at) ? names.get(at) + ', ' : '') + M.title(source)); }
-      if (x.cls !== cls) { x.cls = cls; x.g.setAttribute('class', cls + (x.hot ? ' hot' : '')); }
+      const w = x.w, all = each(w), near = all.some((o) => S.sel.has(o.from) || S.sel.has(o.to));
+      const dead = all.every((o) => { const from = M.state(o.from).kind; return from === 'err' || from === 'wait'; });
+      const quiet = all.every((o) => { const n = S.nodes.get(o.from); return n && n.quiet; });
+      const cls = `wire t-${M.flow(w.from, w.out)} d${M.depth(w.from, w.out)}${S.selWire === k ? ' picked' : ''}${near ? ' near' : ''}${dead ? ' dead' : ''}${quiet ? ' quiet' : ''}${w.all ? ' many' : ''}`;
+      for (const o of all) {
+        const source = S.nodes.get(o.from), at = `${o.to} ${o.in}`;
+        if (source && source.quiet && V.nodes.get(o.to) && !folded.has(o.to)) names.set(at, (names.has(at) ? names.get(at) + ', ' : '') + M.title(source));
+      }
+      if (x.cls !== cls) { x.cls = cls; x.g.setAttribute('class', cls + (x.hot ? ' hot' : '') + (x.out ? ' out' : '')); }
     }
     for (const row of V.stage.querySelectorAll('.port[data-from]')) if (!names.has(`${row.closest('.node').dataset.id} ${row.dataset.port}`)) delete row.dataset.from;
     for (const [at, text] of names) { const [id, port] = at.split(' '), row = V.nodes.get(id).el.querySelector(`.port.in[data-port="${port}"]`); if (row) row.dataset.from = text; }
@@ -511,44 +557,149 @@
   function drawWires(ids) {
     for (const x of V.wires.values()) {
       const w = x.w;
-      if (ids && !ids.has(w.from) && !ids.has(w.to)) continue;
+      if (ids && !each(w).some((o) => ids.has(o.from) || ids.has(o.to))) continue;
       const b = inAt(w.to, w.in);
       const a = w.lost ? b && [b[0] - 46, b[1]] : outAt(w.from, w.out);
       if (!a || !b) continue;
       const d = curve(a[0], a[1], b[0], b[1]);
+      x.ends = [a[0], a[1], b[0], b[1]];
       if (x.d !== d) { x.d = d; x.paths.forEach((p) => p.setAttribute('d', d)); }
       x.g.classList.toggle('lost', !!w.lost);
     }
+    cull(true);
   }
   const heat = (keys) => { for (const [k, x] of V.wires) { const on = keys.has(k); if (x.hot !== on) { x.hot = on; x.g.classList.toggle('hot', on); } } };
 
   // ---- groups ----------------------------------------------------------------------------------
-  let frames = [];
+  // A closed group is one small box. Its nodes keep their places in the recipe, so opening it brings back the same picture.
+  // When every node is in a closed group the boxes get places of their own (`at` in the recipe), close together.
+  const BOX_H = 52;
+  let frames = [], folded = new Map(), overview = false, allOpen = false, folding = false;
+  V.folded = (id) => folded.has(id);
+  V.overview = () => overview;
+  let loose = new Set(); // nodes added while the overview was shown: they stay with it
+  V.forgetOverview = () => { overview = false; folded = new Map(); loose = new Set(); };
+  function findFolded() {
+    const was = overview, hid = folded;
+    folded = new Map();
+    overview = false;
+    frames = S.groups.map((g) => ({ g, x: 0, y: 0, w: clamp(Math.ceil((CK.textW(g.title || 'Group', TITLE) + 74) / 8) * 8, 160, 320), own: false }));
+    if (allOpen) return;
+    // A node in two closed groups is in the larger one.
+    for (const f of frames.filter((q) => q.g.collapsed).sort((a, b) => b.g.nodes.length - a.g.nodes.length)) for (const id of f.g.nodes) if (S.nodes.has(id) && !folded.has(id)) { folded.set(id, f); f.own = true; }
+    // The nodes a group stands for: what is in two groups goes along with one of them only. An open group takes a closed one along when that is in it as a whole.
+    for (const f of frames) {
+      const mine = new Set(f.g.nodes);
+      f.mine = f.g.nodes.filter((id) => { const o = folded.get(id); return f.own ? o === f : !o || o.g.nodes.every((k) => mine.has(k)); });
+    }
+    const boxes = frames.filter((f) => f.own), free = [...S.nodes.keys()].filter((id) => !folded.has(id));
+    if (was) loose = new Set(free.filter((id) => loose.has(id) || !hid.has(id)));
+    overview = boxes.length > 1 && (!free.length || (was && frames.every((f) => f.g.collapsed) && free.every((id) => loose.has(id))));
+    if (!overview) loose = new Set();
+    if (overview && boxes.every((f) => !f.g.at)) placeBoxes(boxes);
+    else if (overview) placeNew(boxes);
+    for (const f of boxes) {
+      if (overview) { [f.x, f.y] = f.g.at; continue; }
+      let x = Infinity, y = Infinity;
+      for (const id of f.mine) { const n = S.nodes.get(id); if (n && n.pos) { x = Math.min(x, n.pos[0]); y = Math.min(y, n.pos[1]); } }
+      if (x < Infinity) { f.x = x - 14; f.y = y - 34; }
+    }
+  }
+  function placeBoxes(boxes) {
+    const id = (f) => 'b' + frames.indexOf(f), seen = new Set(), wires = [];
+    for (const w of M.wires()) {
+      const a = folded.get(w.from), b = folded.get(w.to);
+      if (w.lost || a === b || seen.has(id(a) + id(b))) continue;
+      seen.add(id(a) + id(b));
+      wires.push({ from: id(a), out: 'p', to: id(b), in: 'p' });
+    }
+    const pos = CK.layout(boxes.map((f) => ({ id: id(f), w: f.w, h: BOX_H, ins: { p: BOX_H / 2 }, outs: { p: BOX_H / 2 } })), wires);
+    boxes.forEach((f) => { f.g.at = pos.get(id(f)).map(Math.round); });
+  }
+  // Boxes that came later, such as a pasted group, go in a row below the others.
+  function placeNew(boxes) {
+    const there = boxes.filter((f) => f.g.at), rest = boxes.filter((f) => !f.g.at);
+    if (!rest.length) return;
+    let x = Math.min(...there.map((f) => f.g.at[0]));
+    const y = Math.max(...there.map((f) => f.g.at[1])) + BOX_H + 40;
+    for (const f of rest) { f.g.at = [x, y]; x += f.w + 40; }
+  }
+  // A hidden node is off the page. One that was never shown is not even built, which keeps large recipes quick.
+  function putAway(n) {
+    const v = V.nodes.get(n.id);
+    if (!v) { V.nodes.set(n.id, { el: el('div', { data: { id: n.id } }), n, away: true, sig: null, w: 160, h: 60, live: {}, ins: {}, outs: {}, badges: {}, refresh() {} }); return; }
+    v.n = n;
+    if (v.out) { v.out = false; v.el.classList.remove('out'); } // it can come back when nothing is left out any more
+    if (!v.away) { v.away = true; sizes.unobserve(v.el); v.el.remove(); }
+  }
+  // Opens the closed groups that hide any of these nodes. Returns true when there were some.
+  V.openGroups = (ids) => {
+    const hid = ids.filter(V.folded), gone = new Set(S.groups.filter((g) => g.collapsed && hid.some((id) => g.nodes.includes(id))));
+    if (!gone.size) return false;
+    V.fold([...gone], false);
+    return true;
+  };
+  V.fold = (groups, shut) => {
+    const was = overview, one = groups.length === 1 && frames.find((f) => f.g === groups[0]), from = one && one.own;
+    groups.forEach((g) => { if (shut) g.collapsed = true; else delete g.collapsed; });
+    folding = true;
+    V.sync();
+    folding = false;
+    M.commit();
+    if (overview && !was) V.fit();
+    else if (was && !overview) {
+      const b = from && V.bounds(groups[0].nodes);
+      if (b) { const z = clamp(V.z, 0.5, 1); V.glideTo(40 - (b[0] - 14) * z, 40 - (b[1] - 34) * z, z, true); } else V.first(); // the group begins at the top left of the window
+    }
+    CK.C.selected();
+  };
   function syncGroups() {
     groupLayer.replaceChildren();
-    frames = S.groups.map((g, i) => {
-      const title = el('span', { class: 'gtitle', text: g.title || 'Group' });
-      const box = el('section', { class: 'group', data: { group: i }, 'aria-label': `Group ${g.title}`, style: { '--g': W.hex(g.color) || M.COLORS[0] } },
-        el('header', {}, title, el('button', { type: 'button', class: 'btn tiny', tabindex: -1, 'aria-label': 'Group options', onclick: (e) => CK.C.groupMenu(g, e.currentTarget) }, CK.icon('more', 13))));
-      groupLayer.append(box);
-      return { g, box, title };
+    frames.forEach((f, i) => {
+      const g = f.g, shut = !!g.collapsed && f.own;
+      f.title = el('span', { class: 'gtitle', text: g.title || 'Group' });
+      f.count = shut && el('small', {});
+      const label = shut ? 'Open the group' : 'Collapse the group';
+      const fold = el('button', { type: 'button', class: 'btn tiny fold', tabindex: -1, 'aria-label': label, 'aria-expanded': String(!shut), 'data-tip': label, onclick: () => V.fold([g], !shut) }, CK.icon(shut ? 'right' : 'down', 13));
+      const more = el('button', { type: 'button', class: 'btn tiny', tabindex: -1, 'aria-label': 'Group options', onclick: (e) => CK.C.groupMenu(g, e.currentTarget) }, CK.icon('more', 13));
+      f.box = el('section', { class: 'group' + (shut ? ' shut' : ''), data: { group: i }, 'aria-label': `Group ${g.title}`, style: { '--g': W.hex(g.color) || M.COLORS[0] } },
+        el('header', {}, fold, shut ? el('div', { class: 'gtext' }, f.title, f.count) : f.title, more));
+      groupLayer.append(f.box);
     });
-    drawGroups();
+    drawGroups(true);
   }
-  function drawGroups() {
+  // states: also look again at how the hidden nodes are doing.
+  function drawGroups(states) {
     for (const f of frames) {
-      const b = V.bounds(f.g.nodes);
+      if (!f.box) continue;
+      const ids = f.own ? f.mine : f.g.nodes;
+      f.box.classList.toggle('picked', S.selGroup === f.g || (f.own && ids.some((id) => S.sel.has(id))));
+      if (f.own) {
+        f.box.style.transform = `translate(${f.x}px,${f.y}px)`;
+        f.box.style.width = f.w + 'px';
+        f.box.style.height = BOX_H + 'px';
+        if (states) {
+          let err = 0, warn = 0;
+          for (const id of ids) { const n = S.nodes.get(id), k = n && (S.specs.has(n.type) ? M.state(id).kind : 'err'); if (k === 'err') err++; else if (k === 'warn') warn++; }
+          f.box.classList.toggle('err', err > 0);
+          f.box.classList.toggle('warn', !err && warn > 0);
+          const t = `${CK.big(ids.length)} ${ids.length === 1 ? 'node' : 'nodes'}`;
+          f.count.textContent = err ? `${t}, ${err} with an error` : warn ? `${t}, ${warn} to check` : t;
+        }
+        continue;
+      }
+      const b = ids.every((id) => folded.has(id)) ? null : V.bounds(ids);
       f.box.hidden = !b;
       if (!b) continue;
       f.box.style.transform = `translate(${b[0] - 14}px,${b[1] - 34}px)`;
       f.box.style.width = b[2] - b[0] + 28 + 'px';
       f.box.style.height = b[3] - b[1] + 48 + 'px';
-      f.box.classList.toggle('picked', S.selGroup === f.g);
     }
   }
   V.renameGroup = (g) => { const f = frames.find((x) => x.g === g); if (f) rename(f.title, g.title, (t) => { g.title = t || 'Group'; M.commit(); V.sync(); }); };
   V.renameNode = (id) => {
     if (S.nodes.get(id) && S.nodes.get(id).type === 'note') { V.editNote(id); return; }
+    V.openGroups([id]); // the title of a hidden node is not on the page
     const v = V.nodes.get(id), n = S.nodes.get(id);
     if (v) rename(v.el.querySelector('.title'), n.label || '', (t) => { if (t && t !== (M.spec(n) || {}).name) n.label = t; else delete n.label; M.commit(); V.sync(); if (CK.I) CK.I.render(); }, M.spec(n) && M.spec(n).name);
   };
@@ -597,7 +748,7 @@
   function dragNodes(e, id) {
     const toggle = e.shiftKey || e.ctrlKey || e.metaKey, had = S.sel.has(id);
     if (!had) V.select([id], toggle);
-    let ids = null, start = null, from = null, still = null;
+    let ids = null, start = null, from = null, still = null, boxes = [], lead = null;
     return {
       name: 'move', edge: true, far: false, x0: e.clientX, y0: e.clientY,
       move(p) {
@@ -607,13 +758,18 @@
           if (e.altKey) { const r = M.paste(M.copy([...S.sel]), null, [0, 0]); V.select(r.ids); V.sync(); id = r.ids[0]; }
           ids = new Set(S.sel);
           from = V.toWorld(this.x0, this.y0);
-          start = new Map([...ids].map((k) => [k, S.nodes.get(k).pos.slice()]));
+          boxes = frames.filter((f) => f.own && f.mine.some((k) => ids.has(k))).map((f) => ({ f, at: [f.x, f.y] }));
+          for (const b of boxes) b.f.mine.forEach((k) => ids.add(k)); // a closed group moves as a whole
+          start = new Map([...ids].filter((k) => !overview || !folded.has(k)).map((k) => [k, S.nodes.get(k).pos.slice()]));
+          const held = folded.get(id);
+          lead = held ? { at: [held.x, held.y], w: held.w, h: BOX_H } : { at: S.nodes.get(id).pos.slice(), w: V.nodes.get(id).w, h: V.nodes.get(id).h };
           still = snapLines(ids);
         }
         const q = V.toWorld(p.clientX, p.clientY);
         let dx = q[0] - from[0], dy = q[1] - from[1];
-        const s = p.ctrlKey ? { dx, dy, lines: [] } : snap(still, start, id, dx, dy);
-        for (const [k, a] of start) { const n = S.nodes.get(k); n.pos = [Math.round(a[0] + s.dx), Math.round(a[1] + s.dy)]; move(V.nodes.get(k), n); }
+        const s = p.ctrlKey ? { dx, dy, lines: [] } : snap(still, lead, dx, dy);
+        for (const [k, a] of start) { const n = S.nodes.get(k); n.pos = [Math.round(a[0] + s.dx), Math.round(a[1] + s.dy)]; if (!folded.has(k)) move(V.nodes.get(k), n); }
+        for (const { f, at } of boxes) { f.x = Math.round(at[0] + s.dx); f.y = Math.round(at[1] + s.dy); if (overview) f.g.at = [f.x, f.y]; }
         guides(s.lines);
         drawWires(ids);
         drawGroups();
@@ -635,8 +791,9 @@
   function snapLines(ids) {
     const xs = [], ys = [];
     const [x0, y0] = V.toWorld(rect.left, rect.top), [x1, y1] = V.toWorld(rect.right, rect.bottom);
-    for (const [k, v] of V.nodes) {
-      const p = v.n.pos;
+    const things = [...V.nodes].filter(([k]) => !folded.has(k)).map(([k, v]) => [k, v, v.n.pos]);
+    frames.forEach((f) => { if (f.own) things.push([f.mine[0], { w: f.w, h: BOX_H }, [f.x, f.y]]); });
+    for (const [k, v, p] of things) {
       if (ids.has(k) || p[0] > x1 || p[1] > y1 || p[0] + v.w < x0 || p[1] + v.h < y0) continue;
       xs.push([p[0], p[1], v.h], [p[0] + v.w, p[1], v.h]);
       ys.push([p[1], p[0], v.w]);
@@ -650,8 +807,8 @@
     }
     return { xs, ys, level };
   }
-  function snap(still, start, id, dx, dy) {
-    const tol = 5 / V.z, v = V.nodes.get(id), a = start.get(id), lines = [];
+  function snap(still, v, dx, dy) {
+    const tol = 5 / V.z, a = v.at, lines = [];
     const x = a[0] + dx, y = a[1] + dy;
     let bx = tol, by = tol, gx = null, gy = null;
     for (const q of still.xs) for (const w of [0, v.w]) { const d = q[0] - (x + w); if (Math.abs(d) < bx - 0.01) { bx = Math.abs(d); gx = [d, q]; } }
@@ -674,7 +831,8 @@
         marquee.style.width = (r[2] - r[0]) * V.z + 'px';
         marquee.style.height = (r[3] - r[1]) * V.z + 'px';
         const now = new Set(base);
-        for (const [k, v] of V.nodes) { const q = v.n.pos; if (q[0] < r[2] && q[0] + v.w > r[0] && q[1] < r[3] && q[1] + v.h > r[1]) now.add(k); }
+        for (const f of frames) if (f.own && f.x < r[2] && f.x + f.w > r[0] && f.y < r[3] && f.y + BOX_H > r[1]) f.mine.forEach((k) => now.add(k));
+        for (const [k, v] of V.nodes) { if (folded.has(k)) continue; const q = v.n.pos; if (q[0] < r[2] && q[0] + v.w > r[0] && q[1] < r[3] && q[1] + v.h > r[1]) now.add(k); }
         if (now.size !== S.sel.size || [...now].some((k) => !S.sel.has(k))) { S.sel = now; V.selection(); }
       },
       up() { marquee.hidden = true; CK.C.selected(); },
@@ -700,7 +858,7 @@
     const fixed = side === 'out' ? outAt(id, port) : inAt(id, port);
     let target = null;
     // Mark every port once, so the choices are plain at a glance.
-    const loops = new Set([...S.nodes.keys()].filter((k) => (side === 'out' ? M.reaches(k, id) : M.reaches(id, k))));
+    const loops = M.along(id, side === 'out');
     const here = side === 'out' ? M.outPort(S.nodes.get(id), port) : M.inPort(S.nodes.get(id), port);
     const mark = () => V.nodes.forEach((v, k) => v.el.querySelectorAll('.port').forEach((r) => {
       if (r.dataset.side === side) { r.classList.toggle('no', !(k === id && r.dataset.port === port)); return; }
@@ -716,6 +874,7 @@
       const [wx, wy] = V.toWorld(x, y);
       let best = 26 / V.z, got = null;
       for (const [k, v] of V.nodes) {
+        if (folded.has(k)) continue;
         const px = v.n.pos[0] + (want === 'out' ? v.w : 0);
         if (Math.abs(px - wx) > best) continue;
         const list = want === 'in' ? v.ins : v.outs;
@@ -729,7 +888,7 @@
       const top = list.slice().sort((a, b) => score(b) - score(a))[0];
       return top ? { id: n.id, port: top.name } : null;
     };
-    const refusal = (t) => (side === 'out' ? M.refusal(id, port, t.id, t.port) : M.refusal(t.id, t.port, id, port));
+    const refusal = (t) => (side === 'out' ? M.refusal(id, port, t.id, t.port, new Set(loops.has(t.id) ? [id] : [])) : M.refusal(t.id, t.port, id, port, loops));
     const clean = () => { path.remove(); hint.hidden = true; V.nodes.forEach((v) => v.el.querySelectorAll('.port').forEach((r) => r.classList.remove('ok', 'no', 'aim'))); };
     let slow = 0, slowId = null;
     return {
@@ -789,8 +948,9 @@
       const id = node.dataset.id, name = port.dataset.port, n = S.nodes.get(id);
       const press = (d) => Object.assign(d, { press: name, pressSide: port.dataset.side, pressId: id });
       if (port.dataset.side === 'out') { begin(press(dragWire(e, 'out', id, name)), e); requestAnimationFrame(edgePan); return; }
-      const have = [...V.wires.values()].map((x) => x.w).filter((w) => w.to === id && w.in === name && !w.lost);
+      const have = M.wires().filter((w) => w.to === id && w.in === name && !w.lost);
       const old = have[have.length - 1];
+      if (!e.shiftKey && have.some((w) => folded.has(w.from))) { CK.toast('This input is fed from a collapsed group. Open that group to change it, or hold Shift to add a wire'); return; }
       if (e.altKey && old) { M.from(n, name); have.forEach(M.disconnect); M.commit(); V.sync(); return; }
       if (old && !e.shiftKey) begin(press(dragWire(e, 'out', old.from, old.out, old)), e); else begin(press(dragWire(e, 'in', id, name)), e);
       requestAnimationFrame(edgePan);
@@ -798,6 +958,7 @@
     }
     if (wire) {
       const w = V.wires.get(wire.dataset.wire).w;
+      if (w.all) { const q = panFrom(e); q.up = function () { if (this.far) return; S.sel.clear(); S.selGroup = null; S.selWire = w.key; V.selection(); CK.C.selected(); }; begin(q, e); return; } // stands for several: open the group to change them
       if (e.altKey) { M.disconnect(w); M.commit(); V.sync(); return; }
       S.sel.clear(); S.selGroup = null; S.selWire = w.key; V.selection(); CK.C.selected();
       const [px, py] = V.toWorld(e.clientX, e.clientY), a = outAt(w.from, w.out), b = inAt(w.to, w.in), x0 = e.clientX, y0 = e.clientY;
@@ -814,11 +975,11 @@
     if (node) { begin(dragNodes(e, node.dataset.id), e); requestAnimationFrame(edgePan); return; }
     const head = t.closest('.group > header');
     if (head) {
-      const g = S.groups[+head.parentNode.dataset.group];
-      V.select(g.nodes, e.shiftKey);
+      const g = S.groups[+head.parentNode.dataset.group], own = frames[+head.parentNode.dataset.group].mine;
+      V.select(own, e.shiftKey);
       S.selGroup = g;
       drawGroups();
-      const d = dragNodes(e, g.nodes[0]);
+      const d = dragNodes(e, own[0]);
       begin(Object.assign(d, { up() { guides([]); if (this.far) M.commit(); } }), e);
       requestAnimationFrame(edgePan);
       return;
@@ -860,15 +1021,19 @@
     const wire = e.target.closest('.wire'), port = e.target.closest('.port'), node = e.target.closest('.node');
     const keys = new Set();
     if (wire) keys.add(wire.dataset.wire);
-    if (port && node && e.target.closest('.dot, .pname, .badge')) for (const [k, x] of V.wires) if ((port.dataset.side === 'in' ? x.w.to === node.dataset.id && x.w.in === port.dataset.port : x.w.from === node.dataset.id && x.w.out === port.dataset.port)) keys.add(k);
+    if (port && node && e.target.closest('.dot, .pname, .badge')) for (const [k, x] of V.wires) if (each(x.w).some((w) => (port.dataset.side === 'in' ? w.to === node.dataset.id && w.in === port.dataset.port : w.from === node.dataset.id && w.out === port.dataset.port))) keys.add(k);
     heat(keys);
     if (e.target.closest('[data-tip]')) return;
     if (port && node && e.target.closest('.dot, .pname, .badge')) CK.tipShow(port, () => portTip(node.dataset.id, port.dataset.port, port.dataset.side), 160);
-    else if (wire) CK.tipShow(wire, () => { const x = V.wires.get(wire.dataset.wire); return x && !x.w.lost ? portTip(x.w.from, x.w.out, 'out', x.w) : null; }, 500);
+    else if (wire) CK.tipShow(wire, () => { const x = V.wires.get(wire.dataset.wire); return x && x.w.all && x.w.all.length > 1 ? manyTip(x.w.all) : x && !x.w.lost ? portTip(x.w.from, x.w.out, 'out', x.w) : null; }, 500);
     else if (node && e.target.closest('.head') && !e.target.closest('input, button')) CK.tipShow(node, () => nodeTip(M.spec(S.nodes.get(node.dataset.id))), 900);
     else CK.tipHide();
   }
   const nodeTip = (spec) => spec && el('div', {}, el('b', { text: spec.name }), el('p', { text: spec.doc || '' }));
+  function manyTip(all) {
+    const names = [...new Set(all.map((w) => `${M.title(S.nodes.get(w.from))}: ${M.outPort(S.nodes.get(w.from), w.out).label}`))];
+    return el('div', {}, el('b', { text: `${CK.big(all.length)} wires` }), el('ul', { class: 'sample' }, names.slice(0, 6).map((t) => el('li', { text: t }))), names.length > 6 && el('p', { class: 'dim', text: `and ${CK.big(names.length - 6)} more` }));
+  }
   function portTip(id, port, side, w) {
     const n = S.nodes.get(id);
     if (!n) return null;
@@ -896,6 +1061,7 @@
     if (!t || !stage.contains(t) || t.closest('button, input, select, textarea, .slider, .curve, .wire')) return;
     const node = t.closest('.node'), head = t.closest('.group > header');
     if (node) { if (t.closest('.title, .big, .note-text')) V.renameNode(node.dataset.id); return; }
+    if (head && head.closest('.shut') && !t.closest('.gtitle')) { V.fold([S.groups[+head.parentNode.dataset.group]], false); return; }
     if (head) { V.renameGroup(S.groups[+head.parentNode.dataset.group]); return; }
     CK.palette({ x: e.clientX, y: e.clientY });
   }
@@ -911,7 +1077,7 @@
     hint = CK.$('#hint');
     V.stage = stage;
     V.measure();
-    new ResizeObserver(() => { const o = rect; V.measure(); if (o && o.left !== rect.left) { V.x += o.left - rect.left; applyView(); } }).observe(stage);
+    new ResizeObserver(() => { const o = rect; V.measure(); if (o && o.left !== rect.left) { V.x += o.left - rect.left; applyView(); } else cull(); }).observe(stage);
     stage.addEventListener('pointerdown', onDown);
     const files = (e) => S.open && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
     stage.addEventListener('dragover', (e) => { if (files(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });

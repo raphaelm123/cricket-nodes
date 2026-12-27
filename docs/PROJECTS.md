@@ -13,7 +13,7 @@ under, sit on or climb. These files were checked in software, not on a real mach
 | Wavy bench or lounge from plywood ribs | CNC router | Loft, Ribs, Lay out on sheets | *Wave lounge* |
 | Shelf that fits your alcove to the millimetre | Saw, drill | Box, Copies in a line, Bolts and nuts, Drawing sheet | *Shelf with drawings*, *Bolted shelf* |
 | Table on a frame of bent and notched tube | Tube bender, tube laser or paper templates | Bent tube or wire, Tube joints | *Tube table* |
-| Step stool with rounded edges | Router or 3D printer | Round edges | *Rounded step stool* (to add) |
+| Step stool with rounded edges | CNC router, then the edges by hand | Round edges, Drill holes, Round corners | *Rounded step stool* |
 | Boxes and drawer trays that click together | Laser cutter | Box with finger joints, Lay out on sheets, Cutting file | *Finger-jointed organiser* |
 | Vase, or a mould to cast it in | 3D printer, or plaster in a printed mould | Profile editor, Revolve, Mould in two halves | *Pleated vase* (to add) |
 | Lamp from folded card or thin sheet | Laser cutter or plotter | Fold pattern, Fold lines for cutting | *Star lantern* (to add) |

@@ -104,7 +104,7 @@ module Cricket
 
         x = n.perpendicular.normalize
         p = Panel.new(n, x, n.cross(x), o, nil, [], nil, 0)
-        at = @mesh.verts.map { |q| d = q - o; [d.dot(p.x), d.dot(p.y)] }
+        at = Hash.new { |h, v| d = @mesh.verts[v] - o; h[v] = [d.dot(p.x), d.dot(p.y)] } # only the corners of this panel
         p.loops = Fabrication.loops(rim, at).sort_by { |l| -Poly.area_2d(l.map { |v| at[v] }) }
         p
       end

@@ -59,13 +59,16 @@
 
   // The ids that take part in, or sit between, loops.
   function loops(ids, wires) {
-    const left = new Set(ids);
-    for (let again = true; again;) {
-      again = false;
-      for (const id of [...left]) {
-        const w = wires.filter(([a, b]) => a !== b && left.has(a) && left.has(b));
-        if (!w.some(([, b]) => b === id) || !w.some(([a]) => a === id)) { left.delete(id); again = true; }
-      }
+    const left = new Set(ids), to = new Map(), from = new Map(), ins = new Map(), outs = new Map();
+    const push = (map, k, v) => (map.get(k) || map.set(k, []).get(k)).push(v);
+    for (const [a, b] of wires) if (a !== b && left.has(a) && left.has(b)) { push(to, a, b); push(from, b, a); }
+    left.forEach((id) => { ins.set(id, (from.get(id) || []).length); outs.set(id, (to.get(id) || []).length); });
+    // What has nothing before it or nothing after it is in no loop; taking it away can free the next.
+    const todo = [...left].filter((id) => !ins.get(id) || !outs.get(id));
+    while (todo.length) {
+      const id = todo.pop();
+      if (!left.delete(id)) continue;
+      for (const [near, count] of [[to, ins], [from, outs]]) for (const x of near.get(id) || []) { count.set(x, count.get(x) - 1); if (left.has(x) && !count.get(x)) todo.push(x); }
     }
     return left;
   }
@@ -102,21 +105,22 @@
     wires.forEach((w) => { ins.get(w.to).push(w); outs.get(w.from).push(w); });
     // 1. Columns: the longest way from a start. Wires that close a loop are ignored.
     const col = new Map(), open = new Set(), order = [];
-    const depth = (id) => {
-      if (col.has(id)) return col.get(id);
-      if (open.has(id)) return -1;
-      open.add(id);
-      let d = 0;
-      ins.get(id).forEach((w) => { d = Math.max(d, depth(w.from) + 1); });
-      open.delete(id);
-      col.set(id, d);
-      order.push(id);
-      return d;
-    };
-    nodes.forEach((n) => depth(n.id));
+    for (const n of nodes) { // not a function that calls itself: a long chain would be too deep for that
+      if (col.has(n.id)) continue;
+      const trail = [{ id: n.id, k: 0, d: 0 }];
+      open.add(n.id);
+      while (trail.length) {
+        const t = trail[trail.length - 1], w = ins.get(t.id)[t.k];
+        if (!w) { open.delete(t.id); col.set(t.id, t.d); order.push(t.id); trail.pop(); continue; }
+        if (col.has(w.from) || open.has(w.from)) { t.d = Math.max(t.d, col.has(w.from) ? col.get(w.from) + 1 : 0); t.k++; continue; }
+        open.add(w.from);
+        trail.push({ id: w.from, k: 0, d: 0 });
+      }
+    }
+    const byId = new Map(nodes.map((n) => [n.id, n]));
     // Pull a node to the right when that shortens its wires (sliders end up beside what they feed).
     for (const id of order.slice().reverse()) {
-      if (nodes.find((n) => n.id === id).side || !outs.get(id).length || ins.get(id).length > outs.get(id).length) continue;
+      if (byId.get(id).side || !outs.get(id).length || ins.get(id).length > outs.get(id).length) continue;
       const to = Math.min(...outs.get(id).map((w) => col.get(w.to))) - 1;
       if (to > col.get(id)) col.set(id, to);
     }

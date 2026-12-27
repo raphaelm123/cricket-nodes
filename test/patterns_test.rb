@@ -64,6 +64,7 @@ class PatternsTest < Minitest::Test
       'solid_common' => [{ geometry: node('box'), others: [node('sphere')] }],
       'timber_joints' => [{ lines: [line([0, 0, 0], [2000, 0, 0]), line([1000, 0, 0], [1000, 1500, 0])] }, :timbers],
       'dimension_angle' => [{ corner: [[0, 0, 0]], from: [[100, 0, 0]], to: [[0, 100, 0]] }], 'dimension_points' => [{ points: [[0, 0, 0]] }],
+      'repair_mesh' => [{ mesh: node('box') }, :mesh], 'text_3d' => [{ font: 'built-in' }],
       'assembly_part' => [{ geometry: node('box') }],
       'assemble' => [{ parts: [node('assembly_part', geometry: node('box'))[:part]], count: 40 }]
     }

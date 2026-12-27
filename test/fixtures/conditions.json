@@ -1,0 +1,619 @@
+{
+ "about": "When a control is shown in Entity Info. Read by conditions_test.rb and by ui_check.mjs, so SketchUp and the canvas agree. text: how the condition of x reads, empty when it cannot be right.",
+ "nodes": [
+  {
+   "id": "roof",
+   "type": "toggle",
+   "label": "Roof",
+   "publish": true,
+   "inputs": {
+    "value": true
+   }
+  },
+  {
+   "id": "kind",
+   "type": "choice",
+   "label": "Facade",
+   "publish": true,
+   "inputs": {
+    "options": [
+     "Glass",
+     "Fins",
+     "None"
+    ],
+    "value": "Glass"
+   }
+  },
+  {
+   "id": "floors",
+   "type": "slider",
+   "label": "Floors",
+   "publish": true,
+   "inputs": {
+    "value": 3,
+    "min": 1,
+    "max": 9
+   }
+  },
+  {
+   "id": "x",
+   "type": "slider",
+   "label": "X",
+   "publish": true,
+   "inputs": {
+    "value": 5
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "a switch that is on",
+   "when": {
+    "x": {
+     "node": "roof",
+     "is": true
+    }
+   },
+   "values": {},
+   "hidden": [],
+   "text": "Roof is on"
+  },
+  {
+   "name": "a switch that is off",
+   "when": {
+    "x": {
+     "node": "roof",
+     "is": true
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [
+    "x"
+   ],
+   "text": "Roof is on"
+  },
+  {
+   "name": "shown when a switch is off",
+   "when": {
+    "x": {
+     "node": "roof",
+     "is": false
+    }
+   },
+   "values": {},
+   "hidden": [
+    "x"
+   ],
+   "text": "Roof is off"
+  },
+  {
+   "name": "not on is off",
+   "when": {
+    "x": {
+     "node": "roof",
+     "is_not": true
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "Roof is off"
+  },
+  {
+   "name": "one choice",
+   "when": {
+    "x": {
+     "node": "kind",
+     "is": "Fins"
+    }
+   },
+   "values": {},
+   "hidden": [
+    "x"
+   ],
+   "text": "Facade is Fins"
+  },
+  {
+   "name": "one of several choices",
+   "when": {
+    "x": {
+     "node": "kind",
+     "is": [
+      "Glass",
+      "Fins"
+     ]
+    }
+   },
+   "values": {
+    "kind": "Fins"
+   },
+   "hidden": [],
+   "text": "Facade is Glass or Fins"
+  },
+  {
+   "name": "none of several choices",
+   "when": {
+    "x": {
+     "node": "kind",
+     "is": [
+      "Glass",
+      "Fins"
+     ]
+    }
+   },
+   "values": {
+    "kind": "None"
+   },
+   "hidden": [
+    "x"
+   ],
+   "text": "Facade is Glass or Fins"
+  },
+  {
+   "name": "anything but one choice",
+   "when": {
+    "x": {
+     "node": "kind",
+     "is_not": "None"
+    }
+   },
+   "values": {
+    "kind": "None"
+   },
+   "hidden": [
+    "x"
+   ],
+   "text": "Facade is not None"
+  },
+  {
+   "name": "above, at the number itself",
+   "when": {
+    "x": {
+     "node": "floors",
+     "above": 3
+    }
+   },
+   "values": {},
+   "hidden": [
+    "x"
+   ],
+   "text": "Floors is above 3"
+  },
+  {
+   "name": "above",
+   "when": {
+    "x": {
+     "node": "floors",
+     "above": 3
+    }
+   },
+   "values": {
+    "floors": 4
+   },
+   "hidden": [],
+   "text": "Floors is above 3"
+  },
+  {
+   "name": "below, at the number itself",
+   "when": {
+    "x": {
+     "node": "floors",
+     "below": 3
+    }
+   },
+   "values": {},
+   "hidden": [
+    "x"
+   ],
+   "text": "Floors is below 3"
+  },
+  {
+   "name": "below",
+   "when": {
+    "x": {
+     "node": "floors",
+     "below": 3
+    }
+   },
+   "values": {
+    "floors": 2
+   },
+   "hidden": [],
+   "text": "Floors is below 3"
+  },
+  {
+   "name": "exactly, a whole number and one with a point",
+   "when": {
+    "x": {
+     "node": "floors",
+     "is": 3
+    }
+   },
+   "values": {
+    "floors": 3.0
+   },
+   "hidden": [],
+   "text": "Floors is 3"
+  },
+  {
+   "name": "not a number",
+   "when": {
+    "x": {
+     "node": "floors",
+     "is_not": 3
+    }
+   },
+   "values": {},
+   "hidden": [
+    "x"
+   ],
+   "text": "Floors is not 3"
+  },
+  {
+   "name": "hidden with the one it depends on",
+   "when": {
+    "x": {
+     "node": "kind",
+     "is": "Glass"
+    },
+    "kind": {
+     "node": "roof",
+     "is": true
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [
+    "kind",
+    "x"
+   ],
+   "text": "Facade is Glass"
+  },
+  {
+   "name": "shown with the one it depends on",
+   "when": {
+    "x": {
+     "node": "kind",
+     "is": "Glass"
+    },
+    "kind": {
+     "node": "roof",
+     "is": true
+    }
+   },
+   "values": {},
+   "hidden": [],
+   "text": "Facade is Glass"
+  },
+  {
+   "name": "a button",
+   "when": {
+    "save": {
+     "node": "roof",
+     "is": true
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [
+    "save"
+   ],
+   "text": null,
+   "extra": [
+    {
+     "id": "save",
+     "type": "export",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: a node that is gone",
+   "when": {
+    "x": {
+     "node": "gone",
+     "is": true
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: a word for a switch",
+   "when": {
+    "x": {
+     "node": "roof",
+     "is": "on"
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: a choice that is gone",
+   "when": {
+    "x": {
+     "node": "kind",
+     "is": "Brick"
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: above for a choice",
+   "when": {
+    "x": {
+     "node": "kind",
+     "above": 1
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: above without a number",
+   "when": {
+    "x": {
+     "node": "floors",
+     "above": "3"
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: two ways at once",
+   "when": {
+    "x": {
+     "node": "floors",
+     "above": 1,
+     "below": 5
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: no way",
+   "when": {
+    "x": {
+     "node": "roof"
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: something else in it",
+   "when": {
+    "x": {
+     "node": "roof",
+     "is": false,
+     "else": 1
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: itself",
+   "when": {
+    "x": {
+     "node": "x",
+     "above": 100
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: no value",
+   "when": {
+    "x": {
+     "node": "kind",
+     "is": []
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: a text",
+   "when": {
+    "x": "roof"
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: a node that is not a control",
+   "when": {
+    "x": {
+     "node": "box",
+     "is": true
+    }
+   },
+   "values": {
+    "roof": false
+   },
+   "hidden": [],
+   "text": "",
+   "extra": [
+    {
+     "id": "box",
+     "type": "box",
+     "inputs": {}
+    }
+   ]
+  },
+  {
+   "name": "wrong: a circle",
+   "when": {
+    "x": {
+     "node": "floors",
+     "above": 100
+    },
+    "floors": {
+     "node": "x",
+     "above": 100
+    }
+   },
+   "values": {},
+   "hidden": [],
+   "text": ""
+  },
+  {
+   "name": "a choice with one text instead of a list",
+   "when": {
+    "x": {
+     "node": "one",
+     "is": "Brick"
+    }
+   },
+   "values": {},
+   "hidden": [],
+   "text": "Wall is Brick",
+   "extra": [
+    {
+     "id": "one",
+     "type": "choice",
+     "label": "Wall",
+     "inputs": {
+      "options": "Brick",
+      "value": "Brick"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a slider that holds a text",
+   "when": {
+    "x": {
+     "node": "floors",
+     "above": 3
+    }
+   },
+   "values": {
+    "floors": "2"
+   },
+   "hidden": [],
+   "text": "Floors is above 3"
+  }
+ ]
+}

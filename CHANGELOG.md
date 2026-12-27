@@ -2,6 +2,81 @@
 
 Newest first. The node names are the ones you see on the canvas; [docs/NODES.md](docs/NODES.md) describes them all.
 
+## 0.9.8
+- **Sliders keep moving.** SketchUp stands still while it works, and the slider with it. A recipe that takes longer than 0.1 s now waits until you let
+  go, on the canvas and in Entity Info, and is then worked out once. Before, Entity Info worked out every step in between. In Entity Info the whole
+  drag is one undo step. Quicker recipes still change while you drag. In Entity Info this is for Windows.
+- **Parts list on click.** A Parts list no longer works itself out after every change. Press **Work out the list** on the node. After a change it is empty
+  until you press again, so you never read an old list. Drawings and exports still work out a fresh one, and a list that an Output shows
+  in the model is always up to date.
+- **Quicker holes.** Drill holes, and cutting with simple shapes, use a compiled file that comes inside the .rbz (Windows). Nobody installs
+  anything. The result is the same to the last digit. On a Mac, or when the file is blocked, Cricket does it in Ruby as before.
+- **Quicker joining, cutting and overlapping of solids**, in the same compiled file and with the same result. SketchUp's own solid tools are only
+  asked when the result has a gap.
+- **Quicker lists and files.** The Parts list, Part drawings and How it's made work out each part once instead of three times.
+- **Large recipes open on the canvas.** A recipe of thousands of nodes left the start screen in view; now it opens in seconds.
+- **Collapse a group.** The arrow on a group makes it one small box with its name and its number of nodes; the arrow, or a double-click, opens it again.
+  Ctrl+K does the same for the selection, or for every group when nothing is selected. The box shows errors inside. The recipe, the result and the
+  places of the nodes stay the same, and it is saved with the recipe. With every node in a collapsed group you get an overview of the whole recipe.
+- **Moving around a large recipe is quicker.** The canvas no longer paints what is outside the window.
+- **Files always have full detail.** With Draft on, drawings, exports, cutting files and the Fabrication pack were made of the light version. Now
+  they are made of the whole recipe, and the model stays a draft.
+- **Twelve new nodes.** Align, Distribute, Fit to size and Apply transform; Group by key, Clean list and Look up in a table; Minimum clearance and
+  Repair mesh; 3D text, solid letters in a TrueType font of your computer; Data gate, which leaves a slow part out until you switch it on, and Freeze,
+  which keeps an earlier result. Drawings, files and exports always calculate everything, also behind a gate or a freeze. Bake asks you to switch them first.
+- **Switch and Pick work out only the branch that is chosen.** With a list of conditions everything is worked out, as before.
+- **Quicker after every change.** What the canvas says about results that did not change is remembered, and a large recipe is read once instead of five times.
+- **Where the time goes.** Point at the status line of the canvas: calculating, drawing in SketchUp, the rest, and whether the C++ part is on.
+- Parts made of many separate lines, such as the views of a drawing in the model, are placed about twenty times faster.
+- Undo on the canvas keeps only the nodes that changed, so moving a node in a very large recipe is quicker.
+- **Updating.** The compiled file has its version in its name, so an update also arrives while SketchUp still uses the old one.
+- *Bend*, *Twist* and *Taper* refuse an impossibly small height at once instead of after many seconds.
+- **Drawings are complete or not made.** When an Output has an error, a Drawing sheet says which part would be missing.
+- **Part numbers.** Nearly round parts with many corners could get the same number although they differ, and so could an open and a closed curve with the
+  same corners. Now they are different parts.
+- Pages of a Drawing sheet for saved settings also have full detail in Draft, and are not made when those settings give an error. **Bake** asks you to
+  switch Draft off first, because it would lose what the draft leaves out.
+- Saving, exporting and baking wait for your last change. When the model changed while the Fabrication pack window was open, it lists the parts again first.
+- **Canvas.** Delete after a click on a line of a collapsed group no longer removes a node. The button for more inputs works again. New and pasted nodes leave
+  the overview as it is. Renaming a hidden node opens its group. Very long chains of nodes no longer stop the layout or the recipe.
+- **Private.** A copied node takes along only the nodes of your own that it needs. The assistant sees no tables, pictures or file names, unless you ask it to
+  read them. The name of a project and who drew it are no longer filled in for the next
+  model, and a picture no longer gets the name of its file as its label.
+- The **Section** view of a Drawing sheet is really cut. When section cuts were switched off in the model, it showed the uncut front.
+
+## 0.9.7
+- **Handles in the model.** Drag a size on the shape itself instead of moving its slider. They are off until you switch one on: in the details of a
+  slider, or right-click it > **Handle in the model**. Then press **Handles in the model** in Entity Info. You can also click a handle and type.
+- Cricket finds the place, not only for the outer sizes: also for the thickness of a board, the radius of a corner or the size of a hole. An angle
+  goes along its bend. **Choose the point yourself** shows every point that moves with the slider, and you click one.
+- One drag is one undo step. Slow recipes show an outline while you drag. When a recipe is too slow for handles, SketchUp says so.
+- *Shelf with drawings*, *Laser cut plate* and *Rounded step stool* have handles for their sizes.
+
+## 0.9.6
+- **As a number box.** A slider can be a box to type in, in SketchUp's Entity Info: switch it on in the details of the slider, or right-click
+  it. Good for sizes that must be exact, such as a board of 17.5 mm. The arrows in the box go one step up or down.
+  A length may be larger than the maximum of the slider.
+- The width, height, depth and board thickness of *Shelf with drawings* are boxes now, and so is the board thickness of *Rounded step stool*.
+- SketchUp's box has two decimals. A slider with finer steps stays a slider and says why.
+- A change on the canvas is no longer lost. While the component stayed selected, Entity Info kept showing the old values, and moving anything
+  there put them back. The same happened after a change by Claude.
+
+## 0.9.5
+- **Show only when…** Right-click a control and choose when it is in Entity Info: while a switch is on, a choice has a certain value, or a
+  number is above or below another. It works for the save buttons too. A hidden control keeps its value, and the canvas always shows it.
+- *Football stadium* uses it most. Of its 16 controls it shows 15 at first, and 11 with fins as facade and without roof and seats. *Platform
+  stair*, *Gridshell canopy* and *Star lantern* use it too. What is hidden does nothing at that moment.
+- In these examples the switch comes first and what depends on it after it, so it stays under the mouse.
+
+## 0.9.4
+- *First steps* and *Report a problem* are in the Cricket menu, on the start screen and under Help. They open in your browser, and the
+  form already knows your versions of Cricket and SketchUp.
+- *Rounded step stool* comes with workshop files: flat boards for a CNC router with holes for the screws, drawings and a parts list.
+  You round the edges by hand afterwards.
+- A Ruby script that fills the memory is now also stopped on a Mac. Before, only one that takes too long was.
+- Groups in four examples, such as *Wave lounge*, show their names again instead of *Group*.
+- What to do when SketchUp leaves Cricket out because it is not signed: see *Install* in the README.
+
 ## 0.9.3
 - Placing an *Output* with nothing connected no longer makes the rest of the model disappear.
 - `6000, 0, 0` typed in one of the three boxes of a point or direction fills them all. Before, it was ignored without a word.

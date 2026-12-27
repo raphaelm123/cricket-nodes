@@ -170,7 +170,11 @@ module Cricket
 
     # Puts results, times and messages of the contents back on the nodes they belong to.
     def fold(graph, flat, result, early)
-      result.errors.merge!(early)
+      if result.unused&.any? # a node of ours counts as unused when all of it is
+        busy = (flat.nodes.keys - result.unused).to_h { |k| [k.split('/').first, true] }
+        result.unused = result.unused.map { |k| k.split('/').first }.uniq.reject { |k| busy[k] }
+      end
+      early.each { |id, text| result.unused&.include?(id) ? result.warnings[id] = [text] : result.errors[id] = text }
       ours = graph.nodes.each_value.select { |n| open?(n, graph) }
       inner = result.times.keys.concat(result.errors.keys).uniq.grep(String).select { |k| k.include?('/') }.group_by { |k| k.split('/').first }
       ours.each do |n|
@@ -231,6 +235,7 @@ module Cricket
       graph.define_block(type, block)
       others.each { |n| refit(graph, n) }
       id = work.swap(type)
+      Conditions.tidy(graph)
       graph.order # a loop raises here
       [id, others.size]
     end
@@ -400,6 +405,9 @@ module Cricket
       def packed(n)
         h = JSON.parse(JSON.generate(n.to_h))
         h.delete('publish')
+        h.delete('show_when')
+        h.delete('number_box')
+        h.delete('handle')
         inputs = h['inputs'] || {}
         inputs.each do |k, v|
           next unless Graph.wire?(v)
