@@ -1038,6 +1038,22 @@ await check('150 nodes pan and zoom smoothly', async () => {
   await shot('big');
 });
 
+await check('a right click opens only the menu of Cricket, not the one of the browser', async () => {
+  await fresh();
+  // The menu opens as the button comes up, so what the browser does next lands on the menu and not on the canvas.
+  const stopped = await p.eval(`(() => {
+    CK.menu([{ label: 'One', run() {} }], { x: 300, y: 300 });
+    const at = (el) => { const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; };
+    const out = [at(document.querySelector('.menu')), at(document.querySelector('.menu button')), at(document.querySelector('#bar'))];
+    const field = document.body.appendChild(document.createElement('input'));
+    out.push(at(field));
+    field.remove();
+    CK.closePop();
+    return JSON.stringify(out);
+  })()`);
+  assert.equal(stopped, '[true,true,true,false]', 'text fields keep theirs, for paste');
+});
+
 await p.close();
 console.log(failed ? `${failed} failed` : 'All good');
 process.exit(failed ? 1 : 0);
