@@ -24,7 +24,13 @@ module Cricket
     # A definition we made, the geometry it was made from (held so that its object ids
     # are not reused) and the shapes it places copies of.
     Kept = Struct.new(:definition, :source, :shapes) do
-      def usable? = definition.valid? && definition.entities.length.positive? && shapes.each_value.all?(&:usable?)
+      # One validation per shared shape per write. Never carry validity across model edits.
+      def usable?(checked)
+        return checked[self] if checked.key?(self)
+
+        checked[self] = definition.valid? && definition.entities.length.positive? &&
+                        shapes.each_value.all? { |child| child.usable?(checked) }
+      end
     end
 
     attr_reader :stats
@@ -58,18 +64,44 @@ module Cricket
       @into = definition
       @materials = {}
       @stats = { faces: 0, copies: 0, parts: 0, solids: 0 }
-      @shapes = @shapes.select { |_, k| k.usable? }
+      started = clock
+      checked = {}.compare_by_identity
+      keys = parts.map { |part| key_of(part) }
       kept = {}
-      @loose = []
-      @needed = needed(parts)
-      @spare = spare(definition, parts)
-      fresh = parts.map { |p| [p, kept_part(p, kept)] }
+      keys.each do |key|
+        previous = @parts[key]
+        kept[key] = previous if previous&.usable?(checked)
+      end
       old = Writer.pieces(definition).map(&:definition).uniq
       holders = definition.entities.grep(Sketchup::ComponentInstance).map(&:definition).uniq.select { |d| d.get_attribute(DICT, 'holder') }
+      @loose = []
+      if keys.any? { |key| !kept.key?(key) }
+        @shapes = @shapes.select { |_, k| k.usable?(checked) }
+        @needed = needed(parts)
+        @spare = spare(old, kept)
+      end
+      prepared = clock
+      rebuilt = 0
+      timings = []
+      fresh = parts.each_with_index.map do |part, index|
+        key = keys[index]
+        k = kept[key]
+        if !k && !part.geometry.empty?
+          @mesh_time = [0.0, 0.0]
+          before = clock
+          k = kept_part(part, kept, key)
+          timings << [index, clock - before, *@mesh_time]
+          rebuilt += 1 if k
+        end
+        [part, k]
+      end
+      built = clock
       # Always, also when every part can stay: SketchUp shows nothing at all when only the parts inside were drawn again, until
       # somebody clicks.
       definition.entities.clear!
       holders.each { |h| h.entities.clear! }
+      cleared = clock
+      counts = {}
       fresh.each do |part, k|
         next unless k
 
@@ -79,17 +111,44 @@ module Cricket
         i.material = material(part.material) if part.material
         i.layer = layer(part.tag) if part.tag
         @stats[:parts] += 1
-        add_stats(k.definition)
+        add_stats(k.definition, counts)
       end
+      placed = clock
       holders.each { |h| @model.definitions.remove(h) if h.instances.empty? }
       @parts = kept
-      @shapes = kept.each_value.reduce({}) { |h, k| h.merge!(k.shapes) }
+      # Keep reachable nested definitions too. A changed parent can still place
+      # the same child shape even when no top-level part places it directly.
+      @shapes = {}
+      kept.each_value { |k| remember(k) }
       sweep((old - fresh.filter_map { |_, k| k&.definition }) | @loose | @reserve)
       @reserve = []
+      finished = clock
+      @stats[:drawing] = {
+        prepared: milliseconds(prepared - started), built: milliseconds(built - prepared),
+        cleared: milliseconds(cleared - built), placed: milliseconds(placed - cleared),
+        cleanup: milliseconds(finished - placed), rebuilt: rebuilt, reused: @stats[:parts] - rebuilt,
+        slowest: timings.max_by(8) { |_, elapsed| elapsed }.map do |i, elapsed, faces, edges|
+          [i, milliseconds(elapsed), milliseconds(faces), milliseconds(edges)]
+        end
+      }
       @stats
+    ensure
+      @mesh_time = @needed = @spare = @placed = @loose = nil
     end
 
     private
+
+    def clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    def milliseconds(seconds) = (seconds * 1000).round(1)
+
+    def remember(part)
+      part.shapes.each do |key, child|
+        next if @shapes.key?(key)
+
+        @shapes[key] = child
+        remember(child)
+      end
+    end
 
     # Placed while it is still empty, for the sake of Dynamic Components (see the top).
     def holder(definition, old, name)
@@ -102,13 +161,8 @@ module Cricket
 
     # ---- parts and shapes --------------------------------------------------
 
-    def kept_part(part, kept)
+    def kept_part(part, kept, key)
       geo = part.geometry
-      return nil if geo.empty?
-
-      key = key_of(part)
-      return kept[key] if kept[key]
-      return kept[key] = @parts[key] if @parts[key]&.usable?
 
       d = emptied(@spare[part.name.to_s]&.shift) || reserved(part.name) || new_definition(part.name)
       @placed = {}
@@ -121,12 +175,11 @@ module Cricket
       kept[key] = Kept.new(d, geo, @placed)
     end
 
-    def key_of(part) = [part.name, part.geometry.map(&:object_id)].hash
+    def key_of(part) = [part.name, part.geometry.map(&:object_id)]
 
     # Definitions of changed parts that only this component uses, by name of the part.
-    def spare(definition, parts)
-      still = parts.filter_map { |p| @parts[key_of(p)] }.select(&:usable?).map(&:definition)
-      (Writer.pieces(definition).map(&:definition).uniq - still)
+    def spare(old, kept)
+      (old - kept.values.map(&:definition))
         .select { |d| ours?(d) && d.count_instances == 1 }
         .group_by { |d| d.get_attribute(DICT, 'part').to_s }
     end
@@ -218,15 +271,15 @@ module Cricket
       end
     end
 
-    def add_stats(d)
-      d.get_attribute(DICT, 'faces') || measure(d)
+    def add_stats(d, counts)
+      d.get_attribute(DICT, 'faces') || measure(d, counts)
       @stats[:faces] += d.get_attribute(DICT, 'faces', 0)
       @stats[:copies] += d.get_attribute(DICT, 'copies', 0)
       @stats[:solids] += d.get_attribute(DICT, 'solids', 0)
     end
 
-    def measure(d)
-      faces, copies, solids = count(d, {})
+    def measure(d, counts)
+      faces, copies, solids = count(d, counts)
       d.set_attribute(DICT, 'faces', faces)
       d.set_attribute(DICT, 'copies', copies)
       d.set_attribute(DICT, 'solids', solids)
@@ -313,9 +366,11 @@ module Cricket
     def build(ents, meshes)
       soft = {}
       mapped = []
+      start = clock
       ents.build do |b|
         meshes.each { |m| build_mesh(b, m, soft, mapped) }
       end
+      @mesh_time[0] += clock - start if @mesh_time
       # Position after EntitiesBuilder finishes. A projection parallel to the
       # face collapses to a line, so leave those side faces at the default UV.
       mapped.each do |face, mat, mapping|
@@ -328,15 +383,28 @@ module Cricket
       end
       return if soft.empty?
 
-      ents.grep(Sketchup::Edge).each do |e|
+      start = clock
+      soften_edges(ents.grep(Sketchup::Edge), soft)
+      @mesh_time[1] += clock - start if @mesh_time
+    end
+
+    def soften_edges(edges, soft)
+      # Geometry is complete here. Setting edge flags does not move the faces.
+      normals = {}
+      edges.each do |e|
         f = e.faces
         next unless f.size == 2
 
-        a = soft[f[0]] || 0
-        limit = [a, soft[f[1]] || 0].max
-        diagonal = soft[[f[0], f[1]]] || soft[[f[1], f[0]]]
-        angle = f[0].normal.angle_between(f[1].normal) * 57.29577951308232
-        next unless diagonal || limit >= 180 || (limit.positive? && angle < limit)
+        a, b = f
+        limit = [soft[a] || 0, soft[b] || 0].max
+        # Cladding uses 180 degrees. No diagonal lookup is needed in that case.
+        forced = limit >= 180 || soft[[a, b]] || soft[[b, a]]
+        next unless forced || limit.positive?
+
+        na = normals[a] ||= a.normal
+        nb = normals[b] ||= b.normal
+        angle = na.angle_between(nb) * 57.29577951308232
+        next unless forced || angle < limit
 
         e.soft = true
         e.smooth = true if angle < 60 # sharp corners lose their line but keep their shading

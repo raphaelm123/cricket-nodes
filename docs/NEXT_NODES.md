@@ -1,6 +1,6 @@
 # The 22 new Cricket nodes
 
-These are development additions to 0.9.8. Lengths are in millimetres. Indices start at zero. Use a copy of a model for initial checks.
+These nodes are included in 0.9.9. Lengths are in millimetres. Indices start at zero. Use a copy of a model for initial checks.
 
 ## Try a modular booth wall
 

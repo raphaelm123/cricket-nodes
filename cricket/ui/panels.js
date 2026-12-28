@@ -36,11 +36,23 @@
     }
     function fillList(q) {
       list.replaceChildren();
-      for (const c of S.categories) {
-        const items = [...S.specs.values()].filter((s) => s.category === c && (!q || CK.match(s, q) > 0));
+      const sections = new Map(S.categories.map(c => [c, []]));
+      const scores = new Map();
+      for (const spec of S.specs.values()) {
+        const score = q ? CK.match(spec, q) : 1;
+        if (score <= 0) continue;
+        scores.set(spec, score);
+        sections.get(spec.category)?.push(spec);
+      }
+      const groups = [...sections];
+      if (q) {
+        for (const [, specs] of groups) specs.sort((a, b) => scores.get(b) - scores.get(a));
+        groups.sort((a, b) => (scores.get(b[1][0]) || 0) - (scores.get(a[1][0]) || 0));
+      }
+      for (const [c, items] of groups) {
         if (!items.length) continue;
         const open = !!q || unfolded.has(c);
-        const body = el('div', { class: 'lib-items', hidden: !open }, open && grouped(items));
+        const body = el('div', { class: 'lib-items', hidden: !open }, open && (q ? items.map(item) : grouped(items)));
         const head = el('button', { type: 'button', class: 'lib-cat', 'aria-expanded': String(open), data: { cat: c }, onclick: () => {
           const now = body.hidden;
           if (now && !body.children.length) body.append(...grouped(items));
@@ -80,6 +92,7 @@
     const line = (p) => el('li', {}, el('i', { class: `dot t-${p.type} a-${p.access || 'item'}` }), el('span', { text: p.label }), el('small', { text: M.kind(p) }));
     const ins = spec.inputs.filter((p) => p.wire !== false);
     return el('div', { class: 'lib-tip' }, el('b', { text: spec.name }), el('p', { text: spec.doc || '' }),
+      CK.exampleFor(spec.id) && el('p', { text: CK.exampleFor(spec.id) }),
       ins.length > 0 && [el('h4', { text: 'In' }), el('ul', {}, ins.slice(0, 8).map(line))], el('h4', { text: 'Out' }), el('ul', {}, spec.outputs.map(line)), el('p', { class: 'dim', text: 'Drag onto the canvas, or click' }));
   }
 
@@ -306,13 +319,14 @@
     if (S.open) return;
     CK.closePop(true);
     const here = S.components.filter((c) => c.ref != null);
-    const card = (e) => el('button', { type: 'button', class: 'card' + (e.image ? ' pic' : ''), disabled: !can, onclick: () => H.send({ t: 'example', id: e.id }) }, e.image && el('img', { src: e.image, alt: '', loading: 'lazy' }), el('b', { text: e.name }), el('p', { text: e.doc || '' }));
     box.replaceChildren(el('div', { class: 'start-in' },
       el('header', {}, CK.logo(44), el('div', {}, el('h1', { text: 'Cricket' }), el('p', { text: 'Draw with rules. Connect nodes, move a slider, and the model rebuilds itself.' }))),
       el('div', { class: 'start-do' }, el('button', { type: 'button', class: 'main', disabled: !can, onclick: () => H.send({ t: 'new' }) }, CK.icon('plus'), 'New recipe'), el('button', { type: 'button', class: 'second', disabled: !can, onclick: () => CK.C.import() }, CK.icon('open'), 'Open a file'),
-        el('button', { type: 'button', class: 'second', disabled: !can, 'data-tip': 'A fence in ten minutes, with a picture for every step. Opens in your browser', onclick: () => H.send({ t: 'help', page: 'first_steps' }) }, CK.icon('help'), 'First steps')),
+        el('button', { type: 'button', class: 'second', disabled: !can, 'data-tip': 'A fence in ten minutes, with a picture for every step. Opens in your browser', onclick: () => H.send({ t: 'help', page: 'first_steps' }) }, CK.icon('help'), 'First steps'),
+        el('button', { type: 'button', class: 'second', disabled: !can, text: 'Guided project', onclick: CK.guide }),
+        el('button', { type: 'button', class: 'second', text: 'Recipe recovery', onclick: CK.recovery.open })),
       here.length > 0 && [el('h2', { text: 'In this model' }), el('div', { class: 'here' }, here.map((c) => el('button', { type: 'button', class: 'second', onclick: () => H.send({ t: 'open', ref: c.ref }) }, CK.icon('Solids'), el('span', { text: c.name || c.recipe }))))],
-      S.examples.length > 0 && [el('h2', { text: 'Start from an example' }), el('div', { class: 'cards' }, S.examples.map(card))],
+      S.examples.length > 0 && [el('h2', { text: 'Start from an example' }), CK.exampleGallery(can)],
       H.online === false && el('p', { class: 'problem err', text: 'Not connected to SketchUp. Trying again…' })));
   };
 

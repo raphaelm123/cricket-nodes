@@ -44,6 +44,7 @@ module Cricket
         @soon = true
         UI.start_timer(0, false) do
           @soon = false
+          Host.release_removed
           Editor.gone
         end
       end
@@ -118,6 +119,7 @@ module Cricket
     quick = menu.add_item('Profiles off for speed') { QuickView.toggle(Host.model) }
     menu.set_validation_proc(quick) { QuickView.wanted? ? MF_CHECKED : MF_UNCHECKED }
     menu.add_separator
+    menu.add_item('Purge unused components…') { Host.ask_purge }
     menu.add_item('First steps') { help('first_steps') }
     menu.add_item('Report a problem') { help('problem') }
     bar = UI::Toolbar.new('Cricket')

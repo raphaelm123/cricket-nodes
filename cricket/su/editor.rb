@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative '../core/thumbnail'
+
 module Cricket
   # The canvas window.
   module Editor
@@ -147,7 +149,7 @@ module Cricket
       case m['t']
       when 'ready'
         @ready = true
-        send(t: 'init', compiled: Compiled.on? || Compiled.reason, nodes: Registry.specs, categories: Registry::CATEGORIES, examples: Host.examples, library: Library.all, scripts: Script.shelf, version: VERSION, host: 'sketchup')
+        send(t: 'init', compiled: Compiled.on? || Compiled.reason, nodes: Registry.specs, categories: Registry::CATEGORIES, examples: Host.examples(previews: true), library: Library.all, scripts: Script.shelf, version: VERSION, host: 'sketchup')
         @target && Host.cricket?(@target) ? show(@target) : components
       when 'graph'
         aim(m['ref'])
@@ -184,12 +186,19 @@ module Cricket
         list = [list[m['index']]].compact if m['index'] && list.size == n.inputs['link']['ids'].size
         Host.model.selection.clear
         Host.model.selection.add(list)
+      when 'create_copy' then show(Host.create(m.fetch('graph')))
       when 'new' then show(Host.create({ 'name' => 'New recipe', 'nodes' => [] }))
       when 'open' then select(Host.find(m['ref']))
       when 'example'
         show(Host.create(Host.example(m['id'])))
         Host.model.active_view.zoom(Host.current.instances)
       when 'preview' then Preview.show(m['nodes'], @target, numbers: m['numbers'])
+      when 'thumbnail'
+        return unless @target && Host.cricket?(@target) && m['ref'] == Host.ref(@target)
+
+        live = Host.state(@target)
+        outputs = live.result&.values&.dig(m['node']) unless live.stale
+        send(t: 'thumbnail', ticket: m['ticket'], node: m['node'], lines: Thumbnail.of(outputs))
       when 'inspect' then inspect_values(m)
       when 'zoom' then @target && Host.model.active_view.zoom(@target.instances)
       when 'bake'

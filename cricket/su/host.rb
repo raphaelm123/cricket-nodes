@@ -1,16 +1,28 @@
 # frozen_string_literal: true
 
+require_relative '../core/example_preview'
+require_relative 'memory_notice'
+
 module Cricket
   # Everything that creates, reads or changes Cricket components in a model.
   module Host
     DICT = 'cricket'
-    Live = Struct.new(:evaluator, :writer, :report, :result, :graph, :stale, :said, :fresh, :shown, :took)
+    Live = Struct.new(:evaluator, :writer, :report, :result, :graph, :stale, :said, :fresh, :shown, :took, :definition)
 
     module_function
 
     def live = (@live ||= {})
     def model = Sketchup.active_model || raise(CricketError, 'No model is open in SketchUp')
-    def state(d) = live[[d.model.object_id, d.persistent_id]] ||= Live.new(Evaluator.new, Writer.new)
+    def state(d)
+      live[[d.model.object_id, d.persistent_id]] ||= Live.new(Evaluator.new, Writer.new).tap { |s| s.definition = d }
+    end
+
+    # A native purge bypasses Host.remove. Keep unplaced but valid components.
+    def release_removed
+      live.delete_if { |_, s| s.definition && !s.definition.valid? }
+      @current = nil if @current && !@current.valid?
+      @peek = nil if @peek && !@peek.first.valid?
+    end
 
     # Windows has one model open at a time, so what was kept of an earlier one can go.
     def opened(m)
@@ -118,7 +130,7 @@ module Cricket
       stats = if result.parts.any? || result.ok? || Picks.emptied?(g) || unfinished?(result)
                 s.writer.write(m, d, result.parts)
               else
-                s.writer.stats || {} # keep what was there while the recipe is broken
+                (s.writer.stats || {}).except(:drawing) # no new drawing while the recipe is broken
               end
       t2 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       stats = stats.merge(write_ms: ((t2 - t1) * 1000).round(1), total_ms: ((t2 - t0) * 1000).round(1))
@@ -232,6 +244,7 @@ module Cricket
       m.start_operation(name, true, false, join)
       r = yield m
       m.commit_operation
+      MemoryNotice.check
       r
     rescue StandardError
       m.abort_operation
@@ -270,6 +283,7 @@ module Cricket
         live.writer.reserve = Array.new([nests, 200].min) do
           m.definitions.add('Cricket').tap { |x| x.set_attribute(DICT, 'made', true) }
         end
+        live.definition = d
         self.live[[m.object_id, d.persistent_id]] = live
         d
       end
@@ -438,6 +452,27 @@ module Cricket
       end
     end
 
+    def ask_purge
+      target = model
+      question = "Purge unused component definitions from the entire model?\n\n" \
+                 "This includes unused components from outside Cricket and unplaced Cricket recipes. " \
+                 "Keep any you want to place later by choosing No."
+      return unless UI.messagebox(question, MB_YESNO) == IDYES
+      return unless target.valid? && target == model
+
+      removed = operation('Purge unused components') do |m|
+        definitions = m.definitions
+        before = definitions.length
+        definitions.purge_unused
+        before - definitions.length
+      end
+      release_removed
+      UI.messagebox(removed == 1 ? 'Removed 1 unused definition.' : "Removed #{removed} unused definitions.")
+    rescue StandardError => e
+      Cricket.log(e)
+      UI.messagebox('Could not confirm the purge. Check the model before saving.')
+    end
+
     def remove(d)
       key = [d.model.object_id, d.persistent_id]
       operation("Remove #{d.name}") do |m|
@@ -479,10 +514,12 @@ module Cricket
       @current = d
     end
 
-    def examples
+    def examples(previews: false)
       Dir[File.join(ROOT, 'examples', '*.json')].sort.map do |f|
         h = JSON.parse(File.read(f, encoding: 'UTF-8'))
-        { id: File.basename(f, '.json'), name: h['name'], doc: h['doc'] }
+        entry = { id: File.basename(f, '.json'), name: h['name'], doc: h['doc'] }
+        entry[:preview] = ExamplePreview.rows(h) if previews
+        entry
       end
     end
 

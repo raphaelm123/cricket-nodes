@@ -33,7 +33,7 @@
   V.apply = applyView;
   // In a large recipe only what is in or near the window is painted. `cover` is the area that is ready; it is looked at again when the view leaves it.
   const MANY = 300;
-  let cover = null;
+  let cover = null, coverZoom = 0;
   function cull(again, ids, links) {
     if (!rect || !nodeLayer) return;
     const many = V.nodes.size - folded.size > MANY;
@@ -43,6 +43,22 @@
     // Only the dragged nodes and their links moved within the current viewport.
     const partial = ids && many && cover;
     const c = partial ? cover : many ? [x - w * 0.5, y - h * 0.5, x + w * 1.5, y + h * 1.5] : [-Infinity, -Infinity, Infinity, Infinity];
+    // During a steady pan, lay out smaller strips as the viewport crosses
+    // a boundary. Keep the existing margin on the axis that did not move.
+    if (many && !again && cover && V.z === coverZoom) {
+      for (let axis = 0; axis < 2; axis++) {
+        const size = axis ? h : w, start = axis ? y : x;
+        const lo = cover[axis], hi = cover[axis + 2];
+        if (Math.abs(hi - lo - 2 * size) > 0.01) continue;
+        const shift = start < lo ? start - lo - size * 0.2
+          : start + size > hi ? start + size - hi + size * 0.2 : 0;
+        if (Math.abs(shift) <= size * 0.5) {
+          c[axis] = lo + shift;
+          c[axis + 2] = hi + shift;
+        }
+      }
+    }
+    if (!partial) coverZoom = V.z;
     cover = many ? c : null;
     const hide = (o, e, out) => { if (!!o.out !== out) { o.out = out; e.classList.toggle('out', out); } };
     const nodes = partial ? Array.from(ids, id => [id, V.nodes.get(id)]) : V.nodes;
@@ -56,9 +72,9 @@
   V.centre = () => V.toWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
   V.inside = (p) => p.x > rect.left && p.x < rect.right && p.y > rect.top && p.y < rect.bottom;
   // Accumulate every input at its own cursor position, then paint once per frame.
-  let wheelPaint = 0;
-  function paintWheel() {
-    if (!wheelPaint) wheelPaint = requestAnimationFrame(() => { wheelPaint = 0; applyView(); });
+  let pendingView = 0;
+  function scheduleView() {
+    if (!pendingView) pendingView = requestAnimationFrame(() => { pendingView = 0; applyView(); });
   }
   V.zoomAt = (cx, cy, z, wheel = false) => {
     z = clamp(z, MIN, MAX);
@@ -66,7 +82,7 @@
     V.z = z;
     V.x = cx - rect.left - wx * z;
     V.y = cy - rect.top - wy * z;
-    if (wheel) paintWheel(); else applyView();
+    if (wheel) scheduleView(); else applyView();
   };
   V.zoomBy = (k) => { stopGlide(); V.zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, V.z * k); };
   let glide = 0;
@@ -355,6 +371,7 @@
     if (!v || !n) return;
     const st = S.specs.has(n.type) ? M.state(id) : { kind: 'err', text: '' };
     const r = S.result && S.result.nodes && S.result.nodes[id], ms = r && r.ms >= 40 ? CK.ms(r.ms) : '';
+    CK.canvasTools?.timing(v, r);
     const text = st.kind === 'wait' && M.onClick(n) && r && r.later === 'click' ? 'Not worked out yet' : st.kind === 'wait' && !/^Off/.test(st.text) ? 'Waiting for ' + ((/'(.*)'/.exec(st.text) || [])[1] || 'another node') : st.text;
     const left = M.leftOut(n), idle = !!(r && r.idle), key = `${st.kind}|${text}|${ms}|${M.shows(id)}|${S.sel.has(id)}|${n.off}|${left}|${idle}`;
     if (n.type === 'panel') showLines(v, r && r.lines);
@@ -423,6 +440,7 @@
     fresh.forEach((v) => v.el.style.setProperty('--cap', v.cap + 'px'));
     syncWires();
     syncGroups();
+    CK.canvasTools?.refresh();
     if (over0 && !overview && !allOpen && !folding) V.first(); // the nodes are at their own places again, perhaps far away
   };
   // The largest size at which a name fits the node when it stands alone on it.
@@ -437,8 +455,16 @@
   }
   const move = (v, n) => { const t = `translate(${n.pos[0]}px,${n.pos[1]}px)`; if (v.at !== t) { v.at = t; v.el.style.transform = t; } };
   const sizes = new ResizeObserver((list) => {
-    for (const e of list) { const v = V.nodes.get(e.target.dataset.id); if (v && v.el === e.target && !v.away) v.h = e.borderBoxSize[0].blockSize; }
-    drawGroups();
+    // Culled nodes have no layout box. Retain their measured bounds for
+    // wires, groups and hit testing until they return to the viewport.
+    let changed = false;
+    for (const e of list) {
+      const v = V.nodes.get(e.target.dataset.id);
+      if (!v || v.el !== e.target || v.away || v.out) continue;
+      const h = e.borderBoxSize[0].blockSize;
+      if (h > 0 && h !== v.h) { v.h = h; changed = true; }
+    }
+    if (changed) drawGroups();
   });
 
   V.results = () => { for (const id of V.nodes.keys()) refreshState(id); wireStyles(); drawGroups(true); };
@@ -513,6 +539,31 @@
     const dx = x2 - x1, d = dx >= 0 ? clamp(dx * 0.5, Math.min(28, 14 + Math.abs(y2 - y1) / 4), 180) : clamp(-dx * 0.6 + 40, 40, 260);
     return `M${x1} ${y1}C${x1 + d} ${y1} ${x2 - d} ${y2} ${x2} ${y2}`;
   };
+  // Keep the first and last segment horizontal so wires leave ports cleanly.
+  function elbow(a, b, w) {
+    const [x, y] = a, [u, v] = b;
+    if (u - x >= 36) {
+      const mid = (x + u) / 2, sign = Math.sign(v - y), r = Math.min(10, Math.abs(v - y) / 2);
+      if (!r) return { d: 'M' + x + ' ' + y + 'H' + u };
+      return { d: ['M',x,y,'H',mid-r,'Q',mid,y,mid,y+sign*r,'V',v-sign*r,'Q',mid,v,mid+r,v,'H',u].join(' ') };
+    }
+    const bounds = id => {
+      const f = folded.get(id), node = V.nodes.get(id);
+      if (f) return [f.y, f.y + BOX_H];
+      if (!node?.n.pos) return null;
+      return [node.n.pos[1], node.n.pos[1] + node.h];
+    };
+    const first = bounds(w.from), last = bounds(w.to);
+    if (!first || !last) return null;
+    const top = Math.min(first[0], last[0]) - 20, bottom = Math.max(first[1], last[1]) + 20;
+    let lane = y + v < top + bottom ? top : bottom;
+    if (last[0] - first[1] >= 32) lane = (first[1] + last[0]) / 2;
+    if (first[0] - last[1] >= 32) lane = (last[1] + first[0]) / 2;
+    const right = x + 26, left = u - 26, s = Math.sign(lane-y)*8, t = Math.sign(lane-v)*8;
+    const d = ['M',x,y,'H',right-8,'Q',right,y,right,y+s,'V',lane-s,'Q',right,lane,right-8,lane,
+      'H',left+8,'Q',left,lane,left,lane-t,'V',v+t,'Q',left,v,left+8,v,'H',u].join(' ');
+    return { d, lane };
+  }
   const outAt = (id, port) => { const f = folded.get(id); if (f) return [f.x + f.w, f.y + BOX_H / 2]; const v = V.nodes.get(id); return v && v.n.pos && [v.n.pos[0] + v.w, v.n.pos[1] + (v.outs[port] || 14)]; };
   const inAt = (id, port) => { const f = folded.get(id); if (f) return [f.x, f.y + BOX_H / 2]; const v = V.nodes.get(id); return v && v.n.pos && [v.n.pos[0], v.n.pos[1] + (v.ins[port] || 14)]; };
   V.outAt = outAt;
@@ -586,13 +637,17 @@
       const b = inAt(w.to, w.in);
       const a = w.lost ? b && [b[0] - 46, b[1]] : outAt(w.from, w.out);
       if (!a || !b) continue;
-      const d = curve(a[0], a[1], b[0], b[1]);
-      x.ends = [a[0], a[1], b[0], b[1]];
+      const route = !w.lost && CK.canvasTools?.elbows() && elbow(a, b, w);
+      const d = route ? route.d : curve(a[0], a[1], b[0], b[1]);
+      x.ends = route && route.lane != null
+        ? [a[0], Math.min(a[1], b[1], route.lane), b[0], Math.max(a[1], b[1], route.lane)]
+        : [a[0], a[1], b[0], b[1]];
       if (x.d !== d) { x.d = d; x.paths.forEach((p) => p.setAttribute('d', d)); }
       x.g.classList.toggle('lost', !!w.lost);
     }
     cull(true, ids, links);
   }
+  V.redrawWires = () => drawWires();
   let highlighted = new Set();
   function heat(keys) {
     for (const k of new Set([...highlighted, ...keys])) {
@@ -780,7 +835,7 @@
 
   function panFrom(e) {
     const x = V.x - e.clientX, y = V.y - e.clientY;
-    return { name: 'pan', button: e.button, far: false, x0: e.clientX, y0: e.clientY, move(p) { if (Math.hypot(p.clientX - this.x0, p.clientY - this.y0) > 3) this.far = true; if (this.far) { V.x = x + p.clientX; V.y = y + p.clientY; applyView(); } } };
+    return { name: 'pan', button: e.button, far: false, x0: e.clientX, y0: e.clientY, move(p) { if (Math.hypot(p.clientX - this.x0, p.clientY - this.y0) > 3) this.far = true; if (this.far) { V.x = x + p.clientX; V.y = y + p.clientY; scheduleView(); } } };
   }
 
   function edgePan() { // scroll when a drag reaches the border
@@ -1058,7 +1113,7 @@
     stopGlide();
     CK.tipHide();
     const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1;
-    if (e.deltaX && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { V.x -= e.deltaX * unit; paintWheel(); return; }
+    if (e.deltaX && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { V.x -= e.deltaX * unit; scheduleView(); return; }
     V.zoomAt(e.clientX, e.clientY, V.z * Math.exp(-clamp(e.deltaY * unit, -240, 240) * (e.ctrlKey ? 0.008 : 0.0016)), true);
   }
 

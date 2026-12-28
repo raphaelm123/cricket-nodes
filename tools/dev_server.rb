@@ -6,6 +6,8 @@
 require 'json'
 require 'socket'
 require_relative '../cricket/engine'
+require_relative '../cricket/core/example_preview'
+require_relative '../cricket/core/thumbnail'
 
 module Cricket
   # The host side of the canvas protocol (docs/CONTRACT.md) without SketchUp.
@@ -51,6 +53,7 @@ module Cricket
       @rev = msg['rev'] if msg['rev']
       case msg['t']
       when 'ready' then [init, components]
+      when 'create_copy' then open_doc(Graph.load(msg.fetch('graph')).to_h)
       when 'new' then open_doc({ 'cricket' => 1, 'name' => 'Untitled', 'nodes' => [] })
       when 'example'
         file = examples[msg['id']] or return [toast("There is no example called '#{msg['id']}'")]
@@ -72,6 +75,9 @@ module Cricket
         [result]
       when 'work_out' then [result(all: true)]
       when 'inspect' then inspect_values(msg)
+      when 'thumbnail'
+        values = @thumbnail_values&.dig(msg['node']) if msg['ref'] == @ref
+        [{ t: 'thumbnail', ticket: msg['ticket'], node: msg['node'], lines: Thumbnail.of(values) }]
       when 'preview', 'zoom', 'bake', 'peek' then []
       when 'tags' then [{ t: 'tags', node: msg['node'], items: %w[Walls Posts Untagged] }]
       when 'cut', 'sheets', 'save_pack', 'film' then [toast('Files are saved inside SketchUp only')]
@@ -104,7 +110,7 @@ module Cricket
       list = examples.map do |id, file|
         h = JSON.parse(File.read(file, encoding: 'UTF-8'))
         png = file.sub(/json\z/, 'png')
-        { id: id, name: h['name'] || id, doc: h['doc'] }.merge(File.exist?(png) ? { image: "/examples/#{id}.png" } : {})
+        { id: id, name: h['name'] || id, doc: h['doc'], preview: ExamplePreview.rows(h) }.merge(File.exist?(png) ? { image: "/examples/#{id}.png" } : {})
       end
       { t: 'init', nodes: Registry.specs, categories: Registry::CATEGORIES, examples: list, library: Library.all, scripts: Script.shelf, version: VERSION, host: 'dev', compiled: Compiled.on? || Compiled.reason }
     end
@@ -150,6 +156,7 @@ module Cricket
 
     def result(all: false)
       graph, res, lost = run(all: all)
+      @thumbnail_values = res.values
       report = Report.build(graph, res, stats: stats(res.parts))
       lost.each { |id, text| report[:nodes][id] = { ms: 0, error: text } }
       report[:ok] = false if lost.any?
