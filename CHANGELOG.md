@@ -2,7 +2,14 @@
 
 Newest first. The node names are the ones you see on the canvas; [docs/NODES.md](docs/NODES.md) describes them all.
 
-## Next version
+## 0.9.9
+
+- **Large models and memory.** Repeated changes to complex geometry can increase SketchUp memory use even when the file stays small. Cricket warns once per session when it detects high memory use. Save your work and restart SketchUp to free memory.
+- **Clean up a model.** Extensions > Cricket > Purge unused components asks before removing unused definitions across the entire model, including unplaced recipes. This can reduce file size.
+- **Find and inspect nodes.** Search recognises more names and typos. Inspect recipe shows drawing times and the slowest parts. The canvas has optional timing colours, elbow wires and geometry previews.
+- **Start a recipe.** Browse example graphs, follow a first project or opt into local recovery copies.
+- **Edit large recipes.** The canvas skips layout for offscreen nodes and batches pan updates. Slider previews reuse box corners.
+- **New nodes and stability.** See [the 22 new nodes](docs/NEXT_NODES.md). Removing a node keeps unrelated wires, incomplete script shapes no longer break later runs, and the evaluator limits older cached results.
 - **Five large examples are easier to read.** Football stadium (471 nodes, now 298), Branching canopy (289, now 188), Sun shelter (252, now 200),
   Platform stair (161, now 143) and Timber canopy (126, now 92). Steps that were written out several times are now nodes of their own, and the nodes sit
   in collapsed groups with a name. The models, parts lists and drawings are exactly the same as before.

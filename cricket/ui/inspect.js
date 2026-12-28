@@ -8,6 +8,30 @@
     const run = S.result || {}, stats = run.stats || {};
     const times = [['Calculation', run.ms], ['SketchUp drawing', stats.write_ms], ['Total', run.took]]
       .filter(([, n]) => Number.isFinite(n)).map(([label, n]) => label + ' ' + CK.ms(n));
+    const summary = el('div', {}, el('div', { text: times.length ? 'Last run · ' + times.join(' · ') : 'No run timings available' }));
+    const drawing = stats.drawing;
+    if (drawing) {
+      const details = el('details', { class: 'drawing-profile' }, el('summary', {
+        text: 'Drawing breakdown · ' + drawing.rebuilt + ' rebuilt · ' + drawing.reused + ' reused'
+      }));
+      const line = (label, ms) => el('div', { class: 'drawing-cost' },
+        el('span', { text: label }), el('strong', { text: CK.ms(ms) }));
+      for (const [k, label] of [['prepared', 'Check reusable parts'], ['built', 'Build geometry'],
+        ['cleared', 'Clear placements'], ['placed', 'Place and count parts'], ['cleanup', 'Clean up']]) {
+        if (Number.isFinite(drawing[k])) details.append(line(label, drawing[k]));
+      }
+      if (drawing.slowest?.length) {
+        details.append(el('strong', { text: 'Slowest builds within geometry time' }));
+        for (const [index, ms, faces, edges] of drawing.slowest) {
+          const part = run.parts?.[index];
+          details.append(line((index + 1) + '. ' + (part?.name || 'Part'), ms));
+          if (faces > 0 || edges > 0) {
+            details.append(el('small', { text: 'Mesh build ' + CK.ms(faces) + ' · Edge smoothing ' + CK.ms(edges) }));
+          }
+        }
+      }
+      summary.append(details);
+    }
     const rows = Array.from(S.nodes, ([id, node]) => {
       const title = M.title(node), status = M.state(id);
       const result = run.nodes && run.nodes[id];
@@ -75,7 +99,7 @@
     dialog.append(
       el('div', { class: 'inspect-bar' }, el('strong', { id: 'inspect-title', text: 'Inspect recipe' }),
         button('Close', () => dialog.close())),
-      el('div', { text: times.length ? 'Last run · ' + times.join(' · ') : 'No run timings available' }),
+      summary,
       input, el('div', { class: 'inspect-tabs' }, tabs),
       el('div', { text: filters.size > 2 ? 'Selected node · ' + anchor : 'Select one node before opening to trace its connections.' }),
       list, el('div', { class: 'inspect-bar' }, prev, count, next));

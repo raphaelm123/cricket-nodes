@@ -93,6 +93,8 @@ Page -> host (`t` is the kind):
 | graph | graph, rev: the user changed the recipe (send the whole recipe) |
 | set | node, input, value, final (false while dragging), rev: one value changed |
 | new / open / example | - / ref / id |
+| create_copy | graph (open as a separate recipe) |
+| thumbnail | node, ref, ticket. Returns a thumbnail message with node, ticket and up to 240 projected line segments from the existing result. |
 | preview | nodes: [ids], numbers: highlight these results in the SketchUp view, with the position in the list if numbers is true |
 | tags | node: ask for the tags of the model |
 | table | graph, node, name, data (base64): read a CSV or Excel file into a table_file node |
@@ -115,7 +117,7 @@ core/canvas_commands.rb and su/editor.rb hold the smaller ones.
 Host -> page:
 | t | fields |
 |---|---|
-| init | nodes: [node specs], categories: [names], examples: [{id, name, doc}], version, host: "sketchup" or "dev" |
+| init | nodes: [node specs], categories: [names], examples: [{id, name, doc, preview: [[type, upstream indices]]}], version, host: "sketchup" or "dev" |
 | graph | graph, ref, rev, origin: "open", "mcp", "undo" - replace what is shown |
 | values | values: {node: value}, origin: controls moved in Entity Info |
 | result | rev + core/report.rb output: ok, ms, error, nodes{id: {ms, error, warning, later (true: a workshop node that waits until nothing changes, 'click': until somebody asks, 'gate': a Data gate is off), idle (nothing needs it now), outputs{port: {type, depth, count, shape, sample}}}}, parts, stats |

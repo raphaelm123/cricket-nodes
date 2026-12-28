@@ -16,6 +16,7 @@
   // ---- commands ---------------------------------------------------------------------
   const done = () => { M.commit(); V.sync(); C.selected(); };
   C.selected = () => {
+    CK.canvasTools.refresh();
     I.render();
     const ids = [...S.sel];
     if (ids.length === 1) { const n = S.nodes.get(ids[0]), st = M.state(ids[0]); CK.say(`${M.title(n)}, ${M.spec(n) ? M.spec(n).name : 'unknown node'}, selected. ${st.text}`); } else if (ids.length) CK.say(`${ids.length} nodes selected`);
@@ -428,6 +429,7 @@
     CK.$('#bar').append(ui.home, name, el('span', { class: 'sep' }), ui.lib, ui.undo, ui.redo, el('span', { class: 'sep' }), ui.examples, ui.draft, ui.saved, ui.show, ui.tidy, ui.fit, el('span', { class: 'grow' }), ui.status, el('span', { class: 'sep' }), ui.theme, ui.help, ui.more, ui.ins);
     CK.$('#corner').append(CK.button('minus', 'Zoom out', () => V.zoomBy(1 / 1.25)), el('button', { type: 'button', class: 'btn', id: 'zoom', 'data-tip': 'Actual size', 'aria-label': 'Actual size', onclick: () => V.zoomBy(1 / V.z) }), CK.button('plus', 'Zoom in', () => V.zoomBy(1.25)));
     CK.$('#corner').append(el('button', { type: 'button', class: 'btn', text: 'Inspect', 'data-tip': 'Find nodes, issues and slow steps (Alt+Shift+I)', onclick: CK.inspectRecipe }));
+    CK.canvasTools.setup();
   };
   T.theme = (t, quiet) => {
     document.documentElement.dataset.theme = t;
@@ -452,10 +454,7 @@
     CK.menu([{ label: 'New recipe', icon: 'plus', run: () => H.send({ t: 'new' }) }, { label: 'Open a file', icon: 'open', run: C.import }, null, S.components.length ? { title: 'In this model' } : null,
       ...S.components.map((c) => ({ label: c.name || c.recipe || 'Untitled', doc: c.recipe && c.recipe !== c.name ? c.recipe : '', icon: c.ref === S.ref ? 'right' : 'Solids', run: () => H.send({ t: 'open', ref: c.ref }) }))].filter((x, i, a) => x || (i && a[i + 1])), anchor);
   }
-  function examples(anchor) {
-    CK.menu(S.examples.length ? S.examples.map((e) => ({ label: e.name, doc: e.doc, run: () => H.send({ t: 'example', id: e.id }) })) : [{ label: 'No examples installed', off: true, run() {} }], anchor);
-    CK.$('.menu').classList.add('roomy');
-  }
+  function examples() { CK.browseExamples(); }
   function saved(anchor) {
     const on = M.activeState();
     CK.menu([...M.states().map((s) => ({ label: s.name, icon: s === on ? 'check' : 'right', run: () => { M.loadState(s); done(); } })), M.states().length ? null : { title: 'Nothing saved yet' },
@@ -469,7 +468,9 @@
   function more(anchor) {
     CK.menu([{ label: 'Find it in SketchUp', icon: 'target', run: () => H.send({ t: 'zoom' }) }, { label: 'Handles in the model', icon: 'target', off: !S.open, doc: 'Drag the sizes in SketchUp itself', run: () => H.send({ t: 'handles' }) }, { label: 'Bake a plain copy', icon: 'Solids', off: !S.open, doc: 'Ordinary geometry beside this one, which stays live', run: () => H.send({ t: 'bake', ref: S.ref }) },
       { label: 'Bake and replace', icon: 'Solids', off: !S.open, doc: 'This component loses its recipe. Undo in SketchUp brings it back', run: () => H.send({ t: 'bake', ref: S.ref, replace: true }) }, null, { label: 'Save as a file', icon: 'Finish', off: !S.open, run: C.export }, { label: 'Open a file', icon: 'open', run: C.import }, null,
-      { label: 'Examples', icon: 'open', run: () => examples(anchor) }, { label: 'Keyboard and mouse', icon: 'help', key: '?', run: CK.help },
+      { label: 'Examples', icon: 'open', run: examples },
+      { label: 'Guided project', icon: 'help', run: CK.guide },
+      { label: 'Recipe recovery', icon: 'open', run: CK.recovery.open }, { label: 'Keyboard and mouse', icon: 'help', key: '?', run: CK.help },
       { label: 'First steps', icon: 'help', doc: 'A fence in ten minutes. Opens in your browser', run: () => H.send({ t: 'help', page: 'first_steps' }) }, { label: 'Report a problem', icon: 'note', doc: 'A form on GitHub. Opens in your browser', run: () => H.send({ t: 'help', page: 'problem' }) }, { title: `Cricket ${S.version}` }], anchor);
   }
   const problems = () => [...S.nodes.values()].filter((n) => !M.spec(n) || M.state(n.id).kind === 'err');
@@ -544,6 +545,7 @@
   const portIn = (p) => Object.assign({ label: p.name }, p);
 
   function show(m) {
+    CK.recovery.switchRecipe(!S.open || m.ref !== S.ref || m.origin === 'open');
     const same = S.open && m.ref === S.ref && m.origin !== 'open', before = same && new Map([...S.nodes].map(([id, n]) => [id, JSON.stringify([n.type, n.inputs, n.label, n.publish])]));
     CK.closePop(true);
     V.cancel();
@@ -551,6 +553,7 @@
     S.ref = m.ref == null ? null : m.ref;
     document.body.classList.remove('starting');
     CK.$('#start').hidden = true;
+    CK.$('#start').replaceChildren(); // Release the gallery canvases while editing.
     V.measure();
     if (!same) V.forgetOverview();
     M.load(m.graph, { keep: same });
@@ -577,7 +580,7 @@
     if (!v) return;
     CK.menu([{ title: 'Tags in this model' }, ...m.items.map((t) => ({ label: t, icon: n.inputs.tag === t ? 'check' : null, run: () => V.edit(m.node, 'tag', t, true) }))], v.el);
   });
-  H.on('result', (m) => { S.result = m; V.results(); I.results(); T.status(); CK.paper.stale(); });
+  H.on('result', (m) => { S.result = m; CK.canvasTools.refresh(); V.results(); I.results(); T.status(); CK.paper.stale(); });
   H.on('values', (m) => {
     for (const id in m.values) { const n = S.nodes.get(id); if (n) { const x = m.values[id]; M.widen(n, x); M.set(n, 'value', n.type === 'slider_2d' && typeof x === 'string' ? x.split(/[;,\s]+/).map(Number) : x); I.values(id); } }
     M.commit('entity-info', true);
@@ -609,7 +612,7 @@
   H.on('script_kept', CK.script.kept);
   H.on('values_of', I.valuesOf);
   H.on('components', (m) => { S.components = m.items || []; if (!S.open) CK.start.show(); });
-  H.on('closed', () => { H.reset(); M.close(); V.sync(); I.render(); T.sync(); CK.start.show(); T.status(); });
+  H.on('closed', () => { CK.recovery.switchRecipe(true); H.reset(); M.close(); V.sync(); I.render(); T.sync(); CK.start.show(); T.status(); });
   H.on('toast', (m) => CK.toast(m.text, m.level));
   M.on((what, info) => { if (what === 'change') { H.queueGraph(info.cosmetic); C.look(); mine(); T.status(); if (!S.sel.size && I.isOpen() && !CK.$('#inspector').contains(document.activeElement)) I.render(); } T.sync(); });
 

@@ -141,6 +141,92 @@ class WriterTest < Minitest::Test
     assert_equal truth(A, B, C), seen
   end
 
+  class Nested < Plain
+    private
+
+    def fill(ents, geometry)
+      geometry.each do |g|
+        if g.is_a?(Cricket::Instance)
+          ents.add_instance(shape_definition(g), IDENTITY)
+        else
+          super(ents, [g])
+        end
+      end
+    end
+  end
+
+  def test_reusing_child_shape_after_its_parent_changes
+    writer = Nested.new
+    child = [@mesh[1]]
+    parts = lambda do
+      parent = [Instance.new(child)]
+      [Part.new(name: 'Stand', geometry: [Instance.new(parent)])]
+    end
+    leaf = -> { @into.entities[0].definition.entities[0].definition.entities[0].definition }
+    writer.write(@model, @into, parts.call)
+    original = leaf.call
+    stats = writer.write(@model, @into, parts.call)
+    assert_same original, leaf.call
+    assert_equal 2, stats[:copies]
+    assert_equal 1, stats[:faces]
+    original.entities.clear!
+    writer.write(@model, @into, parts.call)
+    refute_same original, leaf.call
+    assert_equal 1, leaf.call.entities.length
+  end
+
+  TestEdge = Struct.new(:faces, :soft, :smooth)
+  TestNormal = Struct.new(:degrees) do
+    def angle_between(other) = (degrees - other.degrees).abs * Math::PI / 180
+  end
+  class TestFace
+    attr_reader :reads
+
+    def initialize(degrees)
+      @normal = TestNormal.new(degrees)
+      @reads = 0
+    end
+
+    def normal
+      @reads += 1
+      @normal
+    end
+  end
+
+  def test_smoothing_reuses_normals_only_within_one_build
+    a, b, c, d, x, y = [0, 25, 90, 95, 10, 20].map { |v| TestFace.new(v) }
+    edges = [[a, b], [a, c], [c, d], [x, y], [a], [x, y, a]].map { |pair| TestEdge.new(pair, false, false) }
+    flags = { a => 180, [d, c] => true }
+    @w.send(:soften_edges, edges, flags)
+    assert_equal [[true, true], [true, false], [true, true]] + [[false, false]] * 3,
+                 edges.map { |e| [e.soft, e.smooth] }
+    assert_equal [1, 1, 1, 1, 0, 0], [a, b, c, d, x, y].map(&:reads)
+    edge = TestEdge.new([a, b], false, false)
+    @w.send(:soften_edges, [edge], { b => 20 })
+    refute edge.soft
+    assert_equal 2, a.reads
+    @w.send(:soften_edges, [edge], { b => 30 })
+    assert edge.soft
+    assert edge.smooth
+  end
+
+  def test_profile_distinguishes_rebuilt_and_reused_parts
+    first = write(A, B, A)[:drawing]
+    assert_equal [2, 1], first.values_at(:rebuilt, :reused)
+    assert_equal [0, 1], first[:slowest].map(&:first).sort
+    assert first[:slowest].all? { |row| row.drop(2) == [0.0, 0.0] }
+    before = Writer.pieces(@into).map(&:definition)
+    repeated = write(A, B, A)[:drawing]
+    assert_equal [0, 3], repeated.values_at(:rebuilt, :reused)
+    assert_empty repeated[:slowest]
+    assert_equal before, Writer.pieces(@into).map(&:definition)
+    changed = write(A, C, A)[:drawing]
+    assert_equal [1, 2], changed.values_at(:rebuilt, :reused)
+    assert_equal [1], changed[:slowest].map(&:first)
+    %i[prepared built cleared placed cleanup].each { |phase| assert_operator changed[phase], :>=, 0 }
+    assert_equal 8, write(*Array.new(20) { |i| ["Part #{i}", i, nil, nil] })[:drawing][:slowest].size
+  end
+
   def test_many_steps_end_the_same_and_leave_nothing_behind
     r = Random.new(5)
     60.times do

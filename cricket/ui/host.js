@@ -15,7 +15,7 @@
   const setOnline = (v) => { if (H.online !== v) { H.online = v; if (handlers.online) handlers.online(v); } };
 
   // What saves or uses the model as it is now waits for the last change, or it would work with the one before.
-  const AFTER = ['cut', 'sheets', 'work_out', 'save_pack', 'bake', 'film', 'press', 'dimension', 'place_handle', 'handles'];
+  const AFTER = ['create_copy', 'example', 'cut', 'sheets', 'work_out', 'save_pack', 'bake', 'film', 'press', 'dimension', 'place_handle', 'handles'];
   let held = [];
   const release = () => { if (!held.length || !H.idle()) return; const list = held; held = []; list.forEach(H.send); };
   const drop = () => { if (held.length && handlers.dropped) handlers.dropped(); held = []; };
@@ -25,7 +25,8 @@
       if (msg.ref == null) msg = Object.assign({}, msg, { ref: CK.S.ref });
       if (!H.idle()) { held.push(msg); flush(); return; }
     }
-    H.log.push(msg);
+    // Keep diagnostics without retaining up to 200 complete recipe snapshots.
+    H.log.push(msg.t === 'graph' ? { t: msg.t, ref: msg.ref, rev: msg.rev, cosmetic: msg.cosmetic } : msg);
     if (H.log.length > 200) H.log.shift();
     if (inSketchUp()) { window.sketchup.cricket(JSON.stringify(msg)); return; }
     if (location.protocol === 'file:') { setOnline(false); if (msg.t === 'ready') setTimeout(() => H.send(msg), 300); return; } // SketchUp may add its side a little later
@@ -40,6 +41,8 @@
 
   // ---- changes: one at a time, the newest wins ---------------------------------
   H.queueGraph = (cosmetic, delay) => {
+    CK.canvasTools?.invalidate();
+    CK.recovery?.schedule();
     if (pending && pending.t === 'graph') pending.cosmetic = pending.cosmetic && cosmetic;
     else pending = { t: 'graph', cosmetic: cosmetic && !pending };
     arm(delay != null ? delay : cosmetic ? 300 : 30);
@@ -53,7 +56,18 @@
   H.cost = (ms, work) => { if (ms != null) { cost = ms; calc = work || 0; } return cost; };
   const holding = () => down && cost >= OFTEN && !!pending && pending.moving;
   window.addEventListener('pointerdown', () => { down = true; }, true);
-  const up = () => { down = false; setTimeout(() => { if (!down && pending && pending.moving) arm(0); }, 0); }; // in case nobody says it was the last value
+  // A blur or lost release can leave the last slider value without a final event.
+  const up = () => {
+    down = false;
+    setTimeout(() => {
+      if (down || !pending || !pending.moving) return;
+      pending.moving = false;
+      if (pending.t === 'set') pending.final = true;
+      peeked = '';
+      CK.recovery?.schedule();
+      arm(0);
+    }, 0);
+  };
   ['pointerup', 'pointercancel', 'blur'].forEach((t) => window.addEventListener(t, up, true));
   function peek(p) {
     const what = JSON.stringify([p.node, p.input, p.value]);
@@ -64,6 +78,8 @@
     H.send({ t: 'peek', node: p.node, input: p.input, value: p.value, ref: CK.S.ref });
   }
   H.queueSet = (node, input, value, final) => {
+    CK.canvasTools?.invalidate();
+    if (final !== false) CK.recovery?.schedule();
     if (pending && pending.t === 'graph') pending.cosmetic = false;
     else if (pending && (pending.node !== node || pending.input !== input)) pending = { t: 'graph', cosmetic: false };
     else pending = { t: 'set', node, input, value, final };

@@ -183,6 +183,10 @@ module Cricket
   end
 
   module Peek
+    # Each corner belongs to three edges. Transform it only once per box.
+    BOX_LINES = (0..7).flat_map do |k|
+      3.times.filter_map { |a| [k, k | (1 << a)] if k[a].zero? }
+    end.flatten.freeze
     MANY = 1500 # boxes; a part of more copies gets one box around all of them
 
     module_function
@@ -190,9 +194,10 @@ module Cricket
     def show(definition, parts, before)
       same = before.flat_map(&:geometry).to_h { |g| [g.object_id, true] }
       i = definition.instances.first or return
+      tr = i.transformation
       lines = parts.flat_map do |p|
         fresh = p.geometry.reject { |g| same[g.object_id] }
-        (fresh.size > MANY ? [fresh] : fresh.map { |g| [g] }).flat_map { |list| edges(list, i.transformation) }
+        (fresh.size > MANY ? [fresh] : fresh.map { |g| [g] }).flat_map { |list| edges(list, tr) }
       end
       o = overlay or return
       o.lines = lines
@@ -205,8 +210,10 @@ module Cricket
 
       l = low.to_a
       h = high.to_a
-      at = ->(k) { Geom::Point3d.new(*3.times.map { |a| (k[a].zero? ? l[a] : h[a]) / 25.4 }).transform(tr) }
-      (0..7).flat_map { |k| 3.times.filter_map { |a| [at.(k), at.(k | (1 << a))] if k[a].zero? } }.flatten
+      corners = Array.new(8) do |k|
+        Geom::Point3d.new(*3.times.map { |a| (k[a].zero? ? l[a] : h[a]) / 25.4 }).transform(tr)
+      end
+      corners.values_at(*BOX_LINES)
     end
 
     def clear

@@ -12,6 +12,41 @@ A few words first:
 
 Lengths are in millimetres. Ctrl + Z undoes anything.
 
+### Finding a node
+
+Press **Tab** on the canvas to open search. Try **push/pull** for Extrude or **bbox** for Bounding box.
+Use the arrow keys to preview a node's inputs and outputs. Page Up and Page Down scroll the help.
+Press Enter to add the selected node or Escape to cancel.
+
+Drag a wire from Rectangle's curve output onto empty canvas. The list shows compatible nodes and
+the preview shows which ports will connect. Choose Extrude and set Height to 18 mm to make a panel.
+
+### Guided project and examples
+
+Choose **Guided project** on the start screen or in the More menu. Step through the panel,
+adjust the slider, then choose **Create recipe** to open a separate component. Closing the guide
+before that leaves the model alone. In **Examples**, search for a node or project and filter by
+node count. The diagrams show the wiring. Blue marks controls and orange marks outputs.
+
+### Recovering a recipe
+
+Open **Recipe recovery** from the start screen or More menu and choose **Enable local recovery**.
+It is off by default. This saves recipe data, including any scripts and file references, in local
+browser storage. Anyone using the profile may have access. Up to three recent editing sessions
+are kept. Choose **Open a copy** to create a separate component. Recheck any references to model
+geometry. Use **Turn off and delete copies** to remove the stored recipes.
+
+Changes within the last 1.5 seconds may be missing. Storage limits and clearing browser data can
+also affect recovery. Continue saving the SketchUp model and exporting important recipes.
+
+### Canvas views
+
+Choose **View** beside the zoom controls. The three settings are optional and saved locally.
+
+- **Performance heatmap** marks the last calculation time across the top of each node. Teal means under 40 ms, amber means 40 to under 200 ms and orange means 200 ms or more. Cached zero times, errors and waiting nodes stay unmarked. Use **Inspect** for exact timings.
+- **Elbow wires** draws rounded right angles. Returning wires turn above, below or between their end nodes. They may still cross other nodes.
+- **Geometry preview** shows a sampled wireframe under a single selected node, using its first available geometric result. It can omit details and does not calculate unused outputs. Zoom in if you only see node titles.
+
 ## 1. One post
 1. In SketchUp choose **Extensions > Cricket > Cricket canvas**, then **New recipe**. No Cricket in the menu? See *Install* in the
    [README](../README.md).

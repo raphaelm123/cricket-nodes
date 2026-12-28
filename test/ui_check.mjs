@@ -650,6 +650,13 @@ await check('conditions: show a control only when another one is on', async () =
   assert.equal((await node('cover')).show_when, undefined);
 });
 
+await check('a slider shows its unit beside the value', async () => {
+  await fresh();
+  await p.eval("CK.M.load({ name: 'Units', nodes: [{ id: 'turn', type: 'slider', inputs: { value: 30, min: 0, max: 90, unit: 'deg' } }, { id: 'long', type: 'slider', inputs: { value: 600, min: 100, max: 900, unit: 'mm' } }] }, { keep: true }); CK.V.sync()");
+  await settle(); await sleep(200);
+  assert.deepEqual(await p.eval("[...document.querySelectorAll('.unit')].map((e) => e.textContent).sort()"), ['mm', '°']);
+});
+
 await check('a slider has a handle in the model only when it is switched on', async () => {
   await fresh();
   await p.eval("CK.M.load({ name: 'Handles', nodes: [{ id: 'wide', type: 'slider', label: 'Wide', publish: true, inputs: { value: 600, min: 100, max: 900, step: 10, unit: 'mm' } }, { id: 'on', type: 'toggle', inputs: {} }] }, { keep: true }); CK.I.open(true); CK.V.select(['on'])");

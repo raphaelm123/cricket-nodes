@@ -32,6 +32,34 @@ class DevServerTest < Minitest::Test
     assert(init['examples'].any? { |e| e['id'] == 'numbers' })
   end
 
+  def test_preview_describes_wires_without_copying_input_values
+    rows = Cricket::ExamplePreview.rows('nodes' => [
+      { 'id' => 'a', 'type' => 'slider', 'inputs' => { 'value' => 523 } },
+      { 'id' => 'b', 'type' => 'box', 'inputs' => { 'width' => '@a.value' } },
+      { 'id' => 'c', 'type' => 'output', 'inputs' => { 'geometry' => { 'from' => ['b.mesh', 'b.mesh'] } } }
+    ])
+    assert_equal [['slider', []], ['box', [0]], ['output', [1]]], rows
+  end
+
+  def test_recovery_opens_a_separate_component
+    before = rpc(t: 'example', id: 'numbers').first
+    copy, result, = rpc(t: 'create_copy', graph: { name: 'Test panel', nodes: [{ id: 'part', type: 'box' }] })
+    refute_equal before['ref'], copy['ref']
+    assert result['ok'], result.inspect
+    assert_equal before['graph'], rpc(t: 'open', ref: before['ref']).first['graph']
+  end
+
+  def test_thumbnail_only_reads_the_active_recipe
+    graph = rpc(t: 'create_copy', graph: { name: 'Thumbnail', nodes: [{ id: 'm', type: 'box' }] }).first
+    message = { t: 'thumbnail', ref: graph['ref'], node: 'm', ticket: 42 }
+    sample = rpc(message).first
+    assert_equal 42, sample['ticket']
+    assert_equal 'thumbnail', sample['t']
+    assert_equal 24, sample['lines'].size
+    rpc(t: 'new')
+    assert_empty rpc(message).first['lines']
+  end
+
   def test_open_set_and_inspect
     graph, result, = rpc(t: 'example', id: 'numbers')
     assert_equal 'graph', graph['t']
