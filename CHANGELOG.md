@@ -4,6 +4,7 @@ Newest first. The node names are the ones you see on the canvas; [docs/NODES.md]
 
 ## 0.9.9
 
+- **Right-click shows one menu.** In a window that was not maximised, the browser's own menu could open on top of the canvas menu.
 - **Large models and memory.** Repeated changes to complex geometry can increase SketchUp memory use even when the file stays small. Cricket warns once per session when it detects high memory use. Save your work and restart SketchUp to free memory.
 - **Clean up a model.** Extensions > Cricket > Purge unused components asks before removing unused definitions across the entire model, including unplaced recipes. This can reduce file size.
 - **Find and inspect nodes.** Search recognises more names and typos. Inspect recipe shows drawing times and the slowest parts. The canvas has optional timing colours, elbow wires and geometry previews.

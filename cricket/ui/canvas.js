@@ -1191,6 +1191,8 @@
     stage.addEventListener('pointerleave', () => { if (!act) { heat(new Set()); CK.tipHide(); } });
     stage.addEventListener('dblclick', onDouble);
     stage.addEventListener('contextmenu', (e) => e.preventDefault());
+    // Cricket's menu opens as the button comes up, under the mouse, so the browser's own menu would be asked for on top of it.
+    window.addEventListener('contextmenu', (e) => { if (!e.target.closest?.('input, textarea, [contenteditable]')) e.preventDefault(); }, true);
     stage.addEventListener('scroll', () => { stage.scrollLeft = stage.scrollTop = 0; });
     applyView();
   };
