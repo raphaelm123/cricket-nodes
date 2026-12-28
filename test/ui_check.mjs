@@ -977,7 +977,7 @@ await check('the node list is tidy: closed categories, headings, and recipe node
   assert.match(await cats(), /^In this recipe,Controls\+,Maths,Lists,/);
   assert.equal(await p.eval("document.querySelectorAll('.lib-item').length"), 16, 'closed ones are not even built');
   await p.click(...(await p.at('.lib-cat[data-cat="Curves"]')));
-  assert.equal(await p.eval("[...document.querySelectorAll('.lib-cat[data-cat=\"Curves\"] + .lib-items h4')].map((h) => h.textContent).join()"), 'Simple shapes,Smooth and special,Divide and measure,Cut and join,Change');
+  assert.equal(await p.eval("[...document.querySelectorAll('.lib-cat[data-cat=\"Curves\"] + .lib-items h4')].map((h) => h.textContent).join()"), 'Outlines and cells,Simple shapes,Smooth and special,Divide and measure,Cut and join,Change');
   await p.click(...(await p.at('.lib-cat[data-cat="In this recipe"]')));
   assert.ok(await p.eval("[...document.querySelectorAll('.lib-cat[data-cat=\"In this recipe\"] + .lib-items .lib-item')].some((b) => b.lastChild.textContent === 'Apartments')"));
   await shot('menu');

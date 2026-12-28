@@ -278,7 +278,7 @@ module Cricket
         build(ents, sheets) unless sheets.empty?
         solids.each do |m|
           g = ents.add_group
-          build(g.entities, [m.color ? m.with(color: nil) : m])
+          build(g.entities, [m.color && !m.mapping ? m.with(color: nil) : m])
           g.material = material(m.color) if m.color
         end
       end
@@ -312,8 +312,19 @@ module Cricket
 
     def build(ents, meshes)
       soft = {}
+      mapped = []
       ents.build do |b|
-        meshes.each { |m| build_mesh(b, m, soft) }
+        meshes.each { |m| build_mesh(b, m, soft, mapped) }
+      end
+      # Position after EntitiesBuilder finishes. A projection parallel to the
+      # face collapses to a line, so leave those side faces at the default UV.
+      mapped.each do |face, mat, mapping|
+        next unless face.valid?
+        a, b, c = mapping.map { |p| point(p) }
+        normal = (b - a).cross(c - a)
+        next unless normal.valid? && normal.normalize.dot(face.normal).abs > 1e-6
+        uv = [a, Geom::Point3d.new(0, 0, 0), b, Geom::Point3d.new(1, 0, 0), c, Geom::Point3d.new(0, 1, 0)]
+        raise CricketError, 'Cannot map this texture' unless face.position_material(mat, uv, true)
       end
       return if soft.empty?
 
@@ -333,11 +344,14 @@ module Cricket
     end
 
     # The checks run on our own numbers (mm): arithmetic on SketchUp Lengths is slow.
-    def build_mesh(b, mesh, soft)
+    def build_mesh(b, mesh, soft, mapped)
       verts = mesh.verts
       pts = Array.new(verts.size)
       at = ->(k) { pts[k] ||= point(verts[k]) }
       mat = mesh.color && material(mesh.color)
+      if mesh.mapping && !mat&.texture
+        raise CricketError, 'Choose an existing SketchUp material with a texture'
+      end
       soften = mesh.soften.positive? && mesh.soften
       mesh.faces.each_with_index do |f, i|
         f = tidy(f, verts)
@@ -355,6 +369,7 @@ module Cricket
           next unless face
 
           face.material = mat if mat
+          mapped << [face, mat, mesh.mapping] if mesh.mapping && mat&.texture
           soft[face] = soften if soften
         end
         made.compact.each_cons(2) { |x, y| soft[[x, y]] = true } if made.size > 1

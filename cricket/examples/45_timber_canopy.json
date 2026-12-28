@@ -224,52 +224,8 @@
    }
   },
   {
-   "id": "uz0",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "neg"
-    },
-    "y": {
-     "from": "at"
-    },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
-   "id": "uz1",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "half"
-    },
-    "y": {
-     "from": "at"
-    },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
    "id": "u0",
-   "type": "point",
+   "type": "my:on_the_roof",
    "inputs": {
     "x": {
      "from": "neg"
@@ -277,14 +233,20 @@
     "y": {
      "from": "at"
     },
-    "z": {
-     "from": "uz0"
+    "high": {
+     "from": "high"
+    },
+    "rise": {
+     "from": "rise"
+    },
+    "half": {
+     "from": "half"
     }
    }
   },
   {
    "id": "u1",
-   "type": "point",
+   "type": "my:on_the_roof",
    "inputs": {
     "x": {
      "from": "half"
@@ -292,8 +254,14 @@
     "y": {
      "from": "at"
     },
-    "z": {
-     "from": "uz1"
+    "high": {
+     "from": "high"
+    },
+    "rise": {
+     "from": "rise"
+    },
+    "half": {
+     "from": "half"
     }
    }
   },
@@ -311,52 +279,8 @@
    }
   },
   {
-   "id": "vz0",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "at"
-    },
-    "y": {
-     "from": "neg"
-    },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
-   "id": "vz1",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "at"
-    },
-    "y": {
-     "from": "half"
-    },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
    "id": "v0",
-   "type": "point",
+   "type": "my:on_the_roof",
    "inputs": {
     "x": {
      "from": "at"
@@ -364,14 +288,20 @@
     "y": {
      "from": "neg"
     },
-    "z": {
-     "from": "vz0"
+    "high": {
+     "from": "high"
+    },
+    "rise": {
+     "from": "rise"
+    },
+    "half": {
+     "from": "half"
     }
    }
   },
   {
    "id": "v1",
-   "type": "point",
+   "type": "my:on_the_roof",
    "inputs": {
     "x": {
      "from": "at"
@@ -379,8 +309,14 @@
     "y": {
      "from": "half"
     },
-    "z": {
-     "from": "vz1"
+    "high": {
+     "from": "high"
+    },
+    "rise": {
+     "from": "rise"
+    },
+    "half": {
+     "from": "half"
     }
    }
   },
@@ -471,28 +407,6 @@
    }
   },
   {
-   "id": "qz",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "qx"
-    },
-    "y": {
-     "from": "qy"
-    },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
    "id": "p0",
    "type": "point",
    "inputs": {
@@ -507,7 +421,7 @@
   },
   {
    "id": "p1",
-   "type": "point",
+   "type": "my:on_the_roof",
    "inputs": {
     "x": {
      "from": "qx"
@@ -515,8 +429,14 @@
     "y": {
      "from": "qy"
     },
-    "z": {
-     "from": "qz"
+    "high": {
+     "from": "high"
+    },
+    "rise": {
+     "from": "rise"
+    },
+    "half": {
+     "from": "half"
     }
    }
   },
@@ -534,416 +454,106 @@
    }
   },
   {
-   "id": "arm",
-   "type": "formula",
-   "label": "Reach of the braces along the beam",
-   "inputs": {
-    "formula": "x * 1",
-    "x": {
-     "from": "gap"
-    }
-   }
-  },
-  {
-   "id": "b1x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a * 1",
-    "x": {
-     "from": "qx"
-    },
-    "a": {
-     "from": "arm"
-    }
-   }
-  },
-  {
-   "id": "b1y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a * 0",
-    "x": {
-     "from": "qy"
-    },
-    "a": {
-     "from": "gap"
-    }
-   }
-  },
-  {
-   "id": "b1z",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "b1x"
-    },
-    "y": {
-     "from": "b1y"
-    },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
-   "id": "b1t",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "b1x"
-    },
-    "y": {
-     "from": "b1y"
-    },
-    "z": {
-     "from": "b1z"
-    }
-   }
-  },
-  {
-   "id": "b1l",
-   "type": "formula",
-   "inputs": {
-    "formula": "x - a - b * 0",
-    "x": {
-     "from": "qz"
-    },
-    "a": {
-     "from": "drop"
-    },
-    "b": {
-     "from": "post"
-    }
-   }
-  },
-  {
-   "id": "b1b",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "qx"
-    },
-    "y": {
-     "from": "qy"
-    },
-    "z": {
-     "from": "b1l"
-    }
-   }
-  },
-  {
    "id": "b1",
-   "type": "line",
+   "type": "my:brace",
    "inputs": {
-    "from": {
-     "from": "b1b"
-    },
-    "to": {
-     "from": "b1t"
-    }
-   }
-  },
-  {
-   "id": "b2x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a * -1",
     "x": {
      "from": "qx"
     },
-    "a": {
-     "from": "arm"
-    }
-   }
-  },
-  {
-   "id": "b2y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a * 0",
-    "x": {
+    "y": {
      "from": "qy"
     },
-    "a": {
+    "top": {
+     "from": "p1.height"
+    },
+    "dx": {
      "from": "gap"
-    }
-   }
-  },
-  {
-   "id": "b2z",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "b2x"
     },
-    "y": {
-     "from": "b2y"
-    },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
-   "id": "b2t",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "b2x"
-    },
-    "y": {
-     "from": "b2y"
-    },
-    "z": {
-     "from": "b2z"
-    }
-   }
-  },
-  {
-   "id": "b2l",
-   "type": "formula",
-   "inputs": {
-    "formula": "x - a - b * 0",
-    "x": {
-     "from": "qz"
-    },
-    "a": {
+    "dy": 0,
+    "drop": {
      "from": "drop"
     },
-    "b": {
-     "from": "post"
-    }
-   }
-  },
-  {
-   "id": "b2b",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "qx"
+    "more": 0,
+    "high": {
+     "from": "high"
     },
-    "y": {
-     "from": "qy"
+    "rise": {
+     "from": "rise"
     },
-    "z": {
-     "from": "b2l"
+    "half": {
+     "from": "half"
     }
    }
   },
   {
    "id": "b2",
-   "type": "line",
+   "type": "my:brace",
    "inputs": {
-    "from": {
-     "from": "b2b"
-    },
-    "to": {
-     "from": "b2t"
-    }
-   }
-  },
-  {
-   "id": "b3x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a * 0",
     "x": {
      "from": "qx"
     },
-    "a": {
-     "from": "arm"
-    }
-   }
-  },
-  {
-   "id": "b3y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a * 1",
-    "x": {
+    "y": {
      "from": "qy"
     },
-    "a": {
-     "from": "gap"
-    }
-   }
-  },
-  {
-   "id": "b3z",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "b3x"
+    "top": {
+     "from": "p1.height"
     },
-    "y": {
-     "from": "b3y"
+    "dx": {
+     "from": "ngap"
     },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
-   "id": "b3t",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "b3x"
-    },
-    "y": {
-     "from": "b3y"
-    },
-    "z": {
-     "from": "b3z"
-    }
-   }
-  },
-  {
-   "id": "b3l",
-   "type": "formula",
-   "inputs": {
-    "formula": "x - a - b * 1.6",
-    "x": {
-     "from": "qz"
-    },
-    "a": {
+    "dy": 0,
+    "drop": {
      "from": "drop"
     },
-    "b": {
-     "from": "post"
-    }
-   }
-  },
-  {
-   "id": "b3b",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "qx"
+    "more": 0,
+    "high": {
+     "from": "high"
     },
-    "y": {
-     "from": "qy"
+    "rise": {
+     "from": "rise"
     },
-    "z": {
-     "from": "b3l"
+    "half": {
+     "from": "half"
     }
    }
   },
   {
    "id": "b3",
-   "type": "line",
+   "type": "my:brace",
    "inputs": {
-    "from": {
-     "from": "b3b"
-    },
-    "to": {
-     "from": "b3t"
-    }
-   }
-  },
-  {
-   "id": "b4x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a * 0",
     "x": {
      "from": "qx"
     },
-    "a": {
-     "from": "arm"
-    }
-   }
-  },
-  {
-   "id": "b4y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a * -1",
-    "x": {
+    "y": {
      "from": "qy"
     },
-    "a": {
+    "top": {
+     "from": "p1.height"
+    },
+    "dx": 0,
+    "dy": {
      "from": "gap"
-    }
-   }
-  },
-  {
-   "id": "b4z",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "b4x"
     },
-    "y": {
-     "from": "b4y"
+    "drop": {
+     "from": "drop"
     },
-    "a": {
+    "more": {
+     "from": "low2"
+    },
+    "high": {
      "from": "high"
     },
-    "b": {
+    "rise": {
      "from": "rise"
     },
-    "c": {
+    "half": {
      "from": "half"
     }
    }
   },
   {
-   "id": "b4t",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "b4x"
-    },
-    "y": {
-     "from": "b4y"
-    },
-    "z": {
-     "from": "b4z"
-    }
-   }
-  },
-  {
-   "id": "b4l",
-   "type": "formula",
-   "inputs": {
-    "formula": "x - a - b * 1.6",
-    "x": {
-     "from": "qz"
-    },
-    "a": {
-     "from": "drop"
-    },
-    "b": {
-     "from": "post"
-    }
-   }
-  },
-  {
-   "id": "b4b",
-   "type": "point",
+   "id": "b4",
+   "type": "my:brace",
    "inputs": {
     "x": {
      "from": "qx"
@@ -951,20 +561,27 @@
     "y": {
      "from": "qy"
     },
-    "z": {
-     "from": "b4l"
-    }
-   }
-  },
-  {
-   "id": "b4",
-   "type": "line",
-   "inputs": {
-    "from": {
-     "from": "b4b"
+    "top": {
+     "from": "p1.height"
     },
-    "to": {
-     "from": "b4t"
+    "dx": 0,
+    "dy": {
+     "from": "ngap"
+    },
+    "drop": {
+     "from": "drop"
+    },
+    "more": {
+     "from": "low2"
+    },
+    "high": {
+     "from": "high"
+    },
+    "rise": {
+     "from": "rise"
+    },
+    "half": {
+     "from": "half"
     }
    }
   },
@@ -1104,18 +721,6 @@
    }
   },
   {
-   "id": "hsb",
-   "type": "repeat",
-   "inputs": {
-    "list": {
-     "from": [
-      "post"
-     ]
-    },
-    "count": 4
-   }
-  },
-  {
    "id": "hsc",
    "type": "repeat",
    "inputs": {
@@ -1135,7 +740,7 @@
      "from": "hsa"
     },
     "b": {
-     "from": "hsb"
+     "from": "wsb"
     },
     "c": {
      "from": "hsc"
@@ -1232,16 +837,6 @@
    }
   },
   {
-   "id": "up1",
-   "type": "formula",
-   "inputs": {
-    "formula": "x * 1",
-    "x": {
-     "from": "apart"
-    }
-   }
-  },
-  {
    "id": "up2",
    "type": "formula",
    "inputs": {
@@ -1279,7 +874,7 @@
      "from": "t_u.list"
     },
     "by": {
-     "from": "up1"
+     "from": "apart"
     }
    }
   },
@@ -1341,50 +936,6 @@
    }
   },
   {
-   "id": "sz0",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "neg"
-    },
-    "y": {
-     "from": "sy"
-    },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
-   "id": "sz1",
-   "type": "formula",
-   "inputs": {
-    "formula": "a + b * x * y / c ^ 2",
-    "x": {
-     "from": "half"
-    },
-    "y": {
-     "from": "sy"
-    },
-    "a": {
-     "from": "high"
-    },
-    "b": {
-     "from": "rise"
-    },
-    "c": {
-     "from": "half"
-    }
-   }
-  },
-  {
    "id": "lift",
    "type": "formula",
    "inputs": {
@@ -1398,34 +949,8 @@
    }
   },
   {
-   "id": "sa",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a",
-    "x": {
-     "from": "sz0"
-    },
-    "a": {
-     "from": "lift"
-    }
-   }
-  },
-  {
-   "id": "sb",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + a",
-    "x": {
-     "from": "sz1"
-    },
-    "a": {
-     "from": "lift"
-    }
-   }
-  },
-  {
    "id": "s0",
-   "type": "point",
+   "type": "my:on_the_roof",
    "inputs": {
     "x": {
      "from": "neg"
@@ -1433,14 +958,23 @@
     "y": {
      "from": "sy"
     },
-    "z": {
-     "from": "sa"
+    "high": {
+     "from": "high"
+    },
+    "rise": {
+     "from": "rise"
+    },
+    "half": {
+     "from": "half"
+    },
+    "lift": {
+     "from": "lift"
     }
    }
   },
   {
    "id": "s1",
-   "type": "point",
+   "type": "my:on_the_roof",
    "inputs": {
     "x": {
      "from": "half"
@@ -1448,8 +982,17 @@
     "y": {
      "from": "sy"
     },
-    "z": {
-     "from": "sb"
+    "high": {
+     "from": "high"
+    },
+    "rise": {
+     "from": "rise"
+    },
+    "half": {
+     "from": "half"
+    },
+    "lift": {
+     "from": "lift"
     }
    }
   },
@@ -1810,8 +1353,454 @@
     },
     "name": "Timber canopy"
    }
+  },
+  {
+   "id": "ngap",
+   "type": "formula",
+   "inputs": {
+    "formula": "-x",
+    "x": {
+     "from": "gap"
+    }
+   }
+  },
+  {
+   "id": "low2",
+   "type": "formula",
+   "inputs": {
+    "formula": "x * 1.6",
+    "x": {
+     "from": "post"
+    }
+   }
   }
  ],
+ "groups": [
+  {
+   "title": "Settings",
+   "color": "#7a8b99",
+   "nodes": [
+    "size",
+    "high",
+    "rise",
+    "many",
+    "wide",
+    "tall",
+    "post",
+    "drop",
+    "through",
+    "pegn",
+    "apart",
+    "slats"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Beams of the twisted roof",
+   "color": "#c99a5b",
+   "nodes": [
+    "half",
+    "in_",
+    "last",
+    "k",
+    "at",
+    "neg",
+    "u0",
+    "u1",
+    "ul",
+    "v0",
+    "v1",
+    "vl"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Posts and braces",
+   "color": "#8f5f36",
+   "nodes": [
+    "gap",
+    "ngap",
+    "low2",
+    "py",
+    "px",
+    "qx",
+    "qy",
+    "p0",
+    "p1",
+    "pl_",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "bl"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Wooden joints",
+   "color": "#3f9f7f",
+   "nodes": [
+    "all",
+    "n2",
+    "bw",
+    "bh",
+    "wsa",
+    "wsb",
+    "wsc",
+    "ws",
+    "hsa",
+    "hsc",
+    "hs",
+    "wood"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Sorting and pulling apart",
+   "color": "#4f8fba",
+   "nodes": [
+    "t_u",
+    "t_v",
+    "t_p",
+    "n3",
+    "t_b",
+    "up2",
+    "up3",
+    "up4",
+    "m_u",
+    "m_v",
+    "m_b",
+    "whole"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Roof boards and feet",
+   "color": "#d9b27c",
+   "nodes": [
+    "sk",
+    "sy",
+    "lift",
+    "s0",
+    "s1",
+    "sw",
+    "board",
+    "foot",
+    "fp",
+    "fr"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "What goes into the model",
+   "color": "#888888",
+   "nodes": [
+    "o1",
+    "o2",
+    "o3",
+    "o4",
+    "o5",
+    "o6",
+    "o7"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Drawings, lists and files",
+   "color": "#5a5a6e",
+   "nodes": [
+    "h_u",
+    "h_v",
+    "h_p",
+    "h_b",
+    "h_g",
+    "h_o",
+    "h_f",
+    "hd",
+    "hp",
+    "draw",
+    "set",
+    "save"
+   ],
+   "collapsed": true
+  }
+ ],
+ "blocks": {
+  "my:on_the_roof": {
+   "name": "Point on the roof",
+   "doc": "The point of the twisted roof above x and y.",
+   "inputs": [
+    {
+     "name": "x",
+     "label": "X",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "y",
+     "label": "Y",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "high",
+     "label": "Height",
+     "type": "number",
+     "default": 2650
+    },
+    {
+     "name": "rise",
+     "label": "Rise of the corners",
+     "type": "number",
+     "default": 420
+    },
+    {
+     "name": "half",
+     "label": "Half the size",
+     "type": "number",
+     "default": 2100
+    },
+    {
+     "name": "lift",
+     "label": "Lift",
+     "type": "number",
+     "default": 0
+    }
+   ],
+   "outputs": [
+    {
+     "name": "point",
+     "label": "Point",
+     "type": "point",
+     "from": "p"
+    },
+    {
+     "name": "height",
+     "label": "Height",
+     "type": "number",
+     "from": "z"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "r",
+     "type": "formula",
+     "inputs": {
+      "formula": "a + b * x * y / c ^ 2",
+      "x": {
+       "from": "in:x"
+      },
+      "y": {
+       "from": "in:y"
+      },
+      "a": {
+       "from": "in:high"
+      },
+      "b": {
+       "from": "in:rise"
+      },
+      "c": {
+       "from": "in:half"
+      }
+     }
+    },
+    {
+     "id": "z",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + a",
+      "x": {
+       "from": "r"
+      },
+      "a": {
+       "from": "in:lift"
+      }
+     }
+    },
+    {
+     "id": "p",
+     "type": "point",
+     "inputs": {
+      "x": {
+       "from": "in:x"
+      },
+      "y": {
+       "from": "in:y"
+      },
+      "z": {
+       "from": "z"
+      }
+     }
+    }
+   ]
+  },
+  "my:brace": {
+   "name": "Brace",
+   "doc": "A sloping line from a post to the roof beside it.",
+   "inputs": [
+    {
+     "name": "x",
+     "label": "X",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "y",
+     "label": "Y",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "top",
+     "label": "Top of the post",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "dx",
+     "label": "Aside in X",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "dy",
+     "label": "Aside in Y",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "drop",
+     "label": "Starts lower",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "more",
+     "label": "And lower still",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "high",
+     "label": "Height",
+     "type": "number",
+     "default": 2650
+    },
+    {
+     "name": "rise",
+     "label": "Rise of the corners",
+     "type": "number",
+     "default": 420
+    },
+    {
+     "name": "half",
+     "label": "Half the size",
+     "type": "number",
+     "default": 2100
+    }
+   ],
+   "outputs": [
+    {
+     "name": "line",
+     "label": "Line",
+     "type": "curve",
+     "from": "l"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "tx",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + a",
+      "x": {
+       "from": "in:x"
+      },
+      "a": {
+       "from": "in:dx"
+      }
+     }
+    },
+    {
+     "id": "ty",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + a",
+      "x": {
+       "from": "in:y"
+      },
+      "a": {
+       "from": "in:dy"
+      }
+     }
+    },
+    {
+     "id": "t",
+     "type": "my:on_the_roof",
+     "inputs": {
+      "x": {
+       "from": "tx"
+      },
+      "y": {
+       "from": "ty"
+      },
+      "high": {
+       "from": "in:high"
+      },
+      "rise": {
+       "from": "in:rise"
+      },
+      "half": {
+       "from": "in:half"
+      }
+     }
+    },
+    {
+     "id": "bz",
+     "type": "formula",
+     "inputs": {
+      "formula": "x - a - b",
+      "x": {
+       "from": "in:top"
+      },
+      "a": {
+       "from": "in:drop"
+      },
+      "b": {
+       "from": "in:more"
+      }
+     }
+    },
+    {
+     "id": "b",
+     "type": "point",
+     "inputs": {
+      "x": {
+       "from": "in:x"
+      },
+      "y": {
+       "from": "in:y"
+      },
+      "z": {
+       "from": "bz"
+      }
+     }
+    },
+    {
+     "id": "l",
+     "type": "line",
+     "inputs": {
+      "from": {
+       "from": "b"
+      },
+      "to": {
+       "from": "t"
+      }
+     }
+    }
+   ]
+  }
+ },
  "states": [
   {
    "name": "Joints pulled apart",

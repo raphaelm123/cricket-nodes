@@ -68,6 +68,8 @@ module Cricket
       g.blocks.merge!(Blocks.read(h['blocks']))
       h['nodes'].each { |n| g.add(n) }
       g
+    rescue JSON::NestingError
+      raise CricketError, 'This recipe is nested too deeply. Use fewer levels of lists'
     rescue JSON::ParserError, JSON::GeneratorError
       raise CricketError, 'This recipe is damaged and cannot be read'
     end
@@ -308,6 +310,9 @@ module Cricket
     # => [{ node:, message: }]
     # links: sources, when the caller has them already.
     def problems(links = nil)
+      # Keep every invalid node out of evaluation, but bound the cost of spelling hints.
+      hints = 5
+      names = nil
       out = []
       @nodes.each_value do |n|
         n.wires.each do |k, v|
@@ -315,7 +320,13 @@ module Cricket
             src, port = Graph.split(r)
             s = @nodes[src]
             if s.nil?
-              out << { node: n.id, message: "#{k} is wired to '#{src}', which does not exist#{Graph.suggest(src, @nodes.keys)}" }
+              hint = ''
+              if hints.positive? && @nodes.size <= 2000 && src.to_s.size.between?(1, 64)
+                hints -= 1
+                names ||= @nodes.keys.select { |id| id.size <= 64 }
+                hint = Graph.suggest(src, names)
+              end
+              out << { node: n.id, message: "#{k} is wired to '#{src}', which does not exist#{hint}" }
             elsif port && !s.spec.outputs.key?(port.to_sym)
               out << { node: n.id, message: "#{k} is wired to #{src}.#{port}, but #{s.type} has: #{s.spec.outputs.keys.join(', ')}" }
             end
@@ -357,7 +368,11 @@ module Cricket
           trail.last[2] += 1
           s = all[k]
           next if state[s] == :done || !@nodes[s]
-          raise CricketError, "The nodes form a loop: #{(trail.map(&:first).drop_while { |t| t != s } + [s]).join(' > ')}" if state[s] == :open
+          if state[s] == :open
+            cycle = trail.map(&:first).drop_while { |t| t != s }
+            cycle = cycle.first(8) + ["... (#{cycle.size - 8} more)"] if cycle.size > 8
+            raise CricketError, "The nodes form a loop: #{(cycle + [s]).join(' > ')}"
+          end
 
           state[s] = :open
           trail << [s, links[s], 0]
@@ -369,7 +384,7 @@ module Cricket
     def published = @nodes.values.select(&:publish)
 
     def unlink(node, key, wire, &gone)
-      return node.inputs.delete(key) unless wire['from'].is_a?(Array)
+      return (node.inputs.delete(key) if gone.call(wire['from'])) unless wire['from'].is_a?(Array)
 
       left = wire['from'].reject(&gone)
       left.empty? ? node.inputs.delete(key) : node.inputs[key] = { 'from' => left }

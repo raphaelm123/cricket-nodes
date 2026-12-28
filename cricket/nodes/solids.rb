@@ -12,6 +12,8 @@ module Cricket
     input :centred, :bool, default: true, doc: 'On: the plane\'s origin is the middle of the base. Off: it is a corner'
     output :mesh, :mesh
     compute do |i|
+      raise CricketError, 'Use smaller box dimensions' if %i[width depth height].any? { |k| i[k].abs > 1e50 }
+
       w = i[:width].to_f
       d = i[:depth].to_f
       x = i[:centred] ? -w / 2 : 0.0

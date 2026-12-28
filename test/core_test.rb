@@ -48,6 +48,86 @@ class CoreTest < Minitest::Test
     assert_empty g2.edit([{ 'op' => 'remove', 'id' => 'z' }])['b'].inputs
   end
 
+  def test_remove_keeps_the_other_wires
+    g = Graph.load('nodes' => [{ id: 'a', type: 't_add', inputs: { a: 1 } },
+                               { id: 'b', type: 't_add', inputs: { a: '@a', b: '@a.sum' } },
+                               { id: 'c', type: 't_add', inputs: { a: 5 } }])
+    g2 = g.edit([{ 'op' => 'remove', 'id' => 'c' }])
+    assert_equal({ 'a' => { 'from' => 'a' }, 'b' => { 'from' => 'a.sum' } }, g2['b'].inputs)
+  end
+
+  def test_broken_wires_do_not_request_a_hint_for_every_node
+    nodes = Array.new(80) { |i| { id: "n#{i}", type: 't_add', inputs: { a: "@x#{i}" } } }
+    problems = Graph.load('nodes' => nodes).problems
+    assert_equal 80, problems.size
+    assert_equal 5, problems.count { |p| p[:message].include?('Did you mean') }
+  end
+
+  def test_empty_wire_sources_do_not_stop_unrelated_nodes
+    [nil, '', [nil], ['']].each do |source|
+      graph = Graph.load('nodes' => [
+        { id: 'bad', type: 't_add', inputs: { a: { 'from' => source } } },
+        { id: 'ok', type: 't_add', inputs: { a: 2 } }
+      ])
+      result = Evaluator.new.run(graph)
+      assert_match(/does not exist/, result.errors.fetch('bad'))
+      refute_match(/Did you mean/, result.errors.fetch('bad'))
+      assert_equal 3, result.values['ok'][:sum]
+    end
+  end
+
+  def test_cache_evicts_old_outputs_without_losing_current_results
+    ev = Evaluator.new(cache_weight: 10)
+    g = Graph.load('nodes' => [{ id: 'list', type: 't_range', inputs: { n: 10 } }])
+    larger = g.edit([{ 'op' => 'set', 'id' => 'list', 'inputs' => { 'n' => 11 } }])
+    assert_equal 10, ev.run(g).values['list'][:xs].size
+    assert_equal 11, ev.run(larger).values['list'][:xs].size
+    assert_equal 1, ev.cache.size
+    assert_equal 0, ev.run(larger).computed
+    assert_equal 1, ev.run(g).computed
+  end
+
+  def test_cache_counts_shared_shapes_once_and_releases_heavy_meshes
+    mesh = Solids.box(Frame.new, 0, 100, 0, 100, 0, 100)
+    shape = [mesh]
+    ev = Evaluator.new(cache_weight: 10)
+    once = ev.send(:retained_weight, [Instance.new(shape)])
+    twice = ev.send(:retained_weight, [Instance.new(shape), Instance.new(shape)])
+    assert_equal once + 2, twice
+    graph = Graph.load('nodes' => [{ id: 'm', type: 'box' }])
+    result = ev.run(graph)
+    assert_empty result.errors
+    assert_instance_of Mesh, result.values['m'][:mesh]
+    assert_equal 0, ev.run(graph).computed
+    ev.run(Graph.load('nodes' => []))
+    assert_empty ev.cache
+  end
+
+  def test_history_budget_is_independent_of_active_outputs
+    ev = Evaluator.new(cache_weight: 15)
+    g = Graph.load('nodes' => [
+      { id: 'big', type: 't_range', inputs: { n: 200 } },
+      { id: 'small', type: 't_range', inputs: { n: 10 } }
+    ])
+    changed = g.edit([{ 'op' => 'set', 'id' => 'small', 'inputs' => { 'n' => 11 } }])
+    assert_equal 2, ev.run(g).computed
+    assert_equal 0, ev.run(g).computed
+    assert_equal 1, ev.run(changed).computed
+    assert_equal 0, ev.run(g).computed
+    assert_equal 3, ev.cache.size
+  end
+
+  def test_incomplete_cached_shapes_are_discarded
+    ev = Evaluator.new
+    [Mesh.allocate, Mesh.new(nil, nil), Curve.allocate, Surface.allocate].each_with_index do |shape, i|
+      ev.cache[i] = [{ mesh: shape }, nil]
+    end
+    graph = Graph.load('nodes' => [{ id: 'good', type: 't_add', inputs: { a: 4 } }])
+    assert_equal 5, ev.run(graph).values['good'][:sum]
+    assert_equal 1, ev.cache.size
+    assert_equal 0, ev.run(graph).computed
+  end
+
   def test_expression
     e = ->(s, v = {}) { Expression.parse(s).call(v) }
     assert_equal 7, e.('1 + 2 * 3')

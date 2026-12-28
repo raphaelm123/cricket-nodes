@@ -22,6 +22,7 @@ module Cricket
         'Write your own' => %w[script]
       },
       'Lists' => {
+        'Key and chance' => %w[dictionary weighted_random],
         'Look inside' => %w[panel length item row list_index grid_index],
         'Choose' => %w[first_last sublist every_nth cull_pattern filter dispatch pick random_pick unique clean_list],
         'Combine' => %w[merge match_lists weave repeat cross pairs compare_lists],
@@ -33,6 +34,7 @@ module Cricket
         'Work out later' => %w[data_gate freeze]
       },
       'Vectors' => {
+        'Fit and group' => %w[fit_plane point_clusters],
         'Points' => %w[point point_parts midpoint random_points grid_points hex_points polar_points sphere_points],
         'Vectors' => %w[vector unit_vector between amplitude cross_product dot_product],
         'Planes' => %w[plane plane_xyz plane_through plane_parts adjust_plane],
@@ -40,6 +42,7 @@ module Cricket
         'Near and inside' => %w[closest_point inside_curve]
       },
       'Measure' => {
+        'Inspect' => %w[component_info oriented_box silhouette],
         'Sizes' => %w[size_of height_of bounding_box quantity],
         'Lines and curves' => %w[curve_info point_at_length curve_pieces bend_radius],
         'Distances' => %w[distance closest_on_curve closest_on_shape curve_gap clearance],
@@ -49,6 +52,7 @@ module Cricket
         'Say it in words' => %w[text_with_numbers]
       },
       'Curves' => {
+        'Outlines and cells' => %w[multi_offset planar_regions],
         'Simple shapes' => %w[line line_direction tangent_lines tangent_arcs polyline rectangle circle arc arc_3_points ellipse polygon star superellipse],
         'Smooth and special' => %w[ready_curve curve_through control_curve spiral wave formula_curve torus_knot catenary flow_line phyllotaxis],
         'Divide and measure' => %w[divide_curve divide_by_length evaluate_curve frames_along curve_intersections],
@@ -63,6 +67,7 @@ module Cricket
         'Panels' => %w[panels frame_panels flatten_panels morph_to_surface map_to_surface]
       },
       'Solids' => {
+        'Hollow' => %w[shell_solid],
         'Simple shapes' => %w[box box_between cylinder cone sphere geodesic_sphere torus polyhedron text_3d],
         'From curves' => %w[extrude slab revolve loft pipe sweep follow_me sweep_two],
         'Bars' => %w[beam beam_on_curve strut_network],
@@ -71,6 +76,7 @@ module Cricket
         'Free forms' => %w[hull metaballs isosurface infill]
       },
       'Meshes' => {
+        'Vertices and faces' => %w[build_mesh mesh_topology],
         'Make' => %w[delaunay join_meshes mesh_frame dual_mesh],
         'Improve' => %w[repair_mesh smooth_mesh subdivide remesh simplify_mesh merge_flat_faces],
         'Divide and measure' => %w[split_mesh mesh_distance],
@@ -83,6 +89,7 @@ module Cricket
         'Finish' => %w[field_mesh]
       },
       'Transform' => {
+        'Placement' => %w[snap_geometry],
         'Move and turn' => %w[move rotate scale mirror skew orient drop_onto apply_transform],
         'Line up and size' => %w[align distribute fit_to_size],
         'Copies' => %w[place place_choice array_linear array_polar array_grid array_along_curve copy_along bake],
@@ -110,6 +117,7 @@ module Cricket
         'Town' => %w[streets_and_plots buildings_on_plots]
       },
       'Making' => {
+        'Stock and supplies' => %w[module_solver stock_panels material_library edge_banding hardware_schedule],
         'Workshop' => %w[how_made export],
         'Flat parts' => %w[sheet_metal unroll unfold_mesh nest label cut_file],
         'Tube and wire' => %w[bent_tube tube_joints],
@@ -122,10 +130,12 @@ module Cricket
         'Beta' => %w[section area_load analyse_frame]
       },
       'Analysis' => {
+        'Checks and balance' => %w[validate keep_out assembly_centre],
         'Best settings' => %w[goal],
         'Sun' => %w[sun_position sun_path sun_hours shadow]
       },
       'Finish' => {
+        'Textures' => %w[texture_mapping],
         'Show' => %w[output],
         'Colour' => %w[set_colour colour_from_numbers colour_to_numbers material colour_by gradient colour_faces],
         'Edges' => %w[soften]

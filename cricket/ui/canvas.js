@@ -34,17 +34,20 @@
   // In a large recipe only what is in or near the window is painted. `cover` is the area that is ready; it is looked at again when the view leaves it.
   const MANY = 300;
   let cover = null;
-  function cull(again) {
+  function cull(again, ids, links) {
     if (!rect || !nodeLayer) return;
     const many = V.nodes.size - folded.size > MANY;
     if (!many && !cover) return;
     const w = rect.width / V.z, h = rect.height / V.z, x = -V.x / V.z, y = -V.y / V.z;
     if (many && !again && cover && x >= cover[0] && y >= cover[1] && x + w <= cover[2] && y + h <= cover[3] && w * 4 > cover[2] - cover[0]) return;
-    const c = many ? [x - w * 0.5, y - h * 0.5, x + w * 1.5, y + h * 1.5] : [-Infinity, -Infinity, Infinity, Infinity];
+    // Only the dragged nodes and their links moved within the current viewport.
+    const partial = ids && many && cover;
+    const c = partial ? cover : many ? [x - w * 0.5, y - h * 0.5, x + w * 1.5, y + h * 1.5] : [-Infinity, -Infinity, Infinity, Infinity];
     cover = many ? c : null;
     const hide = (o, e, out) => { if (!!o.out !== out) { o.out = out; e.classList.toggle('out', out); } };
-    for (const [id, v] of V.nodes) if (!v.away && v.n.pos) { const p = v.n.pos; hide(v, v.el, !S.sel.has(id) && (p[0] > c[2] || p[1] > c[3] || p[0] + v.w < c[0] || p[1] + v.h < c[1])); }
-    for (const q of V.wires.values()) if (q.ends) { const [x1, y1, x2, y2] = q.ends; hide(q, q.g, Math.min(x1, x2) - 270 > c[2] || Math.max(x1, x2) + 270 < c[0] || Math.min(y1, y2) - 10 > c[3] || Math.max(y1, y2) + 10 < c[1]); }
+    const nodes = partial ? Array.from(ids, id => [id, V.nodes.get(id)]) : V.nodes;
+    for (const [id, v] of nodes) if (v && !v.away && v.n.pos) { const p = v.n.pos; hide(v, v.el, !S.sel.has(id) && (p[0] > c[2] || p[1] > c[3] || p[0] + v.w < c[0] || p[1] + v.h < c[1])); }
+    for (const q of partial ? links : V.wires.values()) if (q.ends) { const [x1, y1, x2, y2] = q.ends; hide(q, q.g, Math.min(x1, x2) - 270 > c[2] || Math.max(x1, x2) + 270 < c[0] || Math.min(y1, y2) - 10 > c[3] || Math.max(y1, y2) + 10 < c[1]); }
   }
   V.measure = () => { rect = stage.getBoundingClientRect(); };
   V.toWorld = (cx, cy) => [(cx - rect.left - V.x) / V.z, (cy - rect.top - V.y) / V.z];
@@ -52,13 +55,18 @@
   V.mouse = () => mouse;
   V.centre = () => V.toWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
   V.inside = (p) => p.x > rect.left && p.x < rect.right && p.y > rect.top && p.y < rect.bottom;
-  V.zoomAt = (cx, cy, z) => {
+  // Accumulate every input at its own cursor position, then paint once per frame.
+  let wheelPaint = 0;
+  function paintWheel() {
+    if (!wheelPaint) wheelPaint = requestAnimationFrame(() => { wheelPaint = 0; applyView(); });
+  }
+  V.zoomAt = (cx, cy, z, wheel = false) => {
     z = clamp(z, MIN, MAX);
     const [wx, wy] = V.toWorld(cx, cy);
     V.z = z;
     V.x = cx - rect.left - wx * z;
     V.y = cy - rect.top - wy * z;
-    applyView();
+    if (wheel) paintWheel(); else applyView();
   };
   V.zoomBy = (k) => { stopGlide(); V.zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, V.z * k); };
   let glide = 0;
@@ -522,7 +530,24 @@
     return now;
   }
   const each = (w) => w.all || [w];
+  // A single visible wire can represent several connections inside folded groups.
+  let byNode;
+  function related(ids) {
+    if (!byNode) {
+      byNode = new Map();
+      for (const x of V.wires.values()) for (const w of each(x.w)) {
+        for (const id of [w.from, w.to]) {
+          if (!byNode.has(id)) byNode.set(id, new Set());
+          byNode.get(id).add(x);
+        }
+      }
+    }
+    const links = new Set();
+    for (const id of ids) for (const x of byNode.get(id) || []) links.add(x);
+    return links;
+  }
   function syncWires() {
+    byNode = null;
     const now = drawn();
     for (const [k, x] of V.wires) if (!now.has(k)) { x.g.remove(); V.wires.delete(k); }
     for (const [k, w] of now) {
@@ -555,9 +580,9 @@
     for (const [at, text] of names) { const [id, port] = at.split(' '), row = V.nodes.get(id).el.querySelector(`.port.in[data-port="${port}"]`); if (row) row.dataset.from = text; }
   }
   function drawWires(ids) {
-    for (const x of V.wires.values()) {
+    const links = ids && related(ids);
+    for (const x of links || V.wires.values()) {
       const w = x.w;
-      if (ids && !each(w).some((o) => ids.has(o.from) || ids.has(o.to))) continue;
       const b = inAt(w.to, w.in);
       const a = w.lost ? b && [b[0] - 46, b[1]] : outAt(w.from, w.out);
       if (!a || !b) continue;
@@ -566,9 +591,16 @@
       if (x.d !== d) { x.d = d; x.paths.forEach((p) => p.setAttribute('d', d)); }
       x.g.classList.toggle('lost', !!w.lost);
     }
-    cull(true);
+    cull(true, ids, links);
   }
-  const heat = (keys) => { for (const [k, x] of V.wires) { const on = keys.has(k); if (x.hot !== on) { x.hot = on; x.g.classList.toggle('hot', on); } } };
+  let highlighted = new Set();
+  function heat(keys) {
+    for (const k of new Set([...highlighted, ...keys])) {
+      const x = V.wires.get(k), on = keys.has(k);
+      if (x && x.hot !== on) { x.hot = on; x.g.classList.toggle('hot', on); }
+    }
+    highlighted = keys;
+  }
 
   // ---- groups ----------------------------------------------------------------------------------
   // A closed group is one small box. Its nodes keep their places in the recipe, so opening it brings back the same picture.
@@ -718,11 +750,25 @@
 
   // ---- selecting ----------------------------------------------------------------------------------
   V.select = (ids, add) => {
+    // When only node selection changes, untouched nodes and wires keep their styles.
+    const changed = V.nodes.size > MANY && !S.selWire && !S.selGroup ? new Set(S.sel) : null;
     if (!add) S.sel.clear();
     ids.forEach((id) => S.sel.add(id));
     S.selWire = null;
     S.selGroup = null;
-    V.selection();
+    if (!changed) V.selection();
+    else {
+      for (const id of S.sel) if (!changed.delete(id)) changed.add(id);
+      for (const id of changed) refreshState(id);
+      const links = related(changed);
+      for (const x of links) {
+        const near = each(x.w).some(w => S.sel.has(w.from) || S.sel.has(w.to));
+        x.g.classList.toggle('near', near);
+        x.cls = ''; // Recompute the full style at the next results update.
+      }
+      drawGroups();
+      cull(true, changed, links);
+    }
     CK.C.selected();
   };
 
@@ -799,7 +845,7 @@
       ys.push([p[1], p[0], v.w]);
     }
     const level = [];
-    for (const x of V.wires.values()) {
+    for (const x of related(ids)) {
       const w = x.w;
       if (w.lost || ids.has(w.from) === ids.has(w.to)) continue;
       const a = outAt(w.from, w.out), b = inAt(w.to, w.in);
@@ -1012,8 +1058,8 @@
     stopGlide();
     CK.tipHide();
     const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1;
-    if (e.deltaX && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { V.x -= e.deltaX * unit; applyView(); return; }
-    V.zoomAt(e.clientX, e.clientY, V.z * Math.exp(-clamp(e.deltaY * unit, -240, 240) * (e.ctrlKey ? 0.008 : 0.0016)));
+    if (e.deltaX && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { V.x -= e.deltaX * unit; paintWheel(); return; }
+    V.zoomAt(e.clientX, e.clientY, V.z * Math.exp(-clamp(e.deltaY * unit, -240, 240) * (e.ctrlKey ? 0.008 : 0.0016)), true);
   }
 
   function onOver(e) {
@@ -1021,7 +1067,7 @@
     const wire = e.target.closest('.wire'), port = e.target.closest('.port'), node = e.target.closest('.node');
     const keys = new Set();
     if (wire) keys.add(wire.dataset.wire);
-    if (port && node && e.target.closest('.dot, .pname, .badge')) for (const [k, x] of V.wires) if (each(x.w).some((w) => (port.dataset.side === 'in' ? w.to === node.dataset.id && w.in === port.dataset.port : w.from === node.dataset.id && w.out === port.dataset.port))) keys.add(k);
+    if (port && node && e.target.closest('.dot, .pname, .badge')) for (const x of related([node.dataset.id])) if (each(x.w).some((w) => (port.dataset.side === 'in' ? w.to === node.dataset.id && w.in === port.dataset.port : w.from === node.dataset.id && w.out === port.dataset.port))) keys.add(x.w.key);
     heat(keys);
     if (e.target.closest('[data-tip]')) return;
     if (port && node && e.target.closest('.dot, .pname, .badge')) CK.tipShow(port, () => portTip(node.dataset.id, port.dataset.port, port.dataset.side), 160);

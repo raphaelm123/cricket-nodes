@@ -397,19 +397,6 @@
    }
   },
   {
-   "id": "fy",
-   "type": "formula",
-   "inputs": {
-    "formula": "0.4286 * (1140 - a / 2) * x",
-    "x": [
-     1
-    ],
-    "a": {
-     "from": "ply"
-    }
-   }
-  },
-  {
    "id": "fz",
    "type": "formula",
    "inputs": {
@@ -431,7 +418,7 @@
      "from": "fx"
     },
     "y": {
-     "from": "fy"
+     "from": "fx"
     },
     "z": {
      "from": "fz"
@@ -447,7 +434,7 @@
      "from": "fx"
     },
     "y": {
-     "from": "fy"
+     "from": "fx"
     },
     "a": {
      "from": "lean"
@@ -463,7 +450,7 @@
      "from": "fx"
     },
     "y": {
-     "from": "fy"
+     "from": "fx"
     },
     "a": {
      "from": "lean"
@@ -650,26 +637,17 @@
    }
   },
   {
-   "id": "bsv",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "bd.direction"
-    },
-    "length": {
-     "from": "b0"
-    }
-   }
-  },
-  {
    "id": "bs",
-   "type": "move",
+   "type": "my:along",
    "inputs": {
-    "geometry": {
+    "at": {
      "from": "fl"
     },
-    "by": {
-     "from": "bsv"
+    "direction": {
+     "from": "bd.direction"
+    },
+    "distance": {
+     "from": "b0"
     }
    }
   },
@@ -684,50 +662,32 @@
    }
   },
   {
-   "id": "bev",
-   "type": "amplitude",
+   "id": "be",
+   "type": "my:along",
    "inputs": {
-    "vector": {
+    "at": {
+     "from": "c"
+    },
+    "direction": {
      "from": "ndb"
     },
-    "length": {
+    "distance": {
      "from": "e0"
     }
    }
   },
   {
-   "id": "be",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "c"
-    },
-    "by": {
-     "from": "bev"
-    }
-   }
-  },
-  {
-   "id": "tsv",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "td.direction"
-    },
-    "length": {
-     "from": "b0"
-    }
-   }
-  },
-  {
    "id": "ts",
-   "type": "move",
+   "type": "my:along",
    "inputs": {
-    "geometry": {
+    "at": {
      "from": "f"
     },
-    "by": {
-     "from": "tsv"
+    "direction": {
+     "from": "td.direction"
+    },
+    "distance": {
+     "from": "b0"
     }
    }
   },
@@ -752,26 +712,17 @@
    }
   },
   {
-   "id": "tev",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "ndt"
-    },
-    "length": {
-     "from": "g0"
-    }
-   }
-  },
-  {
    "id": "te",
-   "type": "move",
+   "type": "my:along",
    "inputs": {
-    "geometry": {
+    "at": {
      "from": "g"
     },
-    "by": {
-     "from": "tev"
+    "direction": {
+     "from": "ndt"
+    },
+    "distance": {
+     "from": "g0"
     }
    }
   },
@@ -800,61 +751,41 @@
    }
   },
   {
-   "id": "branchp",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "bs"
-    },
-    "normal": {
-     "from": "bd.direction"
-    }
-   }
-  },
-  {
    "id": "branch",
-   "type": "cylinder",
+   "type": "my:round_bar",
    "label": "Branches",
    "inputs": {
-    "plane": {
-     "from": "branchp"
+    "at": {
+     "from": "bs"
+    },
+    "direction": {
+     "from": "bd.direction"
     },
     "radius": {
      "from": "rb"
     },
-    "height": {
+    "length": {
      "from": "bl.length"
-    },
-    "sides": 32
-   }
-  },
-  {
-   "id": "legsp",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "ts"
-    },
-    "normal": {
-     "from": "td.direction"
     }
    }
   },
   {
    "id": "legs",
-   "type": "cylinder",
+   "type": "my:round_bar",
    "label": "Legs",
    "inputs": {
-    "plane": {
-     "from": "legsp"
+    "at": {
+     "from": "ts"
+    },
+    "direction": {
+     "from": "td.direction"
     },
     "radius": {
      "from": "rt"
     },
-    "height": {
+    "length": {
      "from": "tl.length"
-    },
-    "sides": 32
+    }
    }
   },
   {
@@ -906,74 +837,47 @@
    }
   },
   {
-   "id": "m1v",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "bd.direction"
-    },
-    "length": {
-     "from": "mid"
-    }
-   }
-  },
-  {
    "id": "m1",
-   "type": "move",
+   "type": "my:along",
    "inputs": {
-    "geometry": {
+    "at": {
      "from": "fl"
     },
-    "by": {
-     "from": "m1v"
-    }
-   }
-  },
-  {
-   "id": "m2v",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "td.direction"
+    "direction": {
+     "from": "bd.direction"
     },
-    "length": {
+    "distance": {
      "from": "mid"
     }
    }
   },
   {
    "id": "m2",
-   "type": "move",
+   "type": "my:along",
    "inputs": {
-    "geometry": {
+    "at": {
      "from": "f"
     },
-    "by": {
-     "from": "m2v"
-    }
-   }
-  },
-  {
-   "id": "m3v",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "ndb"
+    "direction": {
+     "from": "td.direction"
     },
-    "length": {
-     "from": "em"
+    "distance": {
+     "from": "mid"
     }
    }
   },
   {
    "id": "m3",
-   "type": "move",
+   "type": "my:along",
    "inputs": {
-    "geometry": {
+    "at": {
      "from": "c"
     },
-    "by": {
-     "from": "m3v"
+    "direction": {
+     "from": "ndb"
+    },
+    "distance": {
+     "from": "em"
     }
    }
   },
@@ -988,263 +892,100 @@
    }
   },
   {
-   "id": "m4v",
-   "type": "amplitude",
+   "id": "m4",
+   "type": "my:along",
    "inputs": {
-    "vector": {
+    "at": {
+     "from": "g"
+    },
+    "direction": {
      "from": "ndt"
     },
-    "length": {
+    "distance": {
      "from": "gm"
     }
    }
   },
   {
-   "id": "m4",
-   "type": "move",
+   "id": "d1",
+   "type": "my:pin",
    "inputs": {
-    "geometry": {
-     "from": "g"
-    },
-    "by": {
-     "from": "m4v"
-    }
-   }
-  },
-  {
-   "id": "d1a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "bqu"
-    },
-    "length": -80
-   }
-  },
-  {
-   "id": "d1o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
+    "at": {
      "from": "m1"
     },
-    "by": {
-     "from": "d1a"
-    }
-   }
-  },
-  {
-   "id": "d1p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "d1o"
-    },
-    "normal": {
+    "direction": {
      "from": "bqu"
-    }
-   }
-  },
-  {
-   "id": "d1",
-   "type": "cylinder",
-   "inputs": {
-    "plane": {
-     "from": "d1p"
-    },
-    "radius": 4.5,
-    "height": 160,
-    "sides": 32
-   }
-  },
-  {
-   "id": "d2a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "tqu"
-    },
-    "length": -80
-   }
-  },
-  {
-   "id": "d2o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "m2"
-    },
-    "by": {
-     "from": "d2a"
-    }
-   }
-  },
-  {
-   "id": "d2p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "d2o"
-    },
-    "normal": {
-     "from": "tqu"
     }
    }
   },
   {
    "id": "d2",
-   "type": "cylinder",
+   "type": "my:pin",
    "inputs": {
-    "plane": {
-     "from": "d2p"
+    "at": {
+     "from": "m2"
     },
-    "radius": 4.5,
-    "height": 160,
-    "sides": 32
-   }
-  },
-  {
-   "id": "d3a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "bqu"
-    },
-    "length": -80
-   }
-  },
-  {
-   "id": "d3o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "m3"
-    },
-    "by": {
-     "from": "d3a"
-    }
-   }
-  },
-  {
-   "id": "d3p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "d3o"
-    },
-    "normal": {
-     "from": "bqu"
+    "direction": {
+     "from": "tqu"
     }
    }
   },
   {
    "id": "d3",
-   "type": "cylinder",
+   "type": "my:pin",
    "inputs": {
-    "plane": {
-     "from": "d3p"
+    "at": {
+     "from": "m3"
     },
-    "radius": 4.5,
-    "height": 160,
-    "sides": 32
-   }
-  },
-  {
-   "id": "d4a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "tqu"
-    },
-    "length": -80
-   }
-  },
-  {
-   "id": "d4o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "m4"
-    },
-    "by": {
-     "from": "d4a"
-    }
-   }
-  },
-  {
-   "id": "d4p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "d4o"
-    },
-    "normal": {
-     "from": "tqu"
+    "direction": {
+     "from": "bqu"
     }
    }
   },
   {
    "id": "d4",
-   "type": "cylinder",
+   "type": "my:pin",
    "inputs": {
-    "plane": {
-     "from": "d4p"
+    "at": {
+     "from": "m4"
     },
-    "radius": 4.5,
-    "height": 160,
-    "sides": 32
-   }
-  },
-  {
-   "id": "s1p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "fl"
-    },
-    "normal": {
-     "from": "bd.direction"
+    "direction": {
+     "from": "tqu"
     }
    }
   },
   {
    "id": "s1",
-   "type": "field_cylinder",
+   "type": "my:soft_bar",
    "inputs": {
-    "plane": {
-     "from": "s1p"
+    "at": {
+     "from": "fl"
+    },
+    "direction": {
+     "from": "bd.direction"
     },
     "radius": {
      "from": "sb"
     },
-    "height": {
+    "length": {
      "from": "b1"
     }
    }
   },
   {
-   "id": "s2p",
-   "type": "plane",
+   "id": "s2",
+   "type": "my:soft_bar",
    "inputs": {
-    "origin": {
+    "at": {
      "from": "f"
     },
-    "normal": {
+    "direction": {
      "from": "td.direction"
-    }
-   }
-  },
-  {
-   "id": "s2",
-   "type": "field_cylinder",
-   "inputs": {
-    "plane": {
-     "from": "s2p"
     },
     "radius": {
      "from": "st"
     },
-    "height": {
+    "length": {
      "from": "b1"
     }
    }
@@ -1272,55 +1013,35 @@
    }
   },
   {
-   "id": "h1p",
-   "type": "plane",
+   "id": "h1",
+   "type": "my:round_bar",
    "inputs": {
-    "origin": {
+    "at": {
      "from": "bs"
     },
-    "normal": {
+    "direction": {
      "from": "bd.direction"
-    }
-   }
-  },
-  {
-   "id": "h1",
-   "type": "cylinder",
-   "inputs": {
-    "plane": {
-     "from": "h1p"
     },
     "radius": {
      "from": "hb"
     },
-    "height": 400,
-    "sides": 32
-   }
-  },
-  {
-   "id": "h2p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "ts"
-    },
-    "normal": {
-     "from": "td.direction"
-    }
+    "length": 400
    }
   },
   {
    "id": "h2",
-   "type": "cylinder",
+   "type": "my:round_bar",
    "inputs": {
-    "plane": {
-     "from": "h2p"
+    "at": {
+     "from": "ts"
+    },
+    "direction": {
+     "from": "td.direction"
     },
     "radius": {
      "from": "ht"
     },
-    "height": 400,
-    "sides": 32
+    "length": 400
    }
   },
   {
@@ -1559,8 +1280,8 @@
    }
   },
   {
-   "id": "sk",
-   "type": "point",
+   "id": "rc0s",
+   "type": "my:sag",
    "inputs": {
     "x": {
      "from": "cx"
@@ -1569,319 +1290,96 @@
      "from": "cy"
     },
     "z": {
-     "from": "skz"
-    }
-   }
-  },
-  {
-   "id": "rc0x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 82",
-    "x": {
-     "from": "cx"
-    }
-   }
-  },
-  {
-   "id": "rc0y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 0",
-    "x": {
-     "from": "cy"
-    }
-   }
-  },
-  {
-   "id": "rc0",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "rc0x"
-    },
-    "y": {
-     "from": "rc0y"
-    },
-    "z": 0
-   }
-  },
-  {
-   "id": "rc0d",
-   "type": "drop_onto",
-   "inputs": {
-    "geometry": {
-     "from": "rc0"
-    },
-    "onto": {
-     "from": "body"
-    },
-    "direction": [
-     0,
-     0,
-     1
-    ]
-   }
-  },
-  {
-   "id": "rc0p",
-   "type": "point_parts",
-   "inputs": {
-    "point": {
-     "from": "rc0d.geometry"
-    }
-   }
-  },
-  {
-   "id": "rc0s",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 82 * a + 0 * b - z",
-    "x": {
      "from": "upp.z"
     },
-    "a": {
+    "sx": {
      "from": "sx"
     },
-    "b": {
+    "sy": {
      "from": "sy"
     },
-    "z": {
-     "from": "rc0p.z"
-    }
-   }
-  },
-  {
-   "id": "rc1x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + -82",
-    "x": {
-     "from": "cx"
-    }
-   }
-  },
-  {
-   "id": "rc1y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 0",
-    "x": {
-     "from": "cy"
-    }
-   }
-  },
-  {
-   "id": "rc1",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "rc1x"
-    },
-    "y": {
-     "from": "rc1y"
-    },
-    "z": 0
-   }
-  },
-  {
-   "id": "rc1d",
-   "type": "drop_onto",
-   "inputs": {
-    "geometry": {
-     "from": "rc1"
-    },
-    "onto": {
+    "dx": 82,
+    "dy": 0,
+    "roof": {
      "from": "body"
-    },
-    "direction": [
-     0,
-     0,
-     1
-    ]
-   }
-  },
-  {
-   "id": "rc1p",
-   "type": "point_parts",
-   "inputs": {
-    "point": {
-     "from": "rc1d.geometry"
     }
    }
   },
   {
    "id": "rc1s",
-   "type": "formula",
+   "type": "my:sag",
    "inputs": {
-    "formula": "x + -82 * a + 0 * b - z",
-    "x": {
-     "from": "upp.z"
-    },
-    "a": {
-     "from": "sx"
-    },
-    "b": {
-     "from": "sy"
-    },
-    "z": {
-     "from": "rc1p.z"
-    }
-   }
-  },
-  {
-   "id": "rc2x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 0",
     "x": {
      "from": "cx"
-    }
-   }
-  },
-  {
-   "id": "rc2y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 82",
-    "x": {
-     "from": "cy"
-    }
-   }
-  },
-  {
-   "id": "rc2",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "rc2x"
     },
     "y": {
-     "from": "rc2y"
+     "from": "cy"
     },
-    "z": 0
-   }
-  },
-  {
-   "id": "rc2d",
-   "type": "drop_onto",
-   "inputs": {
-    "geometry": {
-     "from": "rc2"
+    "z": {
+     "from": "upp.z"
     },
-    "onto": {
+    "sx": {
+     "from": "sx"
+    },
+    "sy": {
+     "from": "sy"
+    },
+    "dx": -82,
+    "dy": 0,
+    "roof": {
      "from": "body"
-    },
-    "direction": [
-     0,
-     0,
-     1
-    ]
-   }
-  },
-  {
-   "id": "rc2p",
-   "type": "point_parts",
-   "inputs": {
-    "point": {
-     "from": "rc2d.geometry"
     }
    }
   },
   {
    "id": "rc2s",
-   "type": "formula",
+   "type": "my:sag",
    "inputs": {
-    "formula": "x + 0 * a + 82 * b - z",
-    "x": {
-     "from": "upp.z"
-    },
-    "a": {
-     "from": "sx"
-    },
-    "b": {
-     "from": "sy"
-    },
-    "z": {
-     "from": "rc2p.z"
-    }
-   }
-  },
-  {
-   "id": "rc3x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 0",
     "x": {
      "from": "cx"
-    }
-   }
-  },
-  {
-   "id": "rc3y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + -82",
-    "x": {
-     "from": "cy"
-    }
-   }
-  },
-  {
-   "id": "rc3",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "rc3x"
     },
     "y": {
-     "from": "rc3y"
+     "from": "cy"
     },
-    "z": 0
-   }
-  },
-  {
-   "id": "rc3d",
-   "type": "drop_onto",
-   "inputs": {
-    "geometry": {
-     "from": "rc3"
+    "z": {
+     "from": "upp.z"
     },
-    "onto": {
+    "sx": {
+     "from": "sx"
+    },
+    "sy": {
+     "from": "sy"
+    },
+    "dx": 0,
+    "dy": 82,
+    "roof": {
      "from": "body"
-    },
-    "direction": [
-     0,
-     0,
-     1
-    ]
-   }
-  },
-  {
-   "id": "rc3p",
-   "type": "point_parts",
-   "inputs": {
-    "point": {
-     "from": "rc3d.geometry"
     }
    }
   },
   {
    "id": "rc3s",
-   "type": "formula",
+   "type": "my:sag",
    "inputs": {
-    "formula": "x + 0 * a + -82 * b - z",
     "x": {
-     "from": "upp.z"
+     "from": "cx"
     },
-    "a": {
-     "from": "sx"
-    },
-    "b": {
-     "from": "sy"
+    "y": {
+     "from": "cy"
     },
     "z": {
-     "from": "rc3p.z"
+     "from": "upp.z"
+    },
+    "sx": {
+     "from": "sx"
+    },
+    "sy": {
+     "from": "sy"
+    },
+    "dx": 0,
+    "dy": -82,
+    "roof": {
+     "from": "body"
     }
    }
   },
@@ -2058,56 +1556,37 @@
    }
   },
   {
-   "id": "s3p",
-   "type": "plane",
+   "id": "s3",
+   "type": "my:soft_bar",
    "inputs": {
-    "origin": {
+    "at": {
      "from": "c"
     },
-    "normal": {
+    "direction": {
      "from": "ndb"
-    }
-   }
-  },
-  {
-   "id": "s3",
-   "type": "field_cylinder",
-   "inputs": {
-    "plane": {
-     "from": "s3p"
     },
     "radius": {
      "from": "sb"
     },
-    "height": {
+    "length": {
      "from": "e1"
     }
    }
   },
   {
-   "id": "h3p",
-   "type": "plane",
+   "id": "h3",
+   "type": "my:round_bar",
    "inputs": {
-    "origin": {
+    "at": {
      "from": "be"
     },
-    "normal": {
+    "direction": {
      "from": "ndb"
-    }
-   }
-  },
-  {
-   "id": "h3",
-   "type": "cylinder",
-   "inputs": {
-    "plane": {
-     "from": "h3p"
     },
     "radius": {
      "from": "hb"
     },
-    "height": 400,
-    "sides": 32
+    "length": 400
    }
   },
   {
@@ -2123,189 +1602,27 @@
    }
   },
   {
-   "id": "w0z",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 34 + a * 58 + b * 0",
-    "x": {
-     "from": "upp.z"
-    },
-    "a": {
-     "from": "sx"
-    },
-    "b": {
-     "from": "sy"
-    }
-   }
-  },
-  {
-   "id": "w0x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 58",
-    "x": {
-     "from": "cx"
-    }
-   }
-  },
-  {
-   "id": "w0y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 0",
-    "x": {
-     "from": "cy"
-    }
-   }
-  },
-  {
-   "id": "w0",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "w0x"
-    },
-    "y": {
-     "from": "w0y"
-    },
-    "z": {
-     "from": "w0z"
-    }
-   }
-  },
-  {
-   "id": "j0a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": [
-     0,
-     1,
-     0
-    ],
-    "length": -40
-   }
-  },
-  {
-   "id": "j0o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "w0"
-    },
-    "by": {
-     "from": "j0a"
-    }
-   }
-  },
-  {
-   "id": "j0p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "j0o"
-    },
-    "normal": [
-     0,
-     1,
-     0
-    ]
-   }
-  },
-  {
    "id": "j0",
-   "type": "cylinder",
+   "type": "my:screw_hole",
    "inputs": {
-    "plane": {
-     "from": "j0p"
-    },
-    "radius": 2.75,
-    "height": 80,
-    "sides": 32
-   }
-  },
-  {
-   "id": "w1z",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 34 + a * -58 + b * 0",
-    "x": {
-     "from": "upp.z"
-    },
-    "a": {
-     "from": "sx"
-    },
-    "b": {
-     "from": "sy"
-    }
-   }
-  },
-  {
-   "id": "w1x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + -58",
     "x": {
      "from": "cx"
-    }
-   }
-  },
-  {
-   "id": "w1y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 0",
-    "x": {
-     "from": "cy"
-    }
-   }
-  },
-  {
-   "id": "w1",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "w1x"
     },
     "y": {
-     "from": "w1y"
+     "from": "cy"
     },
     "z": {
-     "from": "w1z"
-    }
-   }
-  },
-  {
-   "id": "j1a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": [
-     0,
-     1,
-     0
-    ],
-    "length": -40
-   }
-  },
-  {
-   "id": "j1o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "w1"
+     "from": "upp.z"
     },
-    "by": {
-     "from": "j1a"
-    }
-   }
-  },
-  {
-   "id": "j1p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "j1o"
+    "sx": {
+     "from": "sx"
     },
-    "normal": [
+    "sy": {
+     "from": "sy"
+    },
+    "dx": 58,
+    "dy": 0,
+    "direction": [
      0,
      1,
      0
@@ -2314,200 +1631,54 @@
   },
   {
    "id": "j1",
-   "type": "cylinder",
+   "type": "my:screw_hole",
    "inputs": {
-    "plane": {
-     "from": "j1p"
-    },
-    "radius": 2.75,
-    "height": 80,
-    "sides": 32
-   }
-  },
-  {
-   "id": "w2z",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 34 + a * 0 + b * 58",
-    "x": {
-     "from": "upp.z"
-    },
-    "a": {
-     "from": "sx"
-    },
-    "b": {
-     "from": "sy"
-    }
-   }
-  },
-  {
-   "id": "w2x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 0",
     "x": {
      "from": "cx"
-    }
-   }
-  },
-  {
-   "id": "w2y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 58",
-    "x": {
-     "from": "cy"
-    }
-   }
-  },
-  {
-   "id": "w2",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "w2x"
     },
     "y": {
-     "from": "w2y"
+     "from": "cy"
     },
     "z": {
-     "from": "w2z"
-    }
-   }
-  },
-  {
-   "id": "j2a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": [
-     1,
-     0,
-     0
-    ],
-    "length": -40
-   }
-  },
-  {
-   "id": "j2o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "w2"
+     "from": "upp.z"
     },
-    "by": {
-     "from": "j2a"
-    }
-   }
-  },
-  {
-   "id": "j2p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "j2o"
+    "sx": {
+     "from": "sx"
     },
-    "normal": [
-     1,
+    "sy": {
+     "from": "sy"
+    },
+    "dx": -58,
+    "dy": 0,
+    "direction": [
      0,
+     1,
      0
     ]
    }
   },
   {
    "id": "j2",
-   "type": "cylinder",
+   "type": "my:screw_hole",
    "inputs": {
-    "plane": {
-     "from": "j2p"
-    },
-    "radius": 2.75,
-    "height": 80,
-    "sides": 32
-   }
-  },
-  {
-   "id": "w3z",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 34 + a * 0 + b * -58",
-    "x": {
-     "from": "upp.z"
-    },
-    "a": {
-     "from": "sx"
-    },
-    "b": {
-     "from": "sy"
-    }
-   }
-  },
-  {
-   "id": "w3x",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + 0",
     "x": {
      "from": "cx"
-    }
-   }
-  },
-  {
-   "id": "w3y",
-   "type": "formula",
-   "inputs": {
-    "formula": "x + -58",
-    "x": {
-     "from": "cy"
-    }
-   }
-  },
-  {
-   "id": "w3",
-   "type": "point",
-   "inputs": {
-    "x": {
-     "from": "w3x"
     },
     "y": {
-     "from": "w3y"
+     "from": "cy"
     },
     "z": {
-     "from": "w3z"
-    }
-   }
-  },
-  {
-   "id": "j3a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": [
-     1,
-     0,
-     0
-    ],
-    "length": -40
-   }
-  },
-  {
-   "id": "j3o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "w3"
+     "from": "upp.z"
     },
-    "by": {
-     "from": "j3a"
-    }
-   }
-  },
-  {
-   "id": "j3p",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "j3o"
+    "sx": {
+     "from": "sx"
     },
-    "normal": [
+    "sy": {
+     "from": "sy"
+    },
+    "dx": 0,
+    "dy": 58,
+    "direction": [
      1,
      0,
      0
@@ -2516,109 +1687,68 @@
   },
   {
    "id": "j3",
-   "type": "cylinder",
+   "type": "my:screw_hole",
    "inputs": {
-    "plane": {
-     "from": "j3p"
+    "x": {
+     "from": "cx"
     },
-    "radius": 2.75,
-    "height": 80,
-    "sides": 32
+    "y": {
+     "from": "cy"
+    },
+    "z": {
+     "from": "upp.z"
+    },
+    "sx": {
+     "from": "sx"
+    },
+    "sy": {
+     "from": "sy"
+    },
+    "dx": 0,
+    "dy": -58,
+    "direction": [
+     1,
+     0,
+     0
+    ]
    }
   },
   {
-   "id": "q1_",
-   "type": "weave",
+   "id": "sa",
+   "type": "my:melt",
    "inputs": {
     "a": {
      "from": "kx"
     },
     "b": {
      "from": "ky"
-    }
-   }
-  },
-  {
-   "id": "q1",
-   "type": "split_every",
-   "inputs": {
-    "list": {
-     "from": "q1_"
-    },
-    "size": 2
-   }
-  },
-  {
-   "id": "q2_",
-   "type": "weave",
-   "inputs": {
-    "a": {
-     "from": "s3"
-    },
-    "b": {
-     "from": "knob"
-    }
-   }
-  },
-  {
-   "id": "q2",
-   "type": "split_every",
-   "inputs": {
-    "list": {
-     "from": "q2_"
-    },
-    "size": 2
-   }
-  },
-  {
-   "id": "sa",
-   "type": "field_blend",
-   "inputs": {
-    "shapes": {
-     "from": "q1"
     },
     "blend": 10
    }
   },
   {
    "id": "sbb",
-   "type": "field_blend",
+   "type": "my:melt",
    "inputs": {
-    "shapes": {
-     "from": "q2"
+    "a": {
+     "from": "s3"
+    },
+    "b": {
+     "from": "knob"
     },
     "blend": 0
    }
   },
   {
-   "id": "q3_",
-   "type": "weave",
+   "id": "sd",
+   "type": "my:melt",
+   "label": "Shoe before cutting",
    "inputs": {
     "a": {
      "from": "sa"
     },
     "b": {
      "from": "sbb"
-    }
-   }
-  },
-  {
-   "id": "q3",
-   "type": "split_every",
-   "inputs": {
-    "list": {
-     "from": "q3_"
-    },
-    "size": 2
-   }
-  },
-  {
-   "id": "sd",
-   "type": "field_blend",
-   "label": "Shoe before cutting",
-   "inputs": {
-    "shapes": {
-     "from": "q3"
     },
     "blend": 22
    }
@@ -2723,28 +1853,19 @@
    }
   },
   {
-   "id": "flap",
-   "type": "plane",
+   "id": "fla",
+   "type": "my:soft_bar",
    "inputs": {
-    "origin": {
+    "at": {
      "from": "g00"
     },
-    "normal": [
+    "direction": [
      0,
      0,
      1
-    ]
-   }
-  },
-  {
-   "id": "fla",
-   "type": "field_cylinder",
-   "inputs": {
-    "plane": {
-     "from": "flap"
-    },
+    ],
     "radius": 96,
-    "height": 16
+    "length": 16
    }
   },
   {
@@ -2758,28 +1879,19 @@
    }
   },
   {
-   "id": "s4p",
-   "type": "plane",
+   "id": "s4",
+   "type": "my:soft_bar",
    "inputs": {
-    "origin": {
+    "at": {
      "from": "g"
     },
-    "normal": {
+    "direction": {
      "from": "ndt"
-    }
-   }
-  },
-  {
-   "id": "s4",
-   "type": "field_cylinder",
-   "inputs": {
-    "plane": {
-     "from": "s4p"
     },
     "radius": {
      "from": "st"
     },
-    "height": {
+    "length": {
      "from": "g1"
     }
    }
@@ -2797,92 +1909,44 @@
    }
   },
   {
-   "id": "h4p",
-   "type": "plane",
+   "id": "h4",
+   "type": "my:round_bar",
    "inputs": {
-    "origin": {
+    "at": {
      "from": "te"
     },
-    "normal": {
+    "direction": {
      "from": "ndt"
-    }
-   }
-  },
-  {
-   "id": "h4",
-   "type": "cylinder",
-   "inputs": {
-    "plane": {
-     "from": "h4p"
     },
     "radius": {
      "from": "ht"
     },
-    "height": 400,
-    "sides": 32
+    "length": 400
    }
   },
   {
-   "id": "u1_",
-   "type": "weave",
+   "id": "u1f",
+   "type": "my:melt",
    "inputs": {
     "a": {
      "from": "s4"
     },
     "b": {
      "from": "gb"
-    }
-   }
-  },
-  {
-   "id": "u1",
-   "type": "split_every",
-   "inputs": {
-    "list": {
-     "from": "u1_"
-    },
-    "size": 2
-   }
-  },
-  {
-   "id": "u1f",
-   "type": "field_blend",
-   "inputs": {
-    "shapes": {
-     "from": "u1"
     },
     "blend": 0
    }
   },
   {
-   "id": "u2_",
-   "type": "weave",
+   "id": "fo",
+   "type": "my:melt",
+   "label": "Foot before drilling",
    "inputs": {
     "a": {
      "from": "u1f"
     },
     "b": {
      "from": "fla"
-    }
-   }
-  },
-  {
-   "id": "u2",
-   "type": "split_every",
-   "inputs": {
-    "list": {
-     "from": "u2_"
-    },
-    "size": 2
-   }
-  },
-  {
-   "id": "fo",
-   "type": "field_blend",
-   "label": "Foot before drilling",
-   "inputs": {
-    "shapes": {
-     "from": "u2"
     },
     "blend": 30
    }
@@ -2977,29 +2041,19 @@
    }
   },
   {
-   "id": "anp",
-   "type": "plane",
+   "id": "an",
+   "type": "my:round_bar",
    "inputs": {
-    "origin": {
+    "at": {
      "from": "ah"
     },
-    "normal": [
+    "direction": [
      0,
      0,
      1
-    ]
-   }
-  },
-  {
-   "id": "an",
-   "type": "cylinder",
-   "inputs": {
-    "plane": {
-     "from": "anp"
-    },
+    ],
     "radius": 4.5,
-    "height": 38,
-    "sides": 32
+    "length": 38
    }
   },
   {
@@ -3016,29 +2070,19 @@
    }
   },
   {
-   "id": "an2p",
-   "type": "plane",
+   "id": "an2",
+   "type": "my:round_bar",
    "inputs": {
-    "origin": {
+    "at": {
      "from": "ah2"
     },
-    "normal": [
+    "direction": [
      0,
      0,
      1
-    ]
-   }
-  },
-  {
-   "id": "an2",
-   "type": "cylinder",
-   "inputs": {
-    "plane": {
-     "from": "an2p"
-    },
+    ],
     "radius": 11,
-    "height": 60,
-    "sides": 32
+    "length": 60
    }
   },
   {
@@ -3101,146 +2145,62 @@
    }
   },
   {
-   "id": "p1a",
-   "type": "amplitude",
+   "id": "p1",
+   "type": "my:bolt_spot",
    "inputs": {
-    "vector": {
-     "from": "bqu"
-    },
-    "length": {
-     "from": "sb"
-    }
-   }
-  },
-  {
-   "id": "p1o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
+    "at": {
      "from": "m1"
     },
-    "by": {
-     "from": "p1a"
-    }
-   }
-  },
-  {
-   "id": "p1",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "p1o"
-    },
-    "normal": {
+    "direction": {
      "from": "bqu"
-    }
-   }
-  },
-  {
-   "id": "p2a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "tqu"
     },
-    "length": {
-     "from": "st"
-    }
-   }
-  },
-  {
-   "id": "p2o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "m2"
-    },
-    "by": {
-     "from": "p2a"
+    "distance": {
+     "from": "sb"
     }
    }
   },
   {
    "id": "p2",
-   "type": "plane",
+   "type": "my:bolt_spot",
    "inputs": {
-    "origin": {
-     "from": "p2o"
+    "at": {
+     "from": "m2"
     },
-    "normal": {
-     "from": "tqu"
-    }
-   }
-  },
-  {
-   "id": "p3a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
-     "from": "bqu"
-    },
-    "length": {
-     "from": "sb"
-    }
-   }
-  },
-  {
-   "id": "p3o",
-   "type": "move",
-   "inputs": {
-    "geometry": {
-     "from": "m3"
-    },
-    "by": {
-     "from": "p3a"
-    }
-   }
-  },
-  {
-   "id": "p3",
-   "type": "plane",
-   "inputs": {
-    "origin": {
-     "from": "p3o"
-    },
-    "normal": {
-     "from": "bqu"
-    }
-   }
-  },
-  {
-   "id": "p4a",
-   "type": "amplitude",
-   "inputs": {
-    "vector": {
+    "direction": {
      "from": "tqu"
     },
-    "length": {
+    "distance": {
      "from": "st"
     }
    }
   },
   {
-   "id": "p4o",
-   "type": "move",
+   "id": "p3",
+   "type": "my:bolt_spot",
    "inputs": {
-    "geometry": {
-     "from": "m4"
+    "at": {
+     "from": "m3"
     },
-    "by": {
-     "from": "p4a"
+    "direction": {
+     "from": "bqu"
+    },
+    "distance": {
+     "from": "sb"
     }
    }
   },
   {
    "id": "p4",
-   "type": "plane",
+   "type": "my:bolt_spot",
    "inputs": {
-    "origin": {
-     "from": "p4o"
+    "at": {
+     "from": "m4"
     },
-    "normal": {
+    "direction": {
      "from": "tqu"
+    },
+    "distance": {
+     "from": "st"
     }
    }
   },
@@ -3818,6 +2778,986 @@
    }
   }
  ],
+ "groups": [
+  {
+   "title": "Settings",
+   "color": "#7a8b99",
+   "nodes": [
+    "high",
+    "wave",
+    "deep",
+    "fork",
+    "lean",
+    "dia",
+    "ply",
+    "fine"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Roof of plywood ribs",
+   "color": "#c9a227",
+   "nodes": [
+    "r",
+    "dz",
+    "pl",
+    "pt0",
+    "rings",
+    "body",
+    "waf"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Crossings that are carried",
+   "color": "#4f8fba",
+   "nodes": [
+    "cx",
+    "cy",
+    "c0",
+    "up",
+    "upv",
+    "nn",
+    "upp",
+    "c",
+    "c_z",
+    "sx",
+    "sy"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Lines of the branches",
+   "color": "#3f9f7f",
+   "nodes": [
+    "fx",
+    "fz",
+    "f",
+    "gx",
+    "gy",
+    "g",
+    "fl",
+    "bd",
+    "td",
+    "b0",
+    "e0",
+    "e1",
+    "em",
+    "mid",
+    "gm",
+    "g0",
+    "g1",
+    "b1",
+    "b1h",
+    "ndb",
+    "ndt",
+    "bs",
+    "be",
+    "ts",
+    "te",
+    "bl",
+    "tl",
+    "bq",
+    "bqu",
+    "tq",
+    "tqu",
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Branches, legs and their holes",
+   "color": "#9a6a3f",
+   "nodes": [
+    "rb",
+    "rt",
+    "hb",
+    "ht",
+    "sb",
+    "st",
+    "branch",
+    "legs",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "d1",
+    "d2",
+    "d3",
+    "d4"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Printed forks",
+   "color": "#ff6b35",
+   "nodes": [
+    "s1",
+    "s2",
+    "core",
+    "s1r",
+    "fa",
+    "fab_",
+    "fab",
+    "fd",
+    "forkb",
+    "forks"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Printed shoes",
+   "color": "#e0843a",
+   "nodes": [
+    "ax",
+    "ay",
+    "nsx",
+    "nsy",
+    "nx",
+    "ny",
+    "wide",
+    "cxs",
+    "slot",
+    "ck",
+    "ckz",
+    "rc0s",
+    "rc1s",
+    "rc2s",
+    "rc3s",
+    "sag",
+    "skz",
+    "kxp",
+    "kx",
+    "kyp",
+    "ky",
+    "lxp",
+    "lx",
+    "lyp",
+    "ly",
+    "sklz",
+    "skl",
+    "s3",
+    "knob",
+    "j0",
+    "j1",
+    "j2",
+    "j3",
+    "sa",
+    "sbb",
+    "sd",
+    "q8",
+    "q9",
+    "q10_",
+    "q10",
+    "shoeb",
+    "shoes"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Printed feet",
+   "color": "#c0693c",
+   "nodes": [
+    "g00",
+    "fla",
+    "s4",
+    "gb",
+    "u1f",
+    "fo",
+    "ak",
+    "aa",
+    "agx",
+    "agy",
+    "ahx",
+    "ahy",
+    "ah",
+    "an",
+    "ah2",
+    "an2",
+    "gd",
+    "below",
+    "footb",
+    "feet"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Bolts",
+   "color": "#8d9499",
+   "nodes": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "g5",
+    "g6",
+    "bo1",
+    "bo2"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Four times round",
+   "color": "#6b7fc2",
+   "nodes": [
+    "mid0",
+    "forks4",
+    "shoes4",
+    "feet4",
+    "branch4",
+    "legs4",
+    "bolts4"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "What goes into the model",
+   "color": "#888888",
+   "nodes": [
+    "deck",
+    "m0",
+    "st0",
+    "o1",
+    "o2",
+    "o3",
+    "o4",
+    "o5",
+    "o6",
+    "o7",
+    "o8",
+    "o9"
+   ],
+   "collapsed": true
+  },
+  {
+   "title": "Drawings, lists and files",
+   "color": "#5a5a6e",
+   "nodes": [
+    "h_r",
+    "h_l",
+    "h_b",
+    "h_f",
+    "h_s",
+    "h_o",
+    "h_n",
+    "t_top",
+    "hd",
+    "draw",
+    "set",
+    "save"
+   ],
+   "collapsed": true
+  }
+ ],
+ "blocks": {
+  "my:along": {
+   "name": "Point along",
+   "doc": "Goes a distance from a point in a direction.",
+   "inputs": [
+    {
+     "name": "at",
+     "label": "Start",
+     "type": "point",
+     "required": true
+    },
+    {
+     "name": "direction",
+     "label": "Direction",
+     "type": "vector",
+     "required": true
+    },
+    {
+     "name": "distance",
+     "label": "Distance",
+     "type": "number",
+     "default": 0
+    }
+   ],
+   "outputs": [
+    {
+     "name": "point",
+     "label": "Point",
+     "type": "point",
+     "from": "m"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "v",
+     "type": "amplitude",
+     "inputs": {
+      "vector": {
+       "from": "in:direction"
+      },
+      "length": {
+       "from": "in:distance"
+      }
+     }
+    },
+    {
+     "id": "m",
+     "type": "move",
+     "inputs": {
+      "geometry": {
+       "from": "in:at"
+      },
+      "by": {
+       "from": "v"
+      }
+     }
+    }
+   ]
+  },
+  "my:round_bar": {
+   "name": "Round bar",
+   "doc": "A round bar from a point in a direction.",
+   "inputs": [
+    {
+     "name": "at",
+     "label": "Start",
+     "type": "point",
+     "required": true
+    },
+    {
+     "name": "direction",
+     "label": "Direction",
+     "type": "vector",
+     "required": true
+    },
+    {
+     "name": "radius",
+     "label": "Radius",
+     "type": "number",
+     "default": 10
+    },
+    {
+     "name": "length",
+     "label": "Length",
+     "type": "number",
+     "default": 100
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mesh",
+     "label": "Bar",
+     "type": "mesh",
+     "from": "c"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "p",
+     "type": "plane",
+     "inputs": {
+      "origin": {
+       "from": "in:at"
+      },
+      "normal": {
+       "from": "in:direction"
+      }
+     }
+    },
+    {
+     "id": "c",
+     "type": "cylinder",
+     "inputs": {
+      "plane": {
+       "from": "p"
+      },
+      "radius": {
+       "from": "in:radius"
+      },
+      "height": {
+       "from": "in:length"
+      },
+      "sides": 32
+     }
+    }
+   ]
+  },
+  "my:pin": {
+   "name": "Pin through",
+   "doc": "A thin round bar that sticks out equally on both sides of a point, to drill a hole with.",
+   "inputs": [
+    {
+     "name": "at",
+     "label": "Start",
+     "type": "point",
+     "required": true
+    },
+    {
+     "name": "direction",
+     "label": "Direction",
+     "type": "vector",
+     "required": true
+    },
+    {
+     "name": "radius",
+     "label": "Radius",
+     "type": "number",
+     "default": 4.5
+    },
+    {
+     "name": "start",
+     "label": "Starts at",
+     "type": "number",
+     "default": -80
+    },
+    {
+     "name": "length",
+     "label": "Length",
+     "type": "number",
+     "default": 160
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mesh",
+     "label": "Pin",
+     "type": "mesh",
+     "from": "c"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "o",
+     "type": "my:along",
+     "inputs": {
+      "at": {
+       "from": "in:at"
+      },
+      "direction": {
+       "from": "in:direction"
+      },
+      "distance": {
+       "from": "in:start"
+      }
+     }
+    },
+    {
+     "id": "c",
+     "type": "my:round_bar",
+     "inputs": {
+      "at": {
+       "from": "o"
+      },
+      "direction": {
+       "from": "in:direction"
+      },
+      "radius": {
+       "from": "in:radius"
+      },
+      "length": {
+       "from": "in:length"
+      }
+     }
+    }
+   ]
+  },
+  "my:soft_bar": {
+   "name": "Bar to blend",
+   "doc": "A round bar that can melt into other shapes.",
+   "inputs": [
+    {
+     "name": "at",
+     "label": "Start",
+     "type": "point",
+     "required": true
+    },
+    {
+     "name": "direction",
+     "label": "Direction",
+     "type": "vector",
+     "required": true
+    },
+    {
+     "name": "radius",
+     "label": "Radius",
+     "type": "number",
+     "default": 10
+    },
+    {
+     "name": "length",
+     "label": "Length",
+     "type": "number",
+     "default": 100
+    }
+   ],
+   "outputs": [
+    {
+     "name": "field",
+     "label": "Bar",
+     "type": "field",
+     "from": "c"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "p",
+     "type": "plane",
+     "inputs": {
+      "origin": {
+       "from": "in:at"
+      },
+      "normal": {
+       "from": "in:direction"
+      }
+     }
+    },
+    {
+     "id": "c",
+     "type": "field_cylinder",
+     "inputs": {
+      "plane": {
+       "from": "p"
+      },
+      "radius": {
+       "from": "in:radius"
+      },
+      "height": {
+       "from": "in:length"
+      }
+     }
+    }
+   ]
+  },
+  "my:bolt_spot": {
+   "name": "Place of a bolt",
+   "doc": "A plane beside a point, square to the direction, where a bolt goes in.",
+   "inputs": [
+    {
+     "name": "at",
+     "label": "Start",
+     "type": "point",
+     "required": true
+    },
+    {
+     "name": "direction",
+     "label": "Direction",
+     "type": "vector",
+     "required": true
+    },
+    {
+     "name": "distance",
+     "label": "Distance",
+     "type": "number",
+     "default": 0
+    }
+   ],
+   "outputs": [
+    {
+     "name": "plane",
+     "label": "Plane",
+     "type": "plane",
+     "from": "p"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "o",
+     "type": "my:along",
+     "inputs": {
+      "at": {
+       "from": "in:at"
+      },
+      "direction": {
+       "from": "in:direction"
+      },
+      "distance": {
+       "from": "in:distance"
+      }
+     }
+    },
+    {
+     "id": "p",
+     "type": "plane",
+     "inputs": {
+      "origin": {
+       "from": "o"
+      },
+      "normal": {
+       "from": "in:direction"
+      }
+     }
+    }
+   ]
+  },
+  "my:melt": {
+   "name": "Melt together",
+   "doc": "Blends shape 1 of both lists, shape 2 of both lists, and so on.",
+   "inputs": [
+    {
+     "name": "a",
+     "label": "First shapes",
+     "type": "field",
+     "required": true,
+     "access": "list"
+    },
+    {
+     "name": "b",
+     "label": "Second shapes",
+     "type": "field",
+     "required": true,
+     "access": "list"
+    },
+    {
+     "name": "blend",
+     "label": "Fillet",
+     "type": "number",
+     "default": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "field",
+     "label": "Shapes",
+     "type": "field",
+     "access": "list",
+     "from": "f"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "w",
+     "type": "weave",
+     "inputs": {
+      "a": {
+       "from": "in:a"
+      },
+      "b": {
+       "from": "in:b"
+      }
+     }
+    },
+    {
+     "id": "s",
+     "type": "split_every",
+     "inputs": {
+      "list": {
+       "from": "w"
+      },
+      "size": 2
+     }
+    },
+    {
+     "id": "f",
+     "type": "field_blend",
+     "inputs": {
+      "shapes": {
+       "from": "s"
+      },
+      "blend": {
+       "from": "in:blend"
+      }
+     }
+    }
+   ]
+  },
+  "my:sag": {
+   "name": "Sag beside a crossing",
+   "doc": "How far the roof hangs below a flat shoe, a little beside the crossing.",
+   "inputs": [
+    {
+     "name": "x",
+     "label": "X",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "y",
+     "label": "Y",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "z",
+     "label": "Height",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "dx",
+     "label": "Aside in X",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "dy",
+     "label": "Aside in Y",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "sx",
+     "label": "Slope in X",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "sy",
+     "label": "Slope in Y",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "roof",
+     "label": "Roof",
+     "type": "mesh",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "name": "sag",
+     "label": "Sag",
+     "type": "number",
+     "from": "s"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "px",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + a",
+      "x": {
+       "from": "in:x"
+      },
+      "a": {
+       "from": "in:dx"
+      }
+     }
+    },
+    {
+     "id": "py",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + a",
+      "x": {
+       "from": "in:y"
+      },
+      "a": {
+       "from": "in:dy"
+      }
+     }
+    },
+    {
+     "id": "p",
+     "type": "point",
+     "inputs": {
+      "x": {
+       "from": "px"
+      },
+      "y": {
+       "from": "py"
+      },
+      "z": 0
+     }
+    },
+    {
+     "id": "d",
+     "type": "drop_onto",
+     "inputs": {
+      "geometry": {
+       "from": "p"
+      },
+      "onto": {
+       "from": "in:roof"
+      },
+      "direction": [
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    {
+     "id": "q",
+     "type": "point_parts",
+     "inputs": {
+      "point": {
+       "from": "d.geometry"
+      }
+     }
+    },
+    {
+     "id": "s",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + c * a + d * b - z",
+      "x": {
+       "from": "in:z"
+      },
+      "a": {
+       "from": "in:sx"
+      },
+      "b": {
+       "from": "in:sy"
+      },
+      "c": {
+       "from": "in:dx"
+      },
+      "d": {
+       "from": "in:dy"
+      },
+      "z": {
+       "from": "q.z"
+      }
+     }
+    }
+   ]
+  },
+  "my:screw_hole": {
+   "name": "Screw hole beside a crossing",
+   "doc": "A thin pin through the shoe and the rib, following the slope of the roof.",
+   "inputs": [
+    {
+     "name": "x",
+     "label": "X",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "y",
+     "label": "Y",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "z",
+     "label": "Height",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "dx",
+     "label": "Aside in X",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "dy",
+     "label": "Aside in Y",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "sx",
+     "label": "Slope in X",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "sy",
+     "label": "Slope in Y",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "name": "direction",
+     "label": "Direction",
+     "type": "vector",
+     "default": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mesh",
+     "label": "Pin",
+     "type": "mesh",
+     "from": "j"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "pz",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + 34 + a * c + b * d",
+      "x": {
+       "from": "in:z"
+      },
+      "a": {
+       "from": "in:sx"
+      },
+      "b": {
+       "from": "in:sy"
+      },
+      "c": {
+       "from": "in:dx"
+      },
+      "d": {
+       "from": "in:dy"
+      }
+     }
+    },
+    {
+     "id": "px",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + a",
+      "x": {
+       "from": "in:x"
+      },
+      "a": {
+       "from": "in:dx"
+      }
+     }
+    },
+    {
+     "id": "py",
+     "type": "formula",
+     "inputs": {
+      "formula": "x + a",
+      "x": {
+       "from": "in:y"
+      },
+      "a": {
+       "from": "in:dy"
+      }
+     }
+    },
+    {
+     "id": "p",
+     "type": "point",
+     "inputs": {
+      "x": {
+       "from": "px"
+      },
+      "y": {
+       "from": "py"
+      },
+      "z": {
+       "from": "pz"
+      }
+     }
+    },
+    {
+     "id": "j",
+     "type": "my:pin",
+     "inputs": {
+      "at": {
+       "from": "p"
+      },
+      "direction": {
+       "from": "in:direction"
+      },
+      "radius": 2.75,
+      "start": -40,
+      "length": 80
+     }
+    }
+   ]
+  }
+ },
  "states": [
   {
    "name": "Calm roof",

@@ -105,6 +105,25 @@ class ScriptStressTest < Minitest::Test
              'Mesh.new([1, 2, 3], [[0, 1, 2]])', 'Curve.allocate', 'Mesh.allocate', 'V3.allocate', 'Frame.new', 'true', 'method(:puts)', '$stdout', 'Float::NAN', '"5"', '" 7.5 "', '"[1, 2, 3]"', '[1, 2]', '[1, 2, 3, 4]', '[[1, 2, 3], [4, 5]]'].freeze
 
   # Every kind of result on every kind of output.
+  def test_correcting_or_removing_incomplete_meshes_recovers_without_restarting
+    ['out = Mesh.allocate', 'out = Mesh.new(nil, nil)'].each do |code|
+      ev = Evaluator.new
+      graph = Graph.load('nodes' => [{ id: 'other', type: 'box' }])
+      spec = { 'name' => 'Odd one', 'code' => code, 'inputs' => [], 'outputs' => [{ 'name' => 'out', 'type' => 'mesh' }] }
+      id = Script.write(graph, spec)
+      Script.allow(code)
+      assert_equal 6, ev.run(graph).values.fetch('other').fetch(:mesh).faces.size
+      fixed = 'out = 42'
+      Script.write(graph, spec.merge('id' => id, 'code' => fixed, 'outputs' => [{ 'name' => 'out', 'type' => 'number' }]))
+      Script.allow(fixed)
+      assert_equal 42, ev.run(graph).values.fetch(id).fetch(:out)
+      Script.write(graph, spec.merge('id' => id))
+      ev.run(graph)
+      cleaned = graph.edit([{ 'op' => 'remove', 'id' => id }])
+      2.times { assert_equal 6, ev.run(cleaned).values.fetch('other').fetch(:mesh).faces.size }
+    end
+  end
+
   def test_whatever_a_script_gives_back
     crashes = []
     Registry::TYPES.each do |type|

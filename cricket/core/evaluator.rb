@@ -38,6 +38,7 @@ module Cricket
   #   * a grid with a list pairs row i with item i.
   class Evaluator
     MAX_ITEMS = 400_000
+    CACHE_WEIGHT = 1_000_000 # approximate points, faces and list items in older results
 
     LONGEST = 60 # seconds for one node
     class TooLong < Exception; end # rubocop:disable Lint/InheritException -- a rescue in a node must not catch it
@@ -55,7 +56,8 @@ module Cricket
     OLDER = 'Holds an older result: what comes into it has changed since. Turn On off to bring it up to date'
     DOUBT = 'After Undo the model may show an older result here. Turn On off to be sure'
 
-    def initialize(budget: 40.0)
+    def initialize(budget: 40.0, cache_weight: CACHE_WEIGHT)
+      @weight_limit = cache_weight
       @budget = budget
       @cache = {}
       @kept = {}
@@ -171,8 +173,7 @@ module Cricket
       else
         (order - waiting).each { |id| solve.(id, links[id], nil) }
       end
-      most = [600, order.size * 3].max
-      @cache.shift while @cache.size > most
+      trim_cache(keys, order.size)
       parts = only ? [] : collect_parts(graph, values, order)
       parts, thinned = Draft.thin(parts) if @draft
       Result.new(values: values, errors: errors, warnings: warnings.compact, times: times,
@@ -206,6 +207,55 @@ module Cricket
     end
 
     private
+
+    # Keep the working set even if a single design exceeds the history budget.
+    # Hits move to the end, so the most recent alternatives get first choice.
+    def trim_cache(keys, count)
+      current = keys.each_value.to_h { |key| [key, true] }
+      return if @cache.size == current.size && current.each_key.all? { |key| @cache.key?(key) }
+
+      remaining = @weight_limit
+      slots = [600, count * 3].max - current.size
+      @cache.keys.reverse_each do |key|
+        next if current.key?(key)
+
+        weight = slots.positive? && remaining.positive? && history_weight(@cache[key])
+        if weight && weight <= remaining
+          remaining -= weight
+          slots -= 1
+        else
+          @cache.delete(key)
+        end
+      end
+    end
+
+    # A script can return an incomplete shape. Discard just that cache entry
+    # if it cannot be measured, so subsequent edits can still be evaluated.
+    def history_weight(entry)
+      weight = entry[2] ||= retained_weight(entry.first)
+      weight if weight.is_a?(Integer) && weight.positive?
+    rescue StandardError, SystemStackError
+      nil
+    end
+
+    def retained_weight(value, shared = {}.compare_by_identity)
+      # Placed copies reuse a shape. Visit shared lists only once per cache entry.
+      if value.is_a?(Array) || value.is_a?(Hash)
+        return 1 if shared.key?(value)
+
+        shared[value] = true
+      end
+      case value
+      when Mesh then 1 + value.verts.size + value.faces.size
+      when Curve then 1 + value.points.size
+      when Surface then 1 + value.rows.sum(&:size)
+      when Instance then 1 + retained_weight(value.shape, shared)
+      when Array then 1 + value.sum { |v| retained_weight(v, shared) }
+      when Hash then 1 + value.each_value.sum { |v| retained_weight(v, shared) }
+      when String then 1 + value.bytesize / 16
+      else 1
+      end
+    end
 
     def now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
@@ -318,7 +368,7 @@ module Cricket
       v = given(node, node.spec.inputs[port.to_sym], values, graph)
       case node.type
       when 'switch' then [v, [v ? 'yes' : 'no']] if [true, false].include?(v)
-      when 'pick' then [v, v.negative? ? [] : [%w[a b c d e f][v]].compact] if v.is_a?(Integer)
+      when 'pick' then [v, v.between?(0, 5) ? [%w[a b c d e f][v]] : []] if v.is_a?(Integer)
       else [Passing.on?(v), ['value']]
       end
     rescue StandardError # told when the node itself runs

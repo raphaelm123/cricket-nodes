@@ -2,6 +2,11 @@
 
 Newest first. The node names are the ones you see on the canvas; [docs/NODES.md](docs/NODES.md) describes them all.
 
+## Next version
+- **Five large examples are easier to read.** Football stadium (471 nodes, now 298), Branching canopy (289, now 188), Sun shelter (252, now 200),
+  Platform stair (161, now 143) and Timber canopy (126, now 92). Steps that were written out several times are now nodes of their own, and the nodes sit
+  in collapsed groups with a name. The models, parts lists and drawings are exactly the same as before.
+
 ## 0.9.8
 - **Sliders keep moving.** SketchUp stands still while it works, and the slider with it. A recipe that takes longer than 0.1 s now waits until you let
   go, on the canvas and in Entity Info, and is then worked out once. Before, Entity Info worked out every step in between. In Entity Info the whole

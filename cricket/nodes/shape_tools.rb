@@ -51,7 +51,7 @@ module Cricket
        doc: 'Finds parts that run into each other, or that lie inside one another. Parts that only touch, or overlap by less than about 0.02 mm, do not count unless you ask for them. ' \
             'Open meshes and surfaces count where they go through something.' do
     input :a, :geometry, access: :list, label: 'Parts', doc: 'Solids, meshes, surfaces or copies. Round ones are made of flat strips, so a peg overlaps a hole of its own size a little unless their strips line up'
-    input :b, :geometry, access: :list, default: [], label: 'Other parts', doc: 'Leave out to compare the parts with each other. Else each part is only compared with these'
+    input :b, :geometry, access: :list, default: [], label: 'Other parts', doc: 'Leave empty to compare each pair once within Parts. With two lists, matching entries across lists also count'
     input :touching, :bool, default: false, label: 'Touching counts', doc: 'Also find parts that only touch'
     input :gap, :number, default: 0, min: 0, label: 'Closer than', doc: 'Also find parts closer together than this, in mm. 0 = off'
     output :pairs, :int, access: :grid, doc: 'The numbers of each two parts found, counted from 0'

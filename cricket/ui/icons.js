@@ -21,6 +21,28 @@
     grid: 'M3 4h18v16H3zM9 4v16M15 4v16M3 9.300h18M3 14.700h18'
   };
   const I = {
+    component_info: '@cube|o 17 16 5;M17 15v4M17 13v1',
+    validate: 'r 3 3 18 18 2|M6 12l4 4 8-9',
+    dictionary: 'M4 5h16M4 12h16M4 19h16|M9 3v18;#r 11 9 10 6',
+    weighted_random: 'M2 21h20|#r 4 14 3 6;#r 10 4 3 16;#r 16 9 3 11',
+    material_library: 'M3 9l9-5 9 5-9 5z|M3 13l9 5 9-5M3 17l9 5 9-5',
+    hardware_schedule: 'r 6 3 14 18|M9 8h8M9 12h8M9 16h8;M2 7l1 1 2-3',
+    module_solver: 'M2 18h20|r 2 7 8 8;r 10 7 8 8;#r 18 7 4 8',
+    stock_panels: 'r 2 3 20 18|M10 3v18M18 3v18M2 15h20',
+    edge_banding: 'r 4 5 16 14|M2 20V3h19',
+    keep_out: 'r 3 3 18 18|o 12 12 7;M7 17l10-10',
+    assembly_centre: '@cube|o 12 12 4;M12 5v14M5 12h14',
+    fit_plane: '. 6 9 13 14 16 7 9 18|M2 15l6-9h14l-6 9z',
+    oriented_box: 'o 12 12 6|M2 10l14-7 6 11-14 7z',
+    point_clusters: '. 5 6 10 7 7 10 16 14 19 17 15 18|o 7 8 6;o 17 16 5',
+    snap_geometry: 'M5 2v20M12 2v20M19 2v20M2 5h20M2 12h20M2 19h20|o 12 12 2;M4 4l7 7',
+    multi_offset: 'o 12 12 3|o 12 12 6;o 12 12 9',
+    planar_regions: 'M4 2v20M15 2v20M2 6h20M2 16h20|#r 4 6 11 10',
+    silhouette: '@cube|M12 3l8 5v9l-8 4-8-4V8z',
+    texture_mapping: 'r 3 3 18 18|M3 9h18M3 15h18M9 3v18M15 3v18',
+    build_mesh: '. 4 19 11 3 20 19|M4 19L11 3l9 16z',
+    mesh_topology: 'r 4 4 16 16|M4 4l16 16;. 4 4 20 4 20 20 4 20',
+    shell_solid: '@cube|M7 8l5-3 5 3-5 3z',
     // Controls
     slider: 'M2 12h20|o 14 12 3.500', slider_2d: 'r 3 3 18 18;M3 15h18M9 3v18|o 9 15 2.500', toggle: 'r 2 7 20 10 5|#o 17 12 3.500', button: 'r 3 6 18 12 3|#r 6 9 12 6 2',
     choice: 'r 2 6 20 12 2|M14 10.500l2.500 3 2.500-3M5 12h6', colour: '|M12 3c5 6 6 8 6 11a6 6 0 0 1-12 0c0-3 1-5 6-11z;#M6.500 13h11c0 9-11 9-11 0z', text: '|M5 5h14M12 5v14M9 19h6', curve_map: 'M4 3v17h17|M4 18C10 18 11 6 20 5;. 4 18 20 5 12 11',

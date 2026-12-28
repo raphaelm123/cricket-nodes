@@ -712,7 +712,7 @@ module Cricket
       MOST = 10_000
       PAIRS = 300_000
 
-      Part = Struct.new(:bodies, :box, :source)
+      Part = Struct.new(:bodies, :box)
       Hit = Struct.new(:a, :b, :kind, :point)
 
       # touching: parts that only touch count too. gap: so do parts closer together than this.
@@ -763,7 +763,7 @@ module Cricket
         hi = V3.new(boxes.map { |_, h| h.x }.max, boxes.map { |_, h| h.y }.max, boxes.map { |_, h| h.z }.max)
         raise CricketError, "Part #{index} has a point that is not a real place" unless lo.finite? && hi.finite?
 
-        Part.new(list.map { |kind, x| Body.new(kind, x) }, [lo, hi], geometry)
+        Part.new(list.map { |kind, x| Body.new(kind, x) }, [lo, hi])
       end
 
       def collect(g, xform, out)
@@ -801,7 +801,7 @@ module Cricket
             pair = if @b then side.zero? ? [i, r[3]] : [r[3], i]
                    else [i, r[3]].minmax
                    end
-            next if @b && @a[pair[0]].source.equal?(@b[pair[1]].source)
+            # Two input slots can share a cached mesh. The sweep already excludes self-pairs.
 
             out << pair
           end

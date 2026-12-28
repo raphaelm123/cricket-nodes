@@ -331,3 +331,20 @@ kbd { font: 11px var(--body); color: var(--ink3); }
 .padbox .says { display: block; text-align: center; font-size: 11px; color: var(--ink2); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .play { color: var(--ink3); display: inline-flex; padding: 3px; border-radius: 3px; } .play:hover { color: var(--accent); background: var(--field); } .play .icon:last-child, .playing .play .icon:first-child { display: none; } .playing .play .icon:last-child { display: block; color: var(--accent); }
 .fix { color: var(--accent); font-weight: 600; text-decoration: underline; }
+/* Recipe inspector */
+#recipe-inspector { width: min(520px, 94vw); height: min(620px, 90vh); margin: auto; padding: 14px; border: 1px solid var(--edge); border-radius: 9px; color: var(--ink2); background: var(--paper); }
+#recipe-inspector[open] { display: flex; flex-direction: column; gap: 8px; }
+#recipe-inspector::backdrop { background: #10191455; }
+#recipe-inspector input { flex: none; padding: 7px; color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: 5px; }
+#recipe-inspector .inspect-bar, #recipe-inspector .inspect-tabs, .inspect-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#recipe-inspector .inspect-tabs { justify-content: flex-start; flex-wrap: wrap; }
+#recipe-inspector [aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+#recipe-inspector strong { color: var(--ink); }
+#recipe-inspector :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.inspect-list { overflow: auto; flex: 1; min-height: 60px; border-block: 1px solid var(--line); }
+.inspect-row { width: 100%; padding: 8px; text-align: left; color: var(--ink2); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.inspect-row:hover { background: var(--field); }
+.inspect-row b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.inspect-row small { display: block; font-size: inherit; }
+.inspect-row .err { color: var(--err); }
+.inspect-row .warn { color: var(--warn); }

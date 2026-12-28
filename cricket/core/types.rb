@@ -193,11 +193,12 @@ module Cricket
   # soften: edges whose faces meet at less than this angle are hidden (0 = keep all).
   # color: nil, "#rrggbb", or the name of a material in the model.
   class Mesh
-    attr_reader :verts, :faces, :holes, :soften, :color, :making
+    attr_reader :verts, :faces, :holes, :soften, :color, :making, :mapping
 
     # making: what a machine has to know besides the shape: SheetMetal::Folds or Btlx::Work. It moves along with the
     # mesh, up to the files that Export saves.
-    def initialize(verts, faces, holes: nil, soften: 0, color: nil, making: nil)
+    def initialize(verts, faces, holes: nil, soften: 0, color: nil, making: nil, mapping: nil)
+      @mapping = mapping
       @verts = verts
       @faces = faces
       @holes = holes || {}
@@ -208,13 +209,13 @@ module Cricket
 
     def folds = (@making if @making.respond_to?(:seen))
 
-    def with(color: @color, soften: @soften, making: @making) = Mesh.new(@verts, @faces, holes: @holes, soften: soften, color: color, making: making)
+    def with(color: @color, soften: @soften, making: @making, mapping: @mapping) = Mesh.new(@verts, @faces, holes: @holes, soften: soften, color: color, making: making, mapping: mapping)
 
     def transform(xf)
       flip = xf.determinant.negative?
       faces = flip ? @faces.map(&:reverse) : @faces
       holes = flip ? @holes.transform_values { |ls| ls.map(&:reverse) } : @holes
-      Mesh.new(@verts.map { |p| xf.point(p) }, faces, holes: holes, soften: @soften, color: @color, making: @making&.transform(xf))
+      Mesh.new(@verts.map { |p| xf.point(p) }, faces, holes: holes, soften: @soften, color: @color, making: @making&.transform(xf), mapping: @mapping&.map { |p| xf.point(p) })
     end
 
     def inspect = "Mesh, #{@faces.size} faces, #{@verts.size} points"
@@ -223,17 +224,18 @@ module Cricket
   # Many placements of one shape become many copies of ONE SketchUp component.
   # `shape` is an Array of Mesh / Curve. Share the same Array object between copies.
   class Instance
-    attr_reader :shape, :xform, :color, :name
+    attr_reader :shape, :xform, :color, :name, :details
 
-    def initialize(shape, xform = Xform.identity, color: nil, name: nil)
+    def initialize(shape, xform = Xform.identity, color: nil, name: nil, details: nil)
+      @details = details
       @shape = shape
       @xform = xform
       @color = color
       @name = name
     end
 
-    def with(color: @color, name: @name) = Instance.new(@shape, @xform, color: color, name: name)
-    def transform(xf) = Instance.new(@shape, xf * @xform, color: @color, name: @name)
+    def with(color: @color, name: @name, details: @details) = Instance.new(@shape, @xform, color: color, name: name, details: details)
+    def transform(xf) = Instance.new(@shape, xf * @xform, color: @color, name: @name, details: @details)
     def inspect = "Copy#{" of #{@name}" if @name} at #{@xform.o.inspect}"
   end
 

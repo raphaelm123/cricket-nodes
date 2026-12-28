@@ -236,7 +236,8 @@ module Cricket
       all = TableFile.rows(i[:data])
       ctx.warn('No file is chosen yet, so a small sample table is used') unless all
       ctx.warn(Coerce.text(i[:data]['note'])) if i[:data].is_a?(Hash) && i[:data]['note']
-      all = (all || TableFile::SAMPLE).drop(i[:skip])
+      all ||= TableFile::SAMPLE
+      all = i[:skip] >= all.size ? [] : all.drop(i[:skip])
       raise CricketError, "Skip rows is #{i[:skip]}, which leaves no rows" if all.empty?
 
       wide = all[0].size

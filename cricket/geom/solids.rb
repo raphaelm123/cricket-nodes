@@ -474,6 +474,8 @@ module Cricket
 
     # Many bars as one mesh.
     def struts(lines, radii, ends, sides, joints)
+      raise CricketError, 'Each strut needs two points' if lines.any? { |c| c.points.size < 2 }
+
       circle = unit_circle(sides)
       verts = []
       faces = []

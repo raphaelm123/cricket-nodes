@@ -11,6 +11,7 @@ class EveryNodeTest < Minitest::Test
 
   SOURCES = [
     { id: 'mesh', type: 'box', inputs: { width: 300, depth: 200, height: 400 } },
+    { id: 'chairs', type: 'place', inputs: { shape: '@mesh', planes: [[0, 0, 0]] } },
     { id: 'peg', type: 'cylinder', inputs: { radius: 40, height: 900 } },
     { id: 'curve', type: 'polyline', inputs: { points: [[0, 0, 0], [600, 0, 0], [600, 400, 0], [900, 500, 0]] } },
     { id: 'ring', type: 'rectangle', inputs: { width: 900, height: 600 } },

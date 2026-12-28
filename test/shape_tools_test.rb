@@ -221,8 +221,9 @@ class ShapeToolsTest < Minitest::Test
     assert_equal [[0, 2], [2, 3]], node('clash', a: list, touching: true)[:pairs]
     assert_equal [[0, 2], [0, 3], [1, 3], [2, 3]], node('clash', a: list, gap: 51)[:pairs]
     two = node('clash', a: list, b: [box(620, 0, 0), list[1]])
-    assert_equal [[4, 0]], two[:pairs] # a part does not clash with itself
-    assert_equal [true, false], two[:found_other]
+    # Separate inputs compare every pair, even when the evaluator reuses a mesh.
+    assert_equal [[1, 1], [4, 0]], two[:pairs]
+    assert_equal [true, true], two[:found_other]
     refused(/Part 1 is a curve/) { node('clash', a: [list[0], rect]) }
     refused { node('clash', a: []) }
     assert_empty node('clash', a: [list[0]])[:pairs]

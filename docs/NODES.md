@@ -1,27 +1,27 @@
 # Cricket nodes
 
-378 nodes. Made by `ruby tools/node_docs.rb`; do not edit by hand.
+400 nodes. Made by `ruby tools/node_docs.rb`; do not edit by hand.
 How recipes and lists work is in [RECIPES.md](RECIPES.md).
 
 - [Controls](#controls): `button` `choice` `colour` `curve_map` `drawn_curves` `drawn_faces` `drawn_points` `model_geometry` `note` `profile` `slider` `slider_2d` `table_file` `tagged_geometry` `text` `toggle`
 - [Maths](#maths): `add` `blend_numbers` `compare` `divide` `ease` `fibonacci` `formula` `function` `logic` `mass_addition` `min_max` `multiply` `noise` `normalise` `number_wave` `power` `random` `range` `ready_formula` `ready_numbers` `remainder` `remap` `ripples` `round_to` `script` `series` `spread` `subtract` `sum` `switch` `trig`
-- [Lists](#lists): `clean_list` `compare_lists` `cross` `cull_pattern` `data_gate` `dispatch` `every_nth` `filter` `first_last` `flatten` `freeze` `grid_index` `group_by_key` `insert_item` `item` `join_text` `length` `list_index` `loop` `match_lists` `merge` `pairs` `panel` `pick` `random_pick` `remove_item` `repeat` `replace_item` `replace_text` `reverse` `row` `shift` `shuffle` `sort_by` `split_every` `split_text` `stack_lists` `sublist` `table_column` `table_lookup` `text_to_number` `transpose` `unique` `weave` `wrap`
-- [Vectors](#vectors): `adjust_plane` `amplitude` `attractor` `between` `closest_point` `cross_product` `curve_attractor` `dot_product` `field_vortex` `grid_points` `hex_points` `inside_curve` `midpoint` `noise_vector` `plane` `plane_parts` `plane_through` `plane_xyz` `point` `point_parts` `polar_points` `random_points` `sphere_points` `unit_vector` `vector`
-- [Measure](#measure): `angle` `bend_radius` `bounding_box` `clash` `clearance` `closest_on_curve` `closest_on_shape` `curve_gap` `curve_info` `curve_pieces` `distance` `height_of` `line_hits` `meeting_lines` `mesh_info` `point_at_length` `quantity` `size_of` `slope_of` `text_with_numbers`
-- [Curves](#curves): `arc` `arc_3_points` `catenary` `chamfer_curve` `circle` `close_curve` `control_curve` `curve_intersections` `curve_through` `cut_curve` `divide_by_length` `divide_curve` `ellipse` `evaluate_curve` `explode_curve` `extend` `fillet_curve` `flow_line` `formula_curve` `frames_along` `join_curves` `line` `line_direction` `offset_curve` `outline_boolean` `phyllotaxis` `polygon` `polyline` `project_curve` `ready_curve` `rectangle` `resample` `reverse_curve` `spiral` `split_curve` `star` `start_point` `superellipse` `tangent_arcs` `tangent_lines` `torus_knot` `trim_curve` `tween_curves` `wave`
+- [Lists](#lists): `clean_list` `compare_lists` `cross` `cull_pattern` `data_gate` `dictionary` `dispatch` `every_nth` `filter` `first_last` `flatten` `freeze` `grid_index` `group_by_key` `insert_item` `item` `join_text` `length` `list_index` `loop` `match_lists` `merge` `pairs` `panel` `pick` `random_pick` `remove_item` `repeat` `replace_item` `replace_text` `reverse` `row` `shift` `shuffle` `sort_by` `split_every` `split_text` `stack_lists` `sublist` `table_column` `table_lookup` `text_to_number` `transpose` `unique` `weave` `weighted_random` `wrap`
+- [Vectors](#vectors): `adjust_plane` `amplitude` `attractor` `between` `closest_point` `cross_product` `curve_attractor` `dot_product` `field_vortex` `fit_plane` `grid_points` `hex_points` `inside_curve` `midpoint` `noise_vector` `plane` `plane_parts` `plane_through` `plane_xyz` `point` `point_clusters` `point_parts` `polar_points` `random_points` `sphere_points` `unit_vector` `vector`
+- [Measure](#measure): `angle` `bend_radius` `bounding_box` `clash` `clearance` `closest_on_curve` `closest_on_shape` `component_info` `curve_gap` `curve_info` `curve_pieces` `distance` `height_of` `line_hits` `meeting_lines` `mesh_info` `oriented_box` `point_at_length` `quantity` `silhouette` `size_of` `slope_of` `text_with_numbers`
+- [Curves](#curves): `arc` `arc_3_points` `catenary` `chamfer_curve` `circle` `close_curve` `control_curve` `curve_intersections` `curve_through` `cut_curve` `divide_by_length` `divide_curve` `ellipse` `evaluate_curve` `explode_curve` `extend` `fillet_curve` `flow_line` `formula_curve` `frames_along` `join_curves` `line` `line_direction` `multi_offset` `offset_curve` `outline_boolean` `phyllotaxis` `planar_regions` `polygon` `polyline` `project_curve` `ready_curve` `rectangle` `resample` `reverse_curve` `spiral` `split_curve` `star` `start_point` `superellipse` `tangent_arcs` `tangent_lines` `torus_knot` `trim_curve` `tween_curves` `wave`
 - [Surfaces](#surfaces): `contour` `divide_surface` `edge_surface` `evaluate_surface` `flat_face` `flatten_panels` `form_find` `frame_panels` `iso_curves` `loft_surface` `map_to_surface` `morph_to_surface` `network_surface` `offset_surface` `panels` `ready_surface` `scatter_on` `soap_film` `surface_from_function` `surface_from_points` `surface_patch` `surface_to_mesh`
-- [Solids](#solids): `beam` `beam_on_curve` `box` `box_between` `cone` `cut_solid` `cylinder` `drill` `extrude` `follow_me` `geodesic_sphere` `hull` `infill` `isosurface` `loft` `metaballs` `pipe` `polyhedron` `reshape_solid` `revolve` `round_edges` `slab` `solid_common` `solid_join` `solid_subtract` `sphere` `strut_network` `sweep` `sweep_two` `text_3d` `thicken` `torus`
-- [Meshes](#meshes): `delaunay` `dual_mesh` `join_meshes` `merge_flat_faces` `mesh_distance` `mesh_edges` `mesh_faces` `mesh_frame` `remesh` `repair_mesh` `simplify_mesh` `smooth_mesh` `split_mesh` `subdivide`
+- [Solids](#solids): `beam` `beam_on_curve` `box` `box_between` `cone` `cut_solid` `cylinder` `drill` `extrude` `follow_me` `geodesic_sphere` `hull` `infill` `isosurface` `loft` `metaballs` `pipe` `polyhedron` `reshape_solid` `revolve` `round_edges` `shell_solid` `slab` `solid_common` `solid_join` `solid_subtract` `sphere` `strut_network` `sweep` `sweep_two` `text_3d` `thicken` `torus`
+- [Meshes](#meshes): `build_mesh` `delaunay` `dual_mesh` `join_meshes` `merge_flat_faces` `mesh_distance` `mesh_edges` `mesh_faces` `mesh_frame` `mesh_topology` `remesh` `repair_mesh` `simplify_mesh` `smooth_mesh` `split_mesh` `subdivide`
 - [Fields](#fields): `field_ball` `field_bar` `field_blend` `field_box` `field_common` `field_cut` `field_cylinder` `field_fill` `field_formula` `field_lattice` `field_mesh` `field_morph` `field_offset` `field_shell` `field_smooth` `field_wrap`
-- [Transform](#transform): `align` `apply_transform` `array_along_curve` `array_grid` `array_linear` `array_polar` `bake` `bend` `bend_along_curve` `copy_along` `displace` `distribute` `drop_onto` `fit_to_size` `jitter` `mirror` `move` `orient` `place` `place_choice` `ready_reshape` `rotate` `scale` `skew` `taper` `twist`
+- [Transform](#transform): `align` `apply_transform` `array_along_curve` `array_grid` `array_linear` `array_polar` `bake` `bend` `bend_along_curve` `copy_along` `displace` `distribute` `drop_onto` `fit_to_size` `jitter` `mirror` `move` `orient` `place` `place_choice` `ready_reshape` `rotate` `scale` `skew` `snap_geometry` `taper` `twist`
 - [Patterns](#patterns): `brick_pattern` `diagrid` `hex_grid` `line_rules` `maze` `offset_cells` `perforate` `picture` `picture_at` `picture_relief` `recursive_subdivision` `space_frame` `star_pattern` `tiling` `trace_picture` `truchet` `voronoi` `voronoi_3d` `voronoi_relax` `weave_surface`
 - [Growth](#growth): `assemble` `assembly_part` `flock` `repeat_transform` `settle` `substrate` `tree`
 - [Folding](#folding): `fold` `fold_check` `fold_from_lines` `fold_lines` `fold_onto` `fold_pattern` `fold_thick`
 - [Terrain](#terrain): `buildings_on_plots` `hills` `shape_ground` `streets_and_plots` `terrain_analysis` `terrain_block` `terrain_from_points` `terrain_layers` `water_path`
-- [Making](#making): `assembly_steps` `bent_tube` `cut_file` `cut_list` `dimension` `dimension_angle` `dimension_points` `drawing_set` `drill_jig` `export` `fabric_pattern` `fastener` `finger_box` `hot_wire` `how_made` `label` `mould` `nest` `part_drawings` `parts_list` `ribs` `sheet_metal` `timber_joints` `tube_joints` `unfold_mesh` `unroll` `waffle`
+- [Making](#making): `assembly_steps` `bent_tube` `cut_file` `cut_list` `dimension` `dimension_angle` `dimension_points` `drawing_set` `drill_jig` `edge_banding` `export` `fabric_pattern` `fastener` `finger_box` `hardware_schedule` `hot_wire` `how_made` `label` `material_library` `module_solver` `mould` `nest` `part_drawings` `parts_list` `ribs` `sheet_metal` `stock_panels` `timber_joints` `tube_joints` `unfold_mesh` `unroll` `waffle`
 - [Structure](#structure): `analyse_frame` `area_load` `section`
-- [Analysis](#analysis): `goal` `shadow` `sun_hours` `sun_path` `sun_position`
-- [Finish](#finish): `colour_by` `colour_faces` `colour_from_numbers` `colour_to_numbers` `gradient` `material` `output` `set_colour` `soften`
+- [Analysis](#analysis): `assembly_centre` `goal` `keep_out` `shadow` `sun_hours` `sun_path` `sun_position` `validate`
+- [Finish](#finish): `colour_by` `colour_faces` `colour_from_numbers` `colour_to_numbers` `gradient` `material` `output` `set_colour` `soften` `texture_mapping`
 
 ## Controls
 
@@ -768,6 +768,19 @@ Passes on its input untouched. While On is off, what only leads here is not work
 
 Gives: `value` any
 
+### `dictionary` Dictionary
+
+Find a value by its text key. Keys must be unique. A missing key returns the fallback and false.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `keys` | list of text | **required** |  |
+| `values` | list of any | **required** |  |
+| `key` | text | **required** |  |
+| `fallback` | any |  |  |
+
+Gives: `value` any; `found` bool
+
 ### `dispatch` Sort into bins
 
 Sends each item to the output with its number: index 0 goes to a, 1 to b, up to 5 to f. Given a list of lists, it works on each inner list separately.
@@ -1243,6 +1256,19 @@ Mixes lists by taking one item from each in turn: a, b, c, d, a, b... Shorter li
 
 Gives: `list` list of any
 
+### `weighted_random` Weighted random
+
+Pick items with replacement. A weight of zero excludes an item. The same seed repeats the selection.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `items` | list of any | **required** |  |
+| `weights` | list of number | **required** |  |
+| `count` | int | `1` | 1 to 500000. |
+| `seed` | int | `1` |  |
+
+Gives: `items` list of any; `indices` list of int
+
 ### `wrap` Wrap items
 
 Puts every item into a list of its own, so the next node handles each one separately (also known as graft).
@@ -1252,7 +1278,6 @@ Puts every item into a list of its own, so the next node handles each one separa
 | `list` | any nesting of any | **required** |  |
 
 Gives: `list` grid of any
-
 
 ## Vectors
 
@@ -1371,6 +1396,16 @@ A vector at each point that circles round one or more centres. Strength is its l
 | `falloff` | text | `"smooth"` | One of smooth, linear, gaussian, inverse. |
 
 Gives: `vector` vector
+
+### `fit_plane` Best-fit plane
+
+Fit a plane through the average point. Returns projected points and signed distances in input order.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `points` | list of point | **required** |  |
+
+Gives: `plane` plane; `points` list of point; `distances` list of number; `maximum` number
 
 ### `grid_points` Grid of points
 
@@ -1496,6 +1531,17 @@ A point from its x, y and z in millimetres.
 
 Gives: `point` point
 
+### `point_clusters` Point clusters
+
+Connect points within the given radius. Each connected group gets a number from zero, in first appearance order.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `points` | list of point | **required** |  |
+| `radius` | number | `100` | At least 0.0001. |
+
+Gives: `groups` grid of point; `ids` list of int; `centres` list of point
+
 ### `point_parts` Point to numbers
 
 The x, y and z of a point or vector.
@@ -1575,7 +1621,6 @@ A direction and distance from its x, y and z in millimetres.
 
 Gives: `vector` vector
 
-
 ## Measure
 
 ### `angle` Angle between
@@ -1619,7 +1664,7 @@ Finds parts that run into each other, or that lie inside one another. Parts that
 | Input | Type | Default | Notes |
 |---|---|---|---|
 | `a` | list of geometry | **required** | Solids, meshes, surfaces or copies. Round ones are made of flat strips, so a peg overlaps a hole of its own size a little unless their strips line up. |
-| `b` | list of geometry | `[]` | Leave out to compare the parts with each other. Else each part is only compared with these. |
+| `b` | list of geometry | `[]` | Leave empty to compare each pair once within Parts. With two lists, matching entries across lists also count. |
 | `touching` | bool | `false` | Also find parts that only touch. |
 | `gap` | number | `0` | Also find parts closer together than this, in mm. 0 = off. At least 0. |
 
@@ -1657,6 +1702,17 @@ The place on a solid, mesh or surface that is nearest to a point, how far away i
 | `point` | list of point | **required** |  |
 
 Gives: `closest` list of point; `distance` list of number; `inside` list of bool (Only for a closed solid); `normals` list of vector (Square to the shape there); `lines` list of curve (The shortest line from each point to the shape)
+
+### `component_info` Component information
+
+Connect Components from From the model. Reads the instance name, definition, tag and material. Key reads an attribute from the CricketPublic dictionary of a live instance only.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `component` | geometry | **required** |  |
+| `key` | text |  |  |
+
+Gives: `name` text; `definition` text; `tag` text; `material` text; `value` text
 
 ### `curve_gap` Distance between curves
 
@@ -1745,6 +1801,17 @@ Measures a solid, mesh or surface: its area, volume, middle and size.
 
 Gives: `area` number (Square millimetres); `volume` number (Cubic millimetres. Only right for a closed solid); `closed` bool (Is it a solid without gaps?); `centre` point (Centre of mass); `size` vector (Overall size along x, y and z); `low` point (Lowest corner); `high` point (Highest corner)
 
+### `oriented_box` Best-fit bounding box
+
+Fit an oriented box around a mesh using the stock directions of Parts list. This is an approximate fit. Margin grows each side.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `mesh` | mesh | **required** |  |
+| `margin` | number | `0` | At least 0. |
+
+Gives: `box` mesh; `plane` plane; `size` vector
+
 ### `point_at_length` Point at a distance
 
 Points on a line or curve, so many millimetres from its start or its end. Give it a list of distances for several points. Point on curve does the same with a share from 0 to 1.
@@ -1769,6 +1836,17 @@ Adds up the length, area, volume or weight of everything connected, in the unit 
 | `density` | number | `7850` | For the weight, in kg per m3. Steel 7850, aluminium 2700, concrete 2400, glass 2500, oak 700, plywood 600. At least 0. |
 
 Gives: `total` number (Weight is in kg); `each` list of number (For every shape); `words` text
+
+### `silhouette` Silhouette
+
+Project a mesh square onto a plane and merge triangle outlines. Holes stay open where nothing covers them.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `mesh` | mesh | **required** |  |
+| `plane` | plane | `{"origin":[0,0,0],"normal":[0,0,1]}` |  |
+
+Gives: `outlines` list of curve; `holes` grid of curve
 
 ### `size_of` Size and height
 
@@ -1805,7 +1883,6 @@ Puts numbers and other values into a sentence: "Height: {a} mm" becomes "Height:
 | `decimals` | int | `1` | 0 to 9. |
 
 Gives: `text` text
-
 
 ## Curves
 
@@ -2100,6 +2177,17 @@ A straight line that starts at a point and runs in a direction for a given lengt
 
 Gives: `line` curve
 
+### `multi_offset` Multi-offset
+
+Offset a planar curve at several signed distances from the original. Each row keeps all the pieces at one distance.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `curve` | curve | **required** |  |
+| `distances` | list of number | `[10,20,30]` |  |
+
+Gives: `pieces` grid of curve; `counts` list of int
+
 ### `offset_curve` Offset curve
 
 A parallel copy of a flat curve with sharp corners. Closed curves: positive is outwards, negative inwards. Open curves: positive is to the right of the direction of travel, seen from above. If an inset falls apart, Curve is the largest part and Pieces has them all.
@@ -2138,6 +2226,17 @@ Points arranged like the seeds of a sunflower, from the middle outwards, with pl
 | `dome` | number | `0` | How far the outermost point drops, in mm. Negative makes a bowl. |
 
 Gives: `points` list of point; `planes` list of plane (z follows the dome, x points outwards); `radius` list of number (Distance of each point from the middle)
+
+### `planar_regions` Planar regions
+
+Find bounded faces between coplanar lines or polylines, splitting crossings. Nested loops bound both the island and the surrounding region.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `curves` | list of curve | **required** |  |
+| `plane` | plane |  |  |
+
+Gives: `outlines` list of curve; `holes` grid of curve; `areas` list of number
 
 ### `polygon` Polygon
 
@@ -2413,7 +2512,6 @@ A wave that runs from one point to another, swinging in the given direction.
 | `segments` | int | `16` | Pieces for each wave of a sine. 4 to 128. |
 
 Gives: `curve` curve
-
 
 ## Surfaces
 
@@ -3052,6 +3150,18 @@ Rounds the edges of a solid, or chamfers them with 1 segment. Edges flatter than
 
 Gives: `mesh` mesh; `edges` list of curve (The edges that were rounded, where they were before)
 
+### `shell_solid` Shell solid
+
+Remove listed faces by zero-based index and thicken the remaining skin inward. Use a simple solid and a small thickness. Check for self-intersections at tight corners.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `mesh` | mesh | **required** |  |
+| `openings` | list of int | `[]` |  |
+| `thickness` | number | `2` | At least 0.01. |
+
+Gives: `mesh` mesh
+
 ### `slab` Slab
 
 A flat plate from a closed curve, with optional openings. By default the curve is the top face.
@@ -3202,8 +3312,18 @@ A ring lying on a plane.
 
 Gives: `mesh` mesh
 
-
 ## Meshes
+
+### `build_mesh` Build mesh
+
+Build from vertices and one row of zero-based indices per face. List each corner once, counterclockwise as seen from outside.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `vertices` | list of point | **required** |  |
+| `faces` | grid of int | **required** |  |
+
+Gives: `mesh` mesh
 
 ### `delaunay` Delaunay mesh
 
@@ -3296,6 +3416,16 @@ Cuts an opening in every face and keeps the rims joined, as one frame. Give it a
 
 Gives: `mesh` mesh; `openings` list of curve (Outline of each opening, for glass)
 
+### `mesh_topology` Mesh topology
+
+Zero-based indices. Returns outer face loops, edge endpoints, faces per edge, neighbours per face and boundary edge indices. Hole edges count too.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `mesh` | mesh | **required** |  |
+
+Gives: `vertices` list of point; `faces` grid of int; `edges` grid of int; `edge_faces` grid of int; `neighbours` grid of int; `boundary` list of int
+
 ### `remesh` Even out mesh
 
 Covers the same shape with nearly equal triangles of the size you choose. Use it before Smooth mesh or panel patterns, or to repair long thin triangles.
@@ -3378,7 +3508,6 @@ Splits every face into smaller ones. catmull-clark and loop also round the shape
 | `crease` | number | `180` | Edges sharper than this angle stay sharp. 180 = round everything. 0 to 180. |
 
 Gives: `mesh` mesh
-
 
 ## Fields
 
@@ -3949,6 +4078,20 @@ Slants geometry, like pushing a pile of paper over: everything slides sideways, 
 
 Gives: `geometry` geometry
 
+### `snap_geometry` Snap geometry
+
+Move a whole object by its anchor to the nearest target point, or to a grid if no targets are given. Defaults to the centre of its bounds.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `geometry` | geometry | **required** |  |
+| `anchor` | point |  |  |
+| `targets` | list of point | `[]` |  |
+| `step` | number | `100` | At least 0.0001. |
+| `limit` | number | `0` | 0 for no limit. At least 0. |
+
+Gives: `geometry` geometry; `move` vector; `snapped` bool
+
 ### `taper` Taper
 
 Makes geometry narrower or wider with height, from Bottom to Top. Bulge swells the middle, or pinches it when negative. Long shapes are divided first, so a plain box works too.
@@ -3978,7 +4121,6 @@ Turns geometry more and more with height. Everything connected is twisted togeth
 | `divide` | int | `24` | Pieces that long shapes without enough points are divided into, over the height. 0 only moves the points they have. 0 to 200. |
 
 Gives: `geometry` geometry
-
 
 ## Patterns
 
@@ -4836,6 +4978,18 @@ A small tool to 3D print: lay it on a corner of the part and drill through it, a
 
 Gives: `jig` mesh (Where it lies on the part); `size` vector
 
+### `edge_banding` Edge banding
+
+Measure selected edges in outline order. An empty index list takes every edge. Allowance is extra length per strip.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `outline` | curve | **required** |  |
+| `indices` | list of int | `[]` |  |
+| `extra` | number | `0` | At least 0. |
+
+Gives: `edges` list of curve; `lengths` list of number; `total` number
+
 ### `export` Export
 
 Saves everything a workshop needs in one new folder, with the button on this node or in Entity Info. Connect How it's made, and Drawing sheet for your own drawings. Without a Drawing sheet it makes standard drawings.
@@ -4917,6 +5071,19 @@ A box from flat sheet whose plates hook into each other with fingers. Can have a
 
 Gives: `plates` list of mesh (The plates in place, in the order of Names); `outlines` list of curve (The same plates lying flat beside the box); `holes` grid of curve (A row for each plate. A row may be empty); `names` list of text (Front, Back, Left and so on, for Label as lines); `report` text (Sizes outside and inside, and the fingers)
 
+### `hardware_schedule` Hardware schedule
+
+Total matching hardware codes in first-use order. Adds spare pieces per code and rounds purchases up to whole packs.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `codes` | list of text | **required** |  |
+| `counts` | list of int | `[]` |  |
+| `spare` | number | `0` | Percent. 0 to 100. |
+| `pack` | int | `1` | At least 1. |
+
+Gives: `codes` list of text; `needed` list of int; `packs` list of int; `buy` list of int
+
 ### `hot_wire` Hot wire cut
 
 Cuts foam with a straight hot wire that follows one outline on each side, as for a wing or a tapered block. Gives the shape and the path for both ends of the wire. Wire Shape into How it's made and on to Export: the path is saved as a table in the folder Hot wire.
@@ -4968,6 +5135,35 @@ Writes text as single lines that a laser, plotter or router can follow. Without 
 | `align` | text | `"centred"` | centred: the plane is in the middle of the text. left: the text starts there. One of centred, left. |
 
 Gives: `lines` grid of curve (A row of curves for each label); `texts` list of text (What was written)
+
+### `material_library` Material library
+
+Select a stock record by name. Connect columns from a local spreadsheet. Dimensions in mm, density in kg per cubic metre and cost per sheet.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `name` | text | **required** |  |
+| `names` | list of text | **required** |  |
+| `width` | list of number | **required** |  |
+| `height` | list of number | **required** |  |
+| `thickness` | list of number | **required** |  |
+| `density` | list of number | **required** |  |
+| `price` | list of number | **required** |  |
+
+Gives: `width` number; `height` number; `thickness` number; `density` number; `price` number; `per_area` number (Price per square metre); `weight` number (Kilograms per sheet)
+
+### `module_solver` Module solver
+
+Fill a length with standard widths in whole mm. Minimises the unused length first, then the number of modules. Planes mark left ends for Place a choice of shapes.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `length` | int | `5750` | At least 1. |
+| `sizes` | list of int | `[1000,750,500,250]` |  |
+| `gap` | int | `0` | At least 0. |
+| `plane` | plane | `{"origin":[0,0,0],"normal":[0,0,1]}` |  |
+
+Gives: `widths` list of int; `indices` list of int; `planes` list of plane; `counts` list of int; `remaining` int
 
 ### `mould` Mould in two halves
 
@@ -5081,6 +5277,21 @@ Makes a bent metal part from flat faces that meet at edges: draw one side of the
 
 Gives: `part` mesh (The bent part); `flat` mesh (For How it's made, or Lay out on sheets); `lines` list of curve (On the flat sheet); `table` list of text (The bends in the order to make them, with angle, direction and place); `size` vector (Of the flat sheet)
 
+### `stock_panels` Panel by sheet size
+
+Tile a rectangle with stock sheets. The last row and column are cut to size. Gaps are clear space between panels.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `plane` | plane | `{"origin":[0,0,0],"normal":[0,0,1]}` |  |
+| `width` | number | `5750` | At least 0.01. |
+| `height` | number | `2500` | At least 0.01. |
+| `sheet_width` | number | `1220` | At least 0.01. |
+| `sheet_height` | number | `2440` | At least 0.01. |
+| `gap` | number | `0` | At least 0. |
+
+Gives: `panels` list of curve; `widths` list of number; `heights` list of number; `count` int
+
 ### `timber_joints` Timber joints
 
 Turns the middle lines of a frame into timbers with real joints. Where two cross, both are halved. Where an end meets a side, it gets a tenon that fits in a mortise, held by round pegs. Two ends in one line are spliced. Lines have to meet or cross; those that stay clear of each other are left alone.
@@ -5169,7 +5380,6 @@ Two sets of upright ribs that slot into each other. Works on solids and on open 
 
 Gives: `plates_x` list of mesh (Solid ribs spaced along x); `plates_y` list of mesh (Solid ribs spaced along y); `outlines_x` list of curve; `outlines_y` list of curve
 
-
 ## Structure
 
 ### `analyse_frame` Beta: Analyse frame
@@ -5231,6 +5441,17 @@ Gives: `section` any (For the Sections input of Analyse frame); `area` number (m
 
 ## Analysis
 
+### `assembly_centre` Assembly centre of gravity
+
+Mass-weighted centre for closed solids. One uniform density or one per solid in kg per cubic metre. Overlapping volumes count separately.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `parts` | list of mesh | **required** |  |
+| `density` | list of number | `[700]` |  |
+
+Gives: `centre` point; `weight` number; `weights` list of number
+
 ### `goal` Goal
 
 Says what the search for the best settings must improve, for example the least material or the most volume. Connect one number and choose the aim. Limits hold what a design must not break, as true or false values from Compare or Formula. Until you start a search it only reports how good the present design is.
@@ -5244,6 +5465,18 @@ Says what the search for the best settings must improve, for example the least m
 | `combine` | text | `"sum"` | How several values become one. One of sum, average, largest, smallest. |
 
 Gives: `score` number (Lower is better); `allowed` bool (Are all limits kept?); `value` number (The one number being improved); `broken` int (How many limits are broken)
+
+### `keep_out` Keep-out zone
+
+Separate objects touching or entering a forbidden volume. Clearance adds a minimum separation in mm.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `objects` | list of geometry | **required** |  |
+| `zones` | list of geometry | **required** |  |
+| `clearance` | number | `0` | At least 0. |
+
+Gives: `allowed` list of geometry; `blocked` list of geometry; `indices` list of int
 
 ### `shadow` Shadow on the ground
 
@@ -5317,6 +5550,18 @@ Where the sun stands at a place, date and hour. Give a list of hours for a whole
 
 Gives: `direction` vector (The way the light travels, length 1. For Shadow on the ground); `to_sun` vector (Towards the sun, length 1); `altitude` number (Degrees above the horizon. Negative at night); `azimuth` number (Compass direction of the sun in degrees: 0 north, 90 east, 180 south, 270 west); `up` bool (Whether the middle of the sun is above the horizon); `sunrise` number (Hour when the upper edge appears that day. Nothing when the sun stays up or down); `sunset` number (Hour when the upper edge disappears)
 
+### `validate` Validate
+
+Test a condition and pass the value through. A failed check can warn or stop this branch.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `value` | any nesting of any | **required** |  |
+| `valid` | bool | **required** |  |
+| `message` | text | `"Check the design"` |  |
+| `stop` | bool | `false` |  |
+
+Gives: `value` any nesting of any; `valid` bool
 
 ## Finish
 
@@ -5447,5 +5692,20 @@ Hides the edges between faces that meet at less than the given angle, so curved 
 |---|---|---|---|
 | `mesh` | mesh | **required** |  |
 | `angle` | number | `30` | Degrees. 0 to 180. |
+
+Gives: `mesh` mesh
+
+### `texture_mapping` Texture mapping
+
+Apply an existing textured SketchUp material by name. Set the origin, tile size in mm and angle. Faces edge-on to the mapping plane keep default mapping. Connect directly to Output.
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `mesh` | mesh | **required** |  |
+| `material` | text | **required** |  |
+| `plane` | plane | `{"origin":[0,0,0],"normal":[0,0,1]}` |  |
+| `width` | number | `1000` | At least 0.1. |
+| `height` | number | `1000` | At least 0.1. |
+| `angle` | number | `0` |  |
 
 Gives: `mesh` mesh

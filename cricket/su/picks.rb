@@ -171,6 +171,15 @@ module Cricket
       @read[link['key']] = s
     end
 
+    # Only explicitly public attributes travel into the evaluator. Never read private dictionaries.
+    def component_details(e)
+      attributes = {}
+      if e.respond_to?(:attribute_dictionary)
+        e.attribute_dictionary('CricketPublic')&.each_pair { |k, v| attributes[k] = v.to_s }
+      end
+      { definition: e.definition.name, tag: (e.layer.name if e.respond_to?(:layer)), attributes: attributes }
+    end
+
     # The thing itself, standing at the origin of its own axes, for Place copies.
     def component(e, known)
       d = e.definition
@@ -184,7 +193,7 @@ module Cricket
       t = e.transformation
       x, y, z = [t.xaxis, t.yaxis, t.zaxis].map(&:length)
       x = -x if Body.mirrored?(t)
-      Instance.new(o, Xform.new([V3.new(x, 0, 0), V3.new(0, y, 0), V3.new(0, 0, z), V3::O]), color: e.material&.name, name: o.title)
+      Instance.new(o, Xform.new([V3.new(x, 0, 0), V3.new(0, y, 0), V3.new(0, 0, z), V3::O]), color: e.material&.name, name: title(e), details: component_details(e))
     end
 
     # The definition an Original stands for, also in a file that was opened later. Nil when it is not in this model.
@@ -258,7 +267,14 @@ module Cricket
 
     def fingerprint(list)
       memo = {}
-      list.map { |e| [e.persistent_id, trace(e, memo)] }.hash
+      list.map { |e| [e.persistent_id, trace(e, memo), pick_metadata(e)] }.hash
+    end
+
+    # Only the picked instances expose metadata. Nested instances contribute shape only.
+    def pick_metadata(e)
+      return unless e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)
+
+      [title(e), e.material&.name, component_details(e)]
     end
 
     def trace(e, memo)

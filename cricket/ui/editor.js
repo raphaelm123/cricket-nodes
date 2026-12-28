@@ -427,6 +427,7 @@
     };
     CK.$('#bar').append(ui.home, name, el('span', { class: 'sep' }), ui.lib, ui.undo, ui.redo, el('span', { class: 'sep' }), ui.examples, ui.draft, ui.saved, ui.show, ui.tidy, ui.fit, el('span', { class: 'grow' }), ui.status, el('span', { class: 'sep' }), ui.theme, ui.help, ui.more, ui.ins);
     CK.$('#corner').append(CK.button('minus', 'Zoom out', () => V.zoomBy(1 / 1.25)), el('button', { type: 'button', class: 'btn', id: 'zoom', 'data-tip': 'Actual size', 'aria-label': 'Actual size', onclick: () => V.zoomBy(1 / V.z) }), CK.button('plus', 'Zoom in', () => V.zoomBy(1.25)));
+    CK.$('#corner').append(el('button', { type: 'button', class: 'btn', text: 'Inspect', 'data-tip': 'Find nodes, issues and slow steps (Alt+Shift+I)', onclick: CK.inspectRecipe }));
   };
   T.theme = (t, quiet) => {
     document.documentElement.dataset.theme = t;
@@ -658,6 +659,7 @@
       return;
     }
     if (field || !S.open) return;
+    if (e.altKey && e.shiftKey && !ctrl && e.code === 'KeyI') { e.preventDefault(); CK.inspectRecipe(); return; }
     const onStage = e.target === stage() || e.target === document.body || (stage().contains(e.target) && !e.target.closest('button, .slider'));
     if (k === ' ') { if (onStage) { e.preventDefault(); V.space(true); } return; }
     if (k === '?') { e.preventDefault(); CK.help(); return; }

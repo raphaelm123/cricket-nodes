@@ -47,7 +47,7 @@ module Cricket
     %i[a b c d e f].each { |k| input k, :any, access: :tree, required: false }
     output :result, :any
     compute do |i|
-      k = %i[a b c d e f][i[:index]] if i[:index] >= 0
+      k = %i[a b c d e f][i[:index]] if i[:index].between?(0, 5)
       raise CricketError, "Index #{i[:index]} is outside 0 to 5" unless k
       raise CricketError, "Nothing is connected to #{k}" if i[k].nil?
 
@@ -100,7 +100,9 @@ module Cricket
     compute do |i|
       l = i[:list]
       o = i[:offset]
-      next l.rotate(o) if i[:wrap]
+      next [] if l.empty?
+      next l.rotate(o % l.size) if i[:wrap]
+      next [] if o.abs >= l.size
 
       o >= 0 ? l.drop(o) : l.take([l.size + o, 0].max)
     end
@@ -113,7 +115,7 @@ module Cricket
     input :drop_rest, :bool, default: false, doc: 'Leave out a last group that is too short'
     output :groups, :any, access: :grid
     compute do |i|
-      g = i[:list].each_slice(i[:size]).to_a
+      g = i[:list].each_slice([i[:size], i[:list].size + 1].min).to_a
       g.pop if i[:drop_rest] && g.any? && g.last.size < i[:size]
       g
     end

@@ -17,6 +17,13 @@ class PatternsTest < Minitest::Test
     s = wavy
     flat = [line([0, 0, 0], [100, 0, 0]), line([0, 100, 0], [100, 100, 0])]
     {
+      'build_mesh' => [{ vertices: [Cricket::V3[0, 0], Cricket::V3[100, 0], Cricket::V3[0, 100]], faces: [[0, 1, 2]] }],
+      'mesh_topology' => [{ mesh: node('box') }],
+      'shell_solid' => [{ mesh: node('box'), openings: [1], thickness: 5 }, :mesh],
+      'material_library' => [{ name: 'Birch', names: ['Birch'], width: [2000], height: [1000], thickness: [20], density: [700], price: [100] }],
+      'hardware_schedule' => [{ codes: %w[A A B] }],
+      'module_solver' => [{}], 'stock_panels' => [{}],
+      'edge_banding' => [{ outline: rect, indices: [0, 1] }],
       'follow_me' => [{ profile: [rect], path: line([0, 0, 0], [0, 0, 900]) }, :mesh], 'bent_tube' => [{ curve: Cricket::Curve.new([[0, 0, 0], [500, 0, 0], [500, 400, 0]].map { |q| Cricket::V3[*q] }) }, :tube],
       'tube_joints' => [{ lines: [line([0, 0, 0], [900, 0, 0]), line([400, 0, 0], [500, 0, 700])] }, :tubes], 'mould' => [{ shape: node('box') }, :lower, :upper],
       'hot_wire' => [{ left: rect, right: Cricket::Curve.new(rect.points.map { |q| q + Cricket::V3[0, 0, 300] }, closed: true) }, :shape], 'fabric_pattern' => [{ pieces: [rect] }],

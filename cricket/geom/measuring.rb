@@ -135,6 +135,8 @@ module Cricket
 
     # Steepness of whatever has one: [degrees, the way it rises].
     def slope(thing)
+      raise CricketError, 'Slope needs two points' if thing.is_a?(Curve) && thing.points.size < 2
+
       up = case thing
            when Frame then return tilt(thing.z)
            when Curve then thing.points[-1] - thing.points[0]

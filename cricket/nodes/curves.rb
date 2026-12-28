@@ -738,6 +738,9 @@ module Cricket
     input :include_ends, :bool, default: true, doc: 'Count includes a and b themselves'
     output :curves, :curve, access: :list
     compute do |i|
+      unless [i[:a], i[:b]].all? { |c| c.points.size >= 2 && c.length.positive? }
+        raise CricketError, 'Give two curves with non-zero length'
+      end
       pa, pb = CurveTools.matched(i[:a], i[:b])
       n = i[:count]
       Array.new(n) do |k|

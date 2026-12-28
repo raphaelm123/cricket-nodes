@@ -184,7 +184,7 @@ module Cricket
       CROSSINGS = 60_000
       Source = Struct.new(:points, :set, :hole, :smooth)
 
-      def initialize(sources)
+      def initialize(sources, segments: false)
         @sources = sources
         pts = sources.flat_map(&:points)
         @x0, x1, @y0, y1 = Fabrication.box_of(pts)
@@ -197,7 +197,7 @@ module Cricket
         @at = []
         @edges = {} # [low id, high id] => { source => times it runs from low to high }
         sources.each_with_index do |s, k|
-          a = vertex(*s.points[-1])
+          a = vertex(*s.points[segments ? 0 : -1])
           s.points.each do |p|
             b = vertex(*p)
             add(@edges, a, b, { k => 1 }) if a != b

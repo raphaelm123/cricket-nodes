@@ -770,5 +770,211 @@
   "hot_wire": {"left": "@ring", "right": "@ring2"},
   "apply_transform": {"transform": {"origin": [500, 0, 0], "normal": [1, 0, 0]}},
   "follow_me": {"profile": ["@ring"], "path": "@curve"},
-  "table_lookup": {"rows": [["Oak", "12.50"], ["Birch", "9"]], "find": ["Birch", "Oak"]}
+  "table_lookup": {"rows": [["Oak", "12.50"], ["Birch", "9"]], "find": ["Birch", "Oak"]},
+ "component_info": {
+  "component": "@chairs.copies"
+ },
+ "validate": {
+  "value": 42,
+  "valid": true
+ },
+ "dictionary": {
+  "keys": [
+   "a",
+   "b"
+  ],
+  "values": [
+   3,
+   7
+  ],
+  "key": "b"
+ },
+ "weighted_random": {
+  "items": [
+   "a",
+   "b"
+  ],
+  "weights": [
+   0,
+   1
+  ],
+  "count": 3
+ },
+ "material_library": {
+  "name": "Birch",
+  "names": [
+   "Birch"
+  ],
+  "width": [
+   2000
+  ],
+  "height": [
+   1000
+  ],
+  "thickness": [
+   20
+  ],
+  "density": [
+   700
+  ],
+  "price": [
+   100
+  ]
+ },
+ "hardware_schedule": {
+  "codes": [
+   "A",
+   "B",
+   "A"
+  ],
+  "counts": [
+   5,
+   1,
+   7
+  ],
+  "pack": 10
+ },
+ "module_solver": {
+  "length": 5750
+ },
+ "stock_panels": {
+  "width": 2400,
+  "height": 1200,
+  "sheet_width": 1000,
+  "sheet_height": 1200,
+  "gap": 10
+ },
+ "edge_banding": {
+  "outline": "@ring",
+  "indices": [
+   0,
+   1
+  ]
+ },
+ "keep_out": {
+  "objects": [
+   "@mesh"
+  ],
+  "zones": [
+   "@mesh"
+  ]
+ },
+ "assembly_centre": {
+  "parts": [
+   "@mesh"
+  ],
+  "density": [
+   1000
+  ]
+ },
+ "fit_plane": {
+  "points": [
+   [
+    0,
+    0,
+    1
+   ],
+   [
+    1,
+    0,
+    1
+   ],
+   [
+    0,
+    1,
+    1
+   ]
+  ]
+ },
+ "oriented_box": {
+  "mesh": "@mesh"
+ },
+ "point_clusters": {
+  "points": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    10,
+    0,
+    0
+   ]
+  ],
+  "radius": 1.1
+ },
+ "snap_geometry": {
+  "geometry": [
+   99,
+   0,
+   0
+  ],
+  "step": 100
+ },
+ "multi_offset": {
+  "curve": "@ring",
+  "distances": [
+   0,
+   10
+  ]
+ },
+ "planar_regions": {
+  "curves": [
+   "@ring"
+  ]
+ },
+ "silhouette": {
+  "mesh": "@mesh"
+ },
+ "texture_mapping": {
+  "mesh": "@mesh",
+  "material": "Oak"
+ },
+ "build_mesh": {
+  "vertices": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0
+   ]
+  ],
+  "faces": [
+   [
+    0,
+    1,
+    2
+   ]
+  ]
+ },
+ "mesh_topology": {
+  "mesh": "@mesh"
+ },
+ "shell_solid": {
+  "mesh": "@mesh",
+  "openings": [
+   1
+  ],
+  "thickness": 5
+ }
 }
