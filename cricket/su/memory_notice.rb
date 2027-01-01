@@ -3,7 +3,7 @@
 module Cricket
   # Advisory only. A failed measurement must never invalidate a committed edit.
   module MemoryNotice
-    MESSAGE = 'SketchUp is using a lot of memory. Save your work and restart SketchUp to free memory.'
+    MESSAGE = 'SketchUp is using a lot of memory. Save your work. Extensions > Cricket > Save, Close & Reopen clears undo history. Restart SketchUp if needed.'
     FALLBACK = 6 * 1024**3
 
     module_function

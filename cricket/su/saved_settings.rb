@@ -56,6 +56,8 @@ module Cricket
 
     # SketchUp asks for the buttons only when something is selected, so select it again.
     def refresh(d)
+      UI.stop_timer(@soon) if @soon
+      @soon = nil
       sel = Host.model.selection
       return unless sel.size == 1 && sel[0].respond_to?(:definition) && sel[0].definition == d
 

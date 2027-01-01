@@ -13,7 +13,7 @@ module Cricket
   # nothing uses them any more, or from `reserve`, which Host.create fills in a step of its own.
   # A part with a tag sits one component deeper: SketchUp can't save a procedural component as a file of its own when a
   # tag is on the things directly inside it. `Writer.pieces` gives the parts themselves.
-  # After an undo the definitions no longer hold what we remember, so Host.forget starts a new Writer.
+  # Live recipes can recover their part maps after an undo. Export writers never stamp a model.
   class Writer
     INCH = 1 / 25.4
     FLAT = 0.02 # mm; SketchUp's own limit is 0.0254
@@ -40,6 +40,68 @@ module Cricket
       @parts = {}
       @shapes = {}
       @reserve = []
+    end
+
+    def initialize_copy(other)
+      super
+      @history = @history&.dup
+      @reserve = @reserve.dup
+    end
+
+    HISTORY = 4
+    SESSION = Random.urandom(16).unpack1('H*').freeze
+    Snapshot = Struct.new(:model, :owner, :parts, :shapes, :versions)
+
+    def self.next_stamp
+      @sequence = (@sequence || 0) + 1
+      "#{SESSION}-#{@sequence}"
+    end
+
+    def self.stamp(d) = d.get_attribute(DICT, 'write_stamp')
+
+    # Do no model work inside an observer. The stamp travels with the model,
+    # including a rollback, whereas the session counter can only increase.
+    def invalidate
+      @parts = {}
+      @shapes = {}
+      @reserve = []
+      @stats = @stamp = @open = nil
+    end
+
+    # A successful replacement has discarded this redo branch in SketchUp.
+    # Do not keep the corresponding meshes alive in the four-entry history.
+    def discard(stamp)
+      @history&.delete(stamp) unless @stamp == stamp
+    end
+
+    def write_live(model, definition, parts)
+      @history ||= {}
+      stamp = Writer.stamp(definition)
+      restored = restore(model, definition, stamp) if stamp != @stamp || (@into && @into != definition)
+      stats = write(model, definition, parts)
+      sole_names if stats[:drawing][:rebuilt].positive?
+      @stamp = Writer.next_stamp
+      definition.set_attribute(DICT, 'write_stamp', @stamp)
+      # Kept records and their nested maps are immutable after a write. The
+      # next write constructs new maps. Do not copy meshes or SketchUp objects.
+      @open = @history[@stamp] = Snapshot.new(model, definition, @parts, @shapes)
+      @history.shift while @history.size > HISTORY
+      stats[:drawing][:restored] = !!restored
+      stats
+    rescue StandardError
+      invalidate
+      raise
+    end
+
+    # SketchUp gives changed definitions another GUID when it commits, so they are read when it reports that. Only the first
+    # commit after a write is ours. A snapshot without versions is never restored.
+    def committed
+      return unless @open
+
+      snapshot, @open = @open, nil
+      snapshot.versions = (snapshot.parts.values + snapshot.shapes.values).map(&:definition).uniq.to_h { |d| [d, [d.guid, d.entities.length]] }
+    rescue StandardError => e
+      Cricket.log(e)
     end
 
     # The placed parts of a Cricket component, with their name, material and tag.
@@ -137,6 +199,21 @@ module Cricket
     end
 
     private
+
+    def restore(model, definition, stamp)
+      invalidate
+      saved = @history.delete(stamp)
+      return false unless saved&.versions && saved.model == model && saved.owner == definition
+      return false unless saved.versions.all? { |d, (guid, count)| d.valid? && d.guid == guid && d.entities.length == count }
+      present = Writer.pieces(definition).to_h { |i| [i.definition, true] }
+      return false unless present == saved.parts.values.to_h { |k| [k.definition, true] }
+
+      @history[stamp] = saved # keep a frequently revisited starting point
+      @parts, @shapes = saved.parts, saved.shapes
+      true
+    rescue StandardError
+      false # a purged or otherwise inaccessible definition requires a complete redraw
+    end
 
     def clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     def milliseconds(seconds) = (seconds * 1000).round(1)
@@ -258,6 +335,21 @@ module Cricket
       d = @model.definitions.add(name.to_s.empty? ? 'Part' : name.to_s)
       d.set_attribute(DICT, 'made', true)
       d
+    end
+
+    # After an undo SketchUp can give a new definition a name that is taken. It corrects that at the next save, in an undo step of
+    # its own, so that is done here first. Only definitions of ours get another name.
+    def sole_names
+      all = @model.definitions.group_by(&:name)
+      all.select { |_, same| same.size > 1 }.each do |name, same|
+        base = name.sub(/#\d+\z/, '')
+        number = 1
+        same.select { |d| d.get_attribute(DICT, 'made') || d.get_attribute(DICT, 'holder') }.last(same.size - 1).each do |d|
+          number += 1 while all.key?("#{base}##{number}")
+          d.name = "#{base}##{number}"
+          all[d.name] = [d]
+        end
+      end
     end
 
     # Removes definitions of ours that nothing uses any more.

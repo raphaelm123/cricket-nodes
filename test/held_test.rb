@@ -49,6 +49,13 @@ module Cricket
   Sketchup = HeldFake::App
   UI = HeldFake::Timers
   module Host; DICT = 'cricket' unless const_defined?(:DICT); end
+  module SliderHistory # off: see slider_history_test for the two together
+    module_function
+
+    def holding?(_d) = false
+    def ours = nil
+    def drop = nil
+  end
   require_relative '../cricket/su/held'
 end
 

@@ -93,13 +93,15 @@ module Cricket
 
     def run(args)
       # Nothing of Ruby called this: somebody changes a control in Entity Info.
-      return true if caller.empty? && Held.wait?(args[:model], args[:definition], Host.state(args[:definition]).took)
+      return true if caller.empty? && later?(args[:model], args[:definition])
 
       Host.rebuild(args[:model], args[:definition], args[:parameters])
     rescue StandardError => e
       Cricket.log(e)
       [{ title: 'Cricket', description: e.message }]
     end
+
+    def later?(m, d) = (!NativeSolids.busy? && SliderHistory.hold?(m, d)) || Held.wait?(m, d, Host.state(d).took)
 
     def on_button_clicked(args)
       d = args[:definition]

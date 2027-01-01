@@ -11,6 +11,8 @@ module Cricket
     module_function
 
     # Windows only. Elsewhere, and if Windows cannot be asked, every step is worked out as before.
+    def pending? = !!@late
+
     def button?
       return false unless Sketchup.platform == :platform_win
 
@@ -43,8 +45,14 @@ module Cricket
       late = @late
       @late = nil
       Sketchup.status_text = ''
-      return unless m.valid? && d.valid?
+      return SliderHistory.drop unless m.valid? && d.valid?
 
+      if late == d && SliderHistory.holding?(d)
+        join(m, false) { mark(d) } # the mark stays until the whole drag is taken back
+        return SliderHistory.finish(m, d)
+      end
+
+      SliderHistory.drop
       join(m, false) do
         mark(d)
         done(d)
@@ -70,6 +78,7 @@ module Cricket
 
     # Adds to the undo step before, and with `more` the next step as well: SketchUp makes one of every value.
     def join(m, more)
+      SliderHistory.ours
       m.start_operation('Change', true, more, true)
       yield
     ensure

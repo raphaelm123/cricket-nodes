@@ -16,27 +16,35 @@ module Cricket
       save(d, id, frames, folder)
     end
 
-    # => number of pictures. The slider is put back afterwards, and all of it is one step to undo.
+    # => number of pictures. Each picture is rolled back before the next one starts.
     def save(d, id, frames, folder)
       n = Host.graph(d).fetch(id)
-      from, to, step, was = %w[min max step value].map { |k| n.inputs.fetch(k, n.spec.inputs[k.to_sym].default).to_f }
+      raise CricketError, 'Only a number slider can play' unless n.type == 'slider'
+
+      from, to, step = %w[min max step].map { |k| n.inputs.fetch(k, n.spec.inputs[k.to_sym].default).to_f }
       values = Film.values(from, to, step, frames)
-      view = d.model.active_view
+      model = d.model
+      view = model.active_view
       name = n.title.gsub(/[^\w -]/, '').strip
       name = 'Frame' if name.empty?
       raise CricketError, 'There are pictures with these names in that folder already. Choose an empty one' if (1..values.size).any? { |i| File.exist?(File.join(folder, format('%s %03d.png', name, i))) }
 
       begin
         values.each_with_index do |v, i|
-          Host.set_values(d, { id => v }, join: i.positive?)
-          view.refresh
-          file = File.join(folder, format('%s %03d.png', name, i + 1))
-          view.write_image(filename: file, width: WIDTH, height: (WIDTH * view.vpheight / view.vpwidth.to_f).round, antialias: true)
+          graph = Host.graph(d)
+          Host.set_control(graph, id, v)
+          Host.frame(d, graph) do
+            view.refresh
+            file = File.join(folder, format('%s %03d.png', name, i + 1))
+            height = (WIDTH * view.vpheight / view.vpwidth.to_f).round
+            written = view.write_image(filename: file, width: WIDTH, height: height, antialias: true)
+            raise CricketError, "Could not save picture #{i + 1}" unless written && File.size?(file)
+          end
           Sketchup.status_text = "Cricket: picture #{i + 1} of #{values.size}"
         end
       ensure
         Sketchup.status_text = ''
-        Host.set_values(d, { id => was == was.round ? was.round : was }, join: true)
+        view.refresh if model.valid? && model == Sketchup.active_model
       end
       values.size
     end

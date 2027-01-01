@@ -2,6 +2,13 @@
 
 Newest first. The node names are the ones you see on the canvas; [docs/NODES.md](docs/NODES.md) describes them all.
 
+## 0.10.0
+
+- **Heavy changes.** Ordinary editing remains the default. On a saved test copy, choose Extensions > Cricket > One undo for heavy changes (experimental). Consecutive changes to the same heavy component can share a single undo, with any control in Entity Info and with sliders, lists and switches on the canvas. Ctrl+Z goes back to the start of that series. The individual steps are lost. A value that gives an error ends the series: Cricket accepts it and shows the error, and Ctrl+Z goes back to the setting before. A change that is quick by itself can take longer in such a series, because everything that differs from its start is drawn again. Saving does not end the series, and neither does SketchUp's autosave. Handles in the model keep their existing behavior.
+- **Returning to a setting.** Cricket counts the geometry inside output parts, keeps the current calculation and favors the previous setting. After undo or redo, also of a change in Entity Info, it can reuse matching parts from a recent build.
+- **Animation.** Cricket rolls back each temporary picture after writing it. A value that gives an error in a node does not stop the export. If drawing or saving a picture fails, the export stops and keeps the pictures already written.
+- **Large models.** Normal edits that replace large amounts of geometry can still grow SketchUp memory use. Save, Close & Reopen asks before overwriting the current file and clearing all undo and redo history. You may still need to restart SketchUp.
+
 ## 0.9.9
 
 - **Right-click shows one menu.** In a window that was not maximised, the browser's own menu could open on top of the canvas menu.
