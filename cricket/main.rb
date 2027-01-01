@@ -24,7 +24,7 @@ module Cricket
   end
 end
 
-%w[quick_view native_solids writer shapes picks procedure host held bake editor saved_settings picture_file table_chooser cut_files film layout_sheets dimension_tool handle_tool pack_window curve_window preview bridge].each { |f| require_relative "su/#{f}" }
+%w[quick_view native_solids writer shapes picks procedure host held slider_history reopen bake editor saved_settings picture_file table_chooser cut_files film layout_sheets dimension_tool handle_tool pack_window curve_window preview bridge].each { |f| require_relative "su/#{f}" }
 
 module Cricket
   unless defined?(PROCEDURE)
@@ -51,15 +51,32 @@ module Cricket
     end
 
     # Undo puts the old geometry and recipe back without a rebuild, so the canvas has to be told.
+    # SketchUp makes an empty step whenever it saves, also by itself every few minutes. That adds nothing to undo, so nobody has to know.
     class UndoWatcher < Sketchup::ModelObserver
-      def onTransactionCommit(model) = UI.start_timer(0, false) { Picks.follow(model) if model.valid? }
+      def onTransactionCommit(model)
+        Host.committed(model)
+        SliderHistory.event(model, :commit)
+        UI.start_timer(0, false) { Picks.follow(model) if model.valid? }
+      end
+
+      def onTransactionAbort(model) = SliderHistory.event(model, :abort)
+      def onActivePathChanged(model) = SliderHistory.event(model, :path)
+      def onDeleteModel(model)
+        SliderHistory.reset
+        Host.closed(model)
+      end
 
       def onTransactionUndo(model) = went(model, false)
       def onTransactionRedo(model) = went(model, true)
 
       def went(model, again)
+        internal = SliderHistory.event(model, again ? :redo : :undo)
+        return if Host.temporary?(model)
+
         Host.forget(model)
         Picks.settle(model)
+        return if internal || SliderHistory.busy? # a rebuild that failed is reported as an undo too
+
         Editor.undone
         Held.pass(model, again)
       end
@@ -69,9 +86,11 @@ module Cricket
       def expectsStartupModelNotifications = true
       def onNewModel(model) = watch(model)
       def onOpenModel(model) = watch(model)
+      def onActivateModel(_model) = SliderHistory.reset
       def onQuit = Cricket.bridge.stop
 
       def watch(model)
+        SliderHistory.reset
         follow(model.selection, @selection ||= ModelWatcher.new)
         follow(model.definitions, @definitions ||= DefinitionWatcher.new)
         follow(model, @undo ||= UndoWatcher.new)
@@ -119,6 +138,9 @@ module Cricket
     quick = menu.add_item('Profiles off for speed') { QuickView.toggle(Host.model) }
     menu.set_validation_proc(quick) { QuickView.wanted? ? MF_CHECKED : MF_UNCHECKED }
     menu.add_separator
+    memory = menu.add_item('One undo for heavy changes (experimental)…') { SliderHistory.toggle }
+    menu.set_validation_proc(memory) { SliderHistory.enabled? ? MF_CHECKED : MF_UNCHECKED }
+    menu.add_item('Save, Close & Reopen…') { Reopen.ask }
     menu.add_item('Purge unused components…') { Host.ask_purge }
     menu.add_item('First steps') { help('first_steps') }
     menu.add_item('Report a problem') { help('problem') }

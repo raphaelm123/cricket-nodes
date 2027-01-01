@@ -117,6 +117,43 @@ class CoreTest < Minitest::Test
     assert_equal 3, ev.cache.size
   end
 
+  def test_output_parts_pay_for_their_geometry
+    ev = Evaluator.new(cache_weight: 10)
+    geo = [Solids.box(Frame.new, 0, 100, 0, 100, 0, 100)]
+    part = Part.new(name: 'Output', geometry: geo)
+    assert_equal 1 + ev.send(:retained_weight, geo), ev.send(:retained_weight, part)
+    ev.cache[:old] = [{ part: part }, nil]
+    ev.run(Graph.load('nodes' => []))
+    assert_empty ev.cache
+  end
+
+  def test_adaptive_history_keeps_the_previous_distinct_setting_through_previews
+    ev = Evaluator.new(cache_weight: 100)
+    list = ->(n) { Graph.load('nodes' => [{ id: 'list', type: 't_range', inputs: { n: n } }]) }
+    heavy = list.call(300_000)
+    first, second = [50, 55].map { |n| list.call(n) }
+    ev.run(first)
+    ev.run(second)
+    ev.run(heavy)
+    assert_equal 0, ev.run(heavy).computed
+    ev.run(list.call(66), hold: :look)
+    ev.run(list.call(65), only: 'list')
+    assert_equal 0, ev.run(heavy).computed
+    assert_equal 0, ev.run(second).computed
+    assert_equal 1, ev.run(first).computed
+  end
+
+  def test_adaptive_history_reduces_older_entries_only_for_large_working_sets
+    [10, 300_000].each do |size|
+      ev = Evaluator.new(cache_weight: 100)
+      lists = [50, 11, size].map { |n| Graph.load('nodes' => [{ id: 'list', type: 't_range', inputs: { n: n } }]) }
+      lists.each { |g| assert_empty ev.run(g).errors }
+      assert_equal(size == 10 ? 3 : 2, ev.cache.size)
+      assert_equal 0, ev.run(lists.last).computed
+      assert_equal 0, ev.run(lists[1]).computed
+    end
+  end
+
   def test_incomplete_cached_shapes_are_discarded
     ev = Evaluator.new
     [Mesh.allocate, Mesh.new(nil, nil), Curve.allocate, Surface.allocate].each_with_index do |shape, i|

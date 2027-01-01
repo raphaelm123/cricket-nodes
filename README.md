@@ -4,6 +4,11 @@ A visual node editor that works in SketchUp 2027, in the spirit of Grasshopper. 
 normal SketchUp component and rebuilds it whenever a value changes. AI assistants such as Claude can build and edit the same
 recipes through the MCP server. That is optional: everything can be done by hand, and nothing in the plugin needs an AI or the internet.
 
+[![Shapes made with Cricket: a sweep, a spiral stair, an unfolded paper animal, a Voronoi bridge, hills with houses and a wavy fence](docs/cricket_film.webp)](https://github.com/raphaelm123/cricket-nodes/releases/download/v0.10.0/cricket_film.mp4)
+
+*A short part of the film about Cricket. [Download the whole film](https://github.com/raphaelm123/cricket-nodes/releases/download/v0.10.0/cricket_film.mp4): 87 seconds with sound, 10 MB.
+All shapes were calculated by Cricket and rendered in Blender.*
+
 ![The floating garden](docs/floating_garden.jpg)
 
 *Floating garden: 54 kinds of nodes in one recipe. A rock from a formula, a bloom in golden angles, a star floor, grown trees,
@@ -190,8 +195,12 @@ The bridge listens on this computer only, needs a token that changes at every st
   | 289 | 74 million | 3.0 million | 55 s | 8 s |
 
   With 9 blocks (5 million faces) a picture takes half a second. Use Draft while you work on anything heavier.
-- SketchUp keeps memory for every change until you close it, with or without Cricket: about 5 MB each time 700 faces are written
-  again, and a new model does not free it. After hours with large recipes, save and start SketchUp again.
+- SketchUp keeps memory for every change so that you can undo it, with or without Cricket: about 5 MB each time 700 faces are written
+  again. **Extensions > Cricket > Save, Close & Reopen** can free part of it, and clears the undo history of that model. Starting SketchUp
+  again frees all of it.
+- **One undo for heavy changes** in the same menu is an experiment that makes this growth much smaller. Changes one after another to the same heavy
+  component then share one undo step, so Ctrl+Z goes back to the start of the series. It is off until you switch it on, and each time SketchUp
+  starts. Try it on a saved copy first.
 - *Soften edges* at 180 keeps small or far away parts from turning black.
 
 ## Helping

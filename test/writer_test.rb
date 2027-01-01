@@ -51,7 +51,7 @@ module FakeSketchup
   end
 
   class Definition < Thing
-    attr_accessor :name
+    attr_accessor :name, :guid
     attr_reader :entities
 
     def initialize(model, name) = (super(); @model, @name, @entities, @there = model, name, Entities.new(model), true) # rubocop:disable Style/Semicolon
@@ -120,6 +120,95 @@ class WriterTest < Minitest::Test
   A = ['Wall', 1, 'red', nil].freeze
   B = ['Lamp', 2, nil, 'Lamps'].freeze
   C = ['Door', 3, 'blue', nil].freeze
+
+  # Stand in for SketchUp rolling back definition attributes and geometry.
+  def snapshot
+    @model.definitions.map { |d| [d, d.instance_variable_get(:@a).dup, d.entities.to_a, d.guid] }
+  end
+
+  def travel(saved)
+    saved.each do |d, attrs, entities, guid|
+      d.instance_variable_set(:@a, attrs.dup)
+      d.entities.list.replace(entities)
+      d.guid = guid
+    end
+    @w.invalidate
+  end
+
+  def update_live(n)
+    parts = [A, B, ['Door', n, 'blue', nil]].map do |name, shape, material, tag|
+      Part.new(name: name, geometry: [@mesh[shape]], material: material, tag: tag)
+    end
+    @w.write_live(@model, @into, parts)[:drawing].tap { commit }
+  end
+
+  # SketchUp gives every definition that was changed a new GUID when the operation is committed, not before, and reports
+  # the commit afterwards.
+  def commit
+    @told ||= {}
+    @model.definitions.each do |d|
+      next if @told[d] == d.entities.to_a
+
+      @told[d] = d.entities.to_a
+      d.guid = "guid #{@guids = (@guids || 0) + 1}"
+    end
+    @w.committed
+  end
+
+  def test_restore_after_undo_and_redo_keeps_using_only_the_matching_definitions
+    update_live(3)
+    start = snapshot
+    stamp = Writer.stamp(@into)
+    update_live(4)
+    changed = snapshot
+    travel(start)
+    travel(changed)
+    assert_equal 3, update_live(4)[:reused]
+    stamps = [stamp]
+    12.times do |i|
+      travel(start)
+      stats = update_live(5 + i)
+      assert stats[:restored]
+      assert_equal [1, 2], stats.values_at(:rebuilt, :reused)
+      assert_equal truth(A, B, ['Door', 5 + i, 'blue', nil]), seen
+      stamps << Writer.stamp(@into)
+    end
+    assert_equal stamps.uniq, stamps
+    assert_equal 4, @w.instance_variable_get(:@history).size
+  end
+
+  def test_stale_definition_and_evicted_stamp_both_require_a_full_write
+    update_live(3)
+    start = snapshot
+    travel(start)
+    Writer.pieces(@into).first.definition.guid = 'edited'
+    assert_equal 3, update_live(3)[:rebuilt]
+    old = snapshot
+    Writer::HISTORY.times { |i| update_live(i) }
+    travel(old)
+    assert_equal 3, update_live(3)[:rebuilt]
+    assert_equal truth(A, B, C), seen
+    @into.set_attribute('cricket', 'write_stamp', 'other-session')
+    refute update_live(3)[:restored]
+  end
+
+  def test_a_write_that_was_never_committed_is_not_trusted
+    parts = [A, B].map { |name, shape, material, tag| Part.new(name: name, geometry: [@mesh[shape]], material: material, tag: tag) }
+    @w.write_live(@model, @into, parts)
+    @w.invalidate # rolled back, or the commit was not reported
+    @w.committed
+    refute update_live(3)[:restored]
+  end
+
+  # The next commit is somebody else's: a changed part must not be taken for our own.
+  def test_a_later_commit_does_not_approve_a_change_by_hand
+    update_live(3)
+    Writer.pieces(@into).first.definition.guid = 'edited'
+    @w.committed
+    saved = snapshot
+    travel(saved)
+    refute update_live(4)[:restored]
+  end
 
   # SketchUp shows nothing at all when only the parts inside were drawn again.
   def test_everything_is_placed_again_after_every_change
@@ -236,5 +325,22 @@ class WriterTest < Minitest::Test
       used = @into.entities.map(&:definition).flat_map { |d| [d, *d.entities.grep(FakeSketchup::ComponentInstance).map(&:definition)] }.uniq
       assert_empty @model.definitions.to_a - used - [@into]
     end
+  end
+
+  # SketchUp can give a new definition a name that is taken, once something has been undone. It would rename it at the next save.
+  def test_parts_get_a_name_of_their_own
+    @model.definitions.add('Wall')
+    theirs = @model.definitions.add('Wall') # not made by Cricket, so not ours to rename
+    @model.definitions.add('Wall#1')
+    write_live_parts(['Wall', :a], ['Wall', :b], ['Seats', :c, nil, 'Tag'], ['Seats', :d, nil, 'Tag'], ['Roof#3', :e], ['Roof#3', :f])
+    names = @model.definitions.map(&:name)
+    assert_equal ['Wall'], names.tally.select { |_, n| n > 1 }.keys, 'only the two that were there before'
+    assert_equal 'Wall', theirs.name
+    assert_equal %w[Roof#1 Roof#3 Seats Seats#1 Wall#2 Wall#3], Writer.pieces(@into).map { |i| i.definition.name }.sort
+    assert_equal %w[Roof#3 Roof#3 Seats Seats Wall Wall], Writer.pieces(@into).map(&:name).sort
+  end
+
+  def write_live_parts(*list)
+    @w.write_live(@model, @into, list.map { |name, shape, material, tag| Part.new(name: name, geometry: [@mesh[shape]], material: material, tag: tag) })
   end
 end

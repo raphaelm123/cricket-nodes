@@ -40,6 +40,8 @@ module Cricket
     MAX_ITEMS = 400_000
     CACHE_WEIGHT = 1_000_000 # approximate points, faces and list items in older results
 
+    LIGHT = 100_000 # shrink older history above this much active geometry
+
     LONGEST = 60 # seconds for one node
     class TooLong < Exception; end # rubocop:disable Lint/InheritException -- a rescue in a node must not catch it
 
@@ -60,7 +62,16 @@ module Cricket
       @weight_limit = cache_weight
       @budget = budget
       @cache = {}
+      @current = @previous = {}
       @kept = {}
+    end
+
+    # A temporary export shares immutable results but has its own eviction
+    # order and Freeze entries. Keys in @current and @previous are read only.
+    def initialize_copy(other)
+      super
+      @cache = other.cache.dup
+      @kept = other.kept.dup
     end
 
     attr_reader :cache
@@ -173,7 +184,7 @@ module Cricket
       else
         (order - waiting).each { |id| solve.(id, links[id], nil) }
       end
-      trim_cache(keys, order.size)
+      trim_cache(keys, order.size, remember: !only && @hold != :look)
       parts = only ? [] : collect_parts(graph, values, order)
       parts, thinned = Draft.thin(parts) if @draft
       Result.new(values: values, errors: errors, warnings: warnings.compact, times: times,
@@ -208,23 +219,37 @@ module Cricket
 
     private
 
-    # Keep the working set even if a single design exceeds the history budget.
-    # Hits move to the end, so the most recent alternatives get first choice.
-    def trim_cache(keys, count)
-      current = keys.each_value.to_h { |key| [key, true] }
+    # Only a full calculation advances history. A tooltip or a drag preview must
+    # not push out the geometry that is still in the model. Keep keys, never
+    # references to evicted geometry. Measure a new entry at most once.
+    def trim_cache(keys, count, remember: true)
+      used = keys.each_value.to_h { |key| [key, true] }
+      if remember && used != @current
+        @previous = @current
+        @current = used
+      end
+      current = remember ? used : @current.merge(used)
       return if @cache.size == current.size && current.each_key.all? { |key| @cache.key?(key) }
 
+      work = current.each_key.sum { |k| @cache.key?(k) ? history_weight(@cache[k]).to_i : 0 }
       remaining = @weight_limit
-      slots = [600, count * 3].max - current.size
-      @cache.keys.reverse_each do |key|
-        next if current.key?(key)
+      older = remaining * LIGHT / [work, LIGHT].max
+      slots = [600, count * 3, @current.size * 3].max - current.size
+      # Reserve the previous distinct setting first. Everything older shares
+      # the same absolute cap and has a smaller allowance on large recipes.
+      recent, rest = @cache.keys.reverse.partition { |key| @previous.key?(key) }
+      [recent, rest].each do |group|
+        remaining = [remaining, older].min if group.equal?(rest)
+        group.each do |key|
+          next if current.key?(key)
 
-        weight = slots.positive? && remaining.positive? && history_weight(@cache[key])
-        if weight && weight <= remaining
-          remaining -= weight
-          slots -= 1
-        else
-          @cache.delete(key)
+          weight = slots.positive? && remaining.positive? && history_weight(@cache[key])
+          if weight && weight <= remaining
+            remaining -= weight
+            slots -= 1
+          else
+            @cache.delete(key)
+          end
         end
       end
     end
@@ -249,6 +274,7 @@ module Cricket
       when Mesh then 1 + value.verts.size + value.faces.size
       when Curve then 1 + value.points.size
       when Surface then 1 + value.rows.sum(&:size)
+      when Part then 1 + retained_weight(value.geometry, shared)
       when Instance then 1 + retained_weight(value.shape, shared)
       when Array then 1 + value.sum { |v| retained_weight(v, shared) }
       when Hash then 1 + value.each_value.sum { |v| retained_weight(v, shared) }

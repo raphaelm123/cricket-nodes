@@ -29,16 +29,26 @@ module Cricket
       live.delete_if { |(id, _), _| id != m.object_id } if Sketchup.platform == :platform_win
     end
 
-    # Undo changes definitions behind the writers' backs, so what they remember no longer holds. Nor does the last result.
+    def closed(m)
+      live.delete_if { |(id, _), _| id == m.object_id }
+      @current = nil if @current && (!@current.valid? || @current.model == m)
+      @peek = nil if @peek && (!@peek.first.valid? || @peek.first.model == m)
+    end
+
+    # Ruby objects may outlive their model state. Validate the Writer on the next write.
     def forget(m)
       live.each do |(id, _), s|
         next unless id == m.object_id
 
-        s.writer = Writer.new
+        s.writer.invalidate
+        s.fresh = s.shown = nil
         s.stale = true
         s.evaluator.doubt = true # a Freeze in the model may show something else than the evaluator keeps
       end
     end
+
+    # Reads a few GUIDs and changes nothing, so it can run inside an observer. Entity Info comes this way as well.
+    def committed(m) = live.each { |(id, _), s| s.writer.committed if id == m.object_id }
 
     def ref(d) = d.persistent_id.to_s
     def cricket?(d) = d.is_a?(Sketchup::ComponentDefinition) && d.valid? && !d.get_attribute(DICT, 'recipe').nil?
@@ -75,9 +85,10 @@ module Cricket
 
     # The recipe with the values now set in Entity Info.
     def graph(d)
-      g = Graph.load(d.get_attribute(DICT, 'recipe'))
-      apply_values(g, d.procedural? ? d.get_procedure_parameters : {})
+      read(d.get_attribute(DICT, 'recipe'), d.procedural? ? d.get_procedure_parameters : {})
     end
+
+    def read(text, params) = apply_values(Graph.load(text), params)
 
     # As plain data, even when the recipe has nodes that this version does not know.
     def plain_recipe(d)
@@ -128,7 +139,7 @@ module Cricket
       result = NativeSolids.within(m) { s.evaluator.run(g, Shapes.context(d, g), later: true, hold: true) }
       t1 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       stats = if result.parts.any? || result.ok? || Picks.emptied?(g) || unfinished?(result)
-                s.writer.write(m, d, result.parts)
+                s.writer.write_live(m, d, result.parts)
               else
                 (s.writer.stats || {}).except(:drawing) # no new drawing while the recipe is broken
               end
@@ -139,9 +150,11 @@ module Cricket
       s.result = result
       s.graph = g
       s.stale = false
-      UI.start_timer(0, false) { QuickView.start(m) if m.valid? }
-      Editor.rebuilt(d, g) if defined?(Editor)
-      CurveWindow.rebuilt(d, g) if defined?(CurveWindow)
+      unless temporary?(m)
+        UI.start_timer(0, false) { QuickView.start(m) if m.valid? }
+        Editor.rebuilt(d, g) if defined?(Editor)
+        CurveWindow.rebuilt(d, g) if defined?(CurveWindow)
+      end
       return true if result.ok? || result.parts.any?
 
       id, msg = result.errors.find { |_, e| !e.start_with?('Waiting') } || result.errors.first
@@ -239,16 +252,64 @@ module Cricket
 
     # ---- changes -------------------------------------------------------------
 
-    def operation(name, join: false)
+    def temporary?(m) = @temporary == m
+
+    # Render one synchronous frame inside a single, non-transparent operation.
+    # No timers, user prompts or calls to replace/set_values inside this block.
+    def frame(d, g)
       m = model
-      m.start_operation(name, true, false, join)
+      if @temporary || !d.valid? || d.model != m || !d.procedural? || Held.pending? || SliderHistory.busy?
+        raise CricketError, 'Finish the current edit before saving pictures'
+      end
+
+      before = SliderHistory.signature(d)
+      key = [m.object_id, d.persistent_id]
+      original = state(d)
+      scratch = Live.new(original.evaluator.dup, original.writer.dup)
+      scratch.definition = d
+      SliderHistory.event(m, :film)
+      @temporary = m
+      begin
+        started = m.start_operation('Cricket picture', true, false, false)
+        raise CricketError, 'Could not start the temporary picture' unless started
+
+        live[key] = scratch
+        apply_graph(d, g, checked: :drawn) # a node may give an error for some values, as in the model
+        yield
+      ensure
+        begin
+          restored = m.abort_operation if started && m.valid?
+        ensure
+          live[key] = original
+          @temporary = nil
+          if started && !(restored && SliderHistory.current?(m, d, before))
+            forget(m)
+            raise CricketError, 'Could not confirm the original geometry after export. Check the model before saving.'
+          end
+        end
+      end
+    end
+
+    def operation(name, join: false)
+      raise CricketError, 'A temporary picture is being drawn' if @temporary
+
+      m = model
+      started = m.start_operation(name, true, false, join)
+      raise CricketError, 'Could not start the model edit' unless started
+
       r = yield m
-      m.commit_operation
+      committed = m.commit_operation
+      raise CricketError, 'Could not finish the model edit' unless committed
+
       MemoryNotice.check
       r
     rescue StandardError
-      m.abort_operation
-      forget(m)
+      if started && !committed
+        # SketchUp would roll back the preceding user action as well if a
+        # transparent operation were aborted.
+        join ? m.commit_operation : m.abort_operation
+        forget(m)
+      end
       raise
     end
 
@@ -295,27 +356,42 @@ module Cricket
       m.active_entities.length.zero? || b.empty? ? ORIGIN : Geom::Point3d.new(b.max.x + 40, 0, 0)
     end
 
-    def replace(d, graph, join: false)
+    def replace(d, graph, join: false, checked: nil)
+      raise CricketError, 'Return to the model that owns this component' unless d.valid? && d.model == model
+
       g = graph.is_a?(Graph) ? graph : Graph.load(graph)
       had = shown(d)
       operation("Edit #{g.name}", join: join) do
-        Picks.gather(d, g)
-        d.set_attribute(DICT, 'recipe', g.to_json)
-        d.name = g.name if d.name.sub(/#\d+\z/, '') != g.name
-        Picks.keep(d, g)
-        attach(d)
-        v = values(g)
-        state(d).fresh = [d.get_attribute(DICT, 'recipe'), g] # reading a large recipe takes long, and this is it
-        if d.get_procedure_parameters.transform_keys(&:to_s) == v
-          d.run_procedures(:force)
-        else
-          d.set_procedure_parameters(v)
-        end
+        apply_graph(d, g, checked: checked)
       end
-      state(d).fresh = nil
       @current = d
       shown(d) == had ? SavedSettings.refresh_soon(d) : SavedSettings.refresh(d)
       report(d)
+    end
+
+    # Caller owns the transaction. An unsuccessful SketchUp procedure can
+    # return an error to SketchUp without raising an exception in Ruby.
+    # checked: :drawn raises if the rebuild broke off, :sound also if a node gives an error.
+    def apply_graph(d, g, checked: nil)
+      s = state(d)
+      old = s.result
+      Picks.gather(d, g)
+      d.set_attribute(DICT, 'recipe', g.to_json)
+      d.name = g.name if d.name.sub(/#\d+\z/, '') != g.name
+      Picks.keep(d, g) unless temporary?(d.model)
+      attach(d)
+      v = values(g)
+      s.fresh = [d.get_attribute(DICT, 'recipe'), g] # reading a large recipe takes long, and this is it
+      if d.get_procedure_parameters.transform_keys(&:to_s) == v
+        d.run_procedures(:force)
+      else
+        d.set_procedure_parameters(v)
+      end
+      if checked && (s.result.equal?(old) || (checked == :sound && !s.result.ok?))
+        raise CricketError, 'The geometry could not be rebuilt. Check the recipe and try again.'
+      end
+    ensure
+      s.fresh = nil if s
     end
 
     # Moved nodes, notes and groups: saved without a rebuild.
@@ -385,6 +461,16 @@ module Cricket
       raise CricketError, "Only a node of type #{Picks::TYPE} can pick geometry" unless n.type == Picks::TYPE
 
       n.inputs['link'] = Picks.change(d, n.inputs['link'], mode: mode, names: names, index: index)
+    end
+
+    def canvas_value(d, id, input, value, join:)
+      g = graph(d)
+      set_control(g, id, { input => value })
+      if input == 'value' && SliderHistory::CONTROLS.include?(g.fetch(id).type) && SliderHistory.eligible?(d)
+        SliderHistory.change(d, g)
+      else
+        replace(d, g, join: join)
+      end
     end
 
     def set_values(d, changes, join: false)

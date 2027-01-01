@@ -167,8 +167,10 @@ module Cricket
         aim(m['ref'])
         return unless @target && Host.cricket?(@target)
 
-        r = Host.set_values(@target, { m['node'] => { m['input'] => m['value'] } }, join: @dragging == m['node'])
-        @dragging = m['final'] == false ? m['node'] : nil
+        drag = [@target, m['node'], m['input']]
+        r = Host.canvas_value(@target, m['node'], m['input'], m['value'], join: @dragging == drag && @drag_serial == SliderHistory.serial)
+        @dragging = m['final'] == false ? drag : nil
+        @drag_serial = SliderHistory.serial
         answer(r)
       when 'pick'
         aim(m['ref'])
