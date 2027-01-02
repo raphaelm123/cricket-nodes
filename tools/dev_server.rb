@@ -4,6 +4,7 @@
 #   ruby tools/dev_server.rb [port] [extra folder with recipes]
 # Serves cricket/ui and answers POST /rpc with the real engine. Nothing is written to disk.
 require 'json'
+require 'securerandom'
 require 'socket'
 require_relative '../cricket/engine'
 require_relative '../cricket/core/example_preview'
@@ -19,6 +20,10 @@ module Cricket
       @ref = nil
       @count = 0
       @rev = 0
+      @server = SecureRandom.alphanumeric(8, chars: [*'a'..'z'])
+      @run = 0 # goes up with every result, also one that failed
+      @tab = nil # the browser page that is at work here
+      @edit = 0 # the newest change that page has sent
     end
 
     # The Fabrication pack window, for the recipe that is open. 'recipe' picks an example. Saving only says what would be saved.
@@ -26,7 +31,7 @@ module Cricket
       case msg['t']
       when 'ready', 'again'
         call('t' => 'example', 'id' => msg['recipe'] || '39_shelf_with_drawings') if msg['recipe'] || !@ref
-        @docs[@ref = next_ref] = { 'cricket' => 1, 'name' => 'Empty', 'nodes' => [] } if msg['recipe'] && !examples[msg['recipe']]
+        (switch_to(next_ref); @docs[@ref] = { 'cricket' => 1, 'name' => 'Empty', 'nodes' => [] }) if msg['recipe'] && !examples[msg['recipe']]
         @pack = nil
         g = Graph.load(@docs[@ref])
         r = Evaluator.new.run(g)
@@ -50,10 +55,16 @@ module Cricket
 
     # => list of messages for the page
     def call(msg)
+      stop = from_tab(msg) and return [stop]
+
+      kept = keep(msg)
       @rev = msg['rev'] if msg['rev']
+      @given = msg['edit']
       case msg['t']
       when 'ready' then [init, components]
+      when 'take_over' then doc ? [init, graph_message, result, components, kept].compact : [init, components]
       when 'create_copy' then open_doc(Graph.load(msg.fetch('graph')).to_h)
+      when 'open_file' then open_file(msg['graph'])
       when 'new' then open_doc({ 'cricket' => 1, 'name' => 'Untitled', 'nodes' => [] })
       when 'example'
         file = examples[msg['id']] or return [toast("There is no example called '#{msg['id']}'")]
@@ -61,11 +72,10 @@ module Cricket
       when 'open'
         return [toast('That component no longer exists')] unless @docs[msg['ref']]
 
-        @ref = msg['ref']
-        @evaluator.kept.clear # it belongs to another recipe
+        switch_to(msg['ref'])
         [graph_message, result, components]
       when 'graph'
-        @ref ||= next_ref
+        switch_to((msg['tab'] && msg['ref']) || @ref || next_ref)
         @docs[@ref] = msg['graph']
         [result]
       when 'set'
@@ -87,10 +97,64 @@ module Cricket
       else commands(msg)
       end
     rescue CricketError => e
-      [{ t: 'result', rev: @rev, ok: false, ms: 0, error: e.message, nodes: {}, parts: [], stats: {} }]
+      [told({ ok: false, ms: 0, error: e.message, nodes: {}, parts: [], stats: {} })]
     end
 
     private
+
+    # One browser page at a time works here: the one that was loaded last, or that took over. Another one changes nothing, or it
+    # would undo what Freeze holds and mix its changes with these. => what to answer instead, or nil to go on.
+    # Messages without a tab, from tests and other tools, are always taken.
+    def from_tab(msg)
+      tab = msg['tab'] or return
+      if @tab.nil? || %w[ready take_over].include?(msg['t'])
+        @tab = tab
+        @edit = 0
+      end
+      return { t: 'elsewhere' } unless tab == @tab
+      return { t: 'resend' } if %w[set work_out].include?(msg['t']) && (msg['ref'] != @ref || !doc)
+      return unless %w[graph set].include?(msg['t']) && msg['edit']
+      return { t: 'refused', edit: @edit } if msg['edit'] < @edit
+
+      @edit = msg['edit']
+      nil
+    end
+
+    # A message that puts another recipe on the screen brings the one that is there now along: {ref, graph, changed}. After a restart it
+    # is not known here, and a change may not have arrived. 'changed' says whether the page has one that got no result.
+    # => what to tell, or nil
+    def keep(msg)
+      ref, graph, changed = msg['keep'].values_at('ref', 'graph', 'changed') if msg['keep'].is_a?(Hash)
+      return unless ref.is_a?(String) && recipe?(graph)
+
+      name = graph['name']
+      if msg['t'] != 'take_over'
+        @docs[ref] = graph if changed || !@docs[ref]
+        return
+      elsif !@docs[ref]
+        @docs[ref] = graph
+      elsif changed && @docs[ref] != graph
+        # Another tab was at work on the same recipe, and its work counts.
+        name = "#{name} (kept)"
+        @docs[next_ref] = graph.merge('name' => name) unless @docs.value?(graph.merge('name' => name))
+      else return
+      end
+      toast("What you had here is in the list of recipes as '#{name}'", 'info')
+    end
+
+    def recipe?(data) = data.is_a?(Hash) && data['nodes'].is_a?(Array) && data['nodes'].all? { |n| n.is_a?(Hash) && n['id'].is_a?(String) && n['type'].is_a?(String) }
+
+    def switch_to(ref)
+      return if ref == @ref
+
+      @ref = ref
+      @evaluator.kept.clear # it belongs to another recipe
+    end
+
+    # A result, with what it belongs to.
+    def told(report)
+      { t: 'result', rev: @rev, run: @run += 1, server: @server, ref: @ref }.merge(@given ? { edit: @given } : {}, report)
+    end
 
     def commands(msg)
       (doc ? run : [nil, nil]).then { |g, r| CanvasCommands.call(msg, r, g) } || [toast("Unknown message '#{msg['t']}'")]
@@ -99,7 +163,7 @@ module Cricket
     end
 
     def doc = @docs[@ref]
-    def next_ref = "doc-#{@count += 1}"
+    def next_ref = "doc-#{@server}-#{@count += 1}"
     def toast(text, level = 'error') = { t: 'toast', level: level, text: text }
 
     def examples
@@ -120,10 +184,20 @@ module Cricket
     end
 
     def open_doc(data)
-      @ref = next_ref
+      switch_to(next_ref)
       @docs[@ref] = data
-      @evaluator.kept.clear
       [graph_message, result, components]
+    end
+
+    # A recipe from a file stays as it is, also what this version does not know. The one that is open now stays when it is no recipe.
+    def open_file(data)
+      good = recipe?(data)
+      begin
+        sound(data) if good
+      rescue StandardError
+        good = false
+      end
+      good ? open_doc(data) : [toast('This file is not a Cricket recipe')]
     end
 
     def graph_message = { t: 'graph', graph: doc, ref: @ref, rev: @rev, origin: 'open' }
@@ -160,7 +234,7 @@ module Cricket
       report = Report.build(graph, res, stats: stats(res.parts))
       lost.each { |id, text| report[:nodes][id] = { ms: 0, error: text } }
       report[:ok] = false if lost.any?
-      { t: 'result', rev: @rev }.merge(report)
+      told(report)
     end
 
     def stats(parts)

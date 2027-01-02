@@ -12,8 +12,10 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function open({ width = 1440, height = 900, query = '', fixtures = 'test/fixtures' } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'cricket-ui-'));
-  const server = spawn('ruby', [join(ROOT, 'tools/dev_server.rb'), '0', join(ROOT, fixtures)], { stdio: ['ignore', 'pipe', 'inherit'], env: Object.assign({}, process.env, { CRICKET_NODES: join(profile, 'my_nodes') }) }); // never the person's own nodes
-  const base = await new Promise((ok, bad) => { server.stdout.on('data', (d) => { const m = /http:\S+/.exec(String(d)); if (m) ok(m[0]); }); server.on('exit', () => bad(new Error('The dev server stopped'))); });
+  const start = (at) => spawn('ruby', [join(ROOT, 'tools/dev_server.rb'), at, join(ROOT, fixtures)], { stdio: ['ignore', 'pipe', 'inherit'], env: Object.assign({}, process.env, { CRICKET_NODES: join(profile, 'my_nodes') }) }); // never the person's own nodes
+  const ready = () => new Promise((ok, bad) => { server.stdout.on('data', (d) => { const m = /http:\S+/.exec(String(d)); if (m) ok(m[0]); }); server.on('exit', () => bad(new Error('The dev server stopped'))); });
+  let server = start('0');
+  const base = await ready();
   const exe = BROWSERS.find((b) => b && existsSync(b));
   if (!exe) throw new Error('No Edge or Chrome found. Set CRICKET_BROWSER');
   const browser = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--hide-scrollbars', `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
@@ -70,6 +72,9 @@ export async function open({ width = 1440, height = 900, query = '', fixtures = 
   p.hold = (m) => { mods = (m?.alt ? 1 : 0) | (m?.ctrl ? 2 : 0) | (m?.shift ? 8 : 0); };
   // Middle of an element in window coordinates
   p.at = async (sel) => { const r = await p.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`); if (!r) throw new Error('Nothing matches ' + sel); return r; };
+  // The dev server stops, and comes back at the same address without knowing anything.
+  p.serverStop = () => new Promise((r) => { server.on('exit', r); server.kill(); });
+  p.serverStart = async () => { server = start(new URL(base).port); await ready(); };
   p.close = async () => {
     try { await cdp('Browser.close'); } catch { /* already gone */ }
     ws.close();

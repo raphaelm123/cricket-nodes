@@ -130,6 +130,41 @@ Host -> page:
 | closed | the component was deleted or deselected: show the start screen |
 | toast | level: "info" / "error", text |
 
+### Browser only: tabs, edits and runs
+A browser can have the canvas open twice, lose an answer, or get one late. So that a result is never taken for another, the page
+adds `tab`, `ref` and `edit` to what it sends to tools/dev_server.rb. SketchUp neither sends nor gets any of this, and messages
+without `tab` are always answered.
+
+| Field | Says | Made by |
+|---|---|---|
+| tab | which browser page is asking: random text, new each time it loads | page |
+| ref | which recipe | host |
+| edit | which state of the recipe: goes up with every change that can change the model | page |
+| run | which calculation: goes up with every result, also one that failed | host |
+| server | 8 letters, new each time the server starts. Part of every `ref` | host |
+
+One tab at a time works here: the one that sent `ready` or `take_over` last. Every `result` carries `run`, `server`, `ref`, and
+`edit` when it was given.
+
+| Page -> host | |
+|---|---|
+| ready | this tab is at work now, and `edit` may start afresh |
+| take_over | the same, for a tab that was open already. Answer: init, graph, result, components; without graph and result when no recipe is open |
+| open_file | graph: a recipe from a file. It is stored as it is, unknown nodes included, and gets a new `ref`. Answer: graph, result, components, or an error toast |
+| graph | works on the recipe `ref` and makes it the open one. An unknown `ref`, as after a restart, is added under that name |
+
+What puts another recipe on the screen (`new`, `open`, `example`, `create_copy`, `open_file`, `take_over`) also carries `keep: {ref, graph, changed}`, the
+recipe that is there now. `changed`: it has a change that got no result. The server stores it when it does not know it, and takes the change. With
+`take_over`, where another tab may have changed the same recipe, its own stays and this one becomes a copy, `<name> (kept)`. An `info` toast tells of it.
+
+| Host -> page | Instead of the answer, when nothing was changed |
+|---|---|
+| elsewhere | another tab is at work |
+| refused | `edit`: the newest edit this tab has sent. The one in the message was older |
+| resend | `set` or `work_out` for a recipe that is not open here: send the whole `graph` |
+
+The page uses an answer with a whole recipe (graph, exposed) only while the recipe it was asked for is open and unchanged.
+
 ## Bridge protocol (MCP server <-> SketchUp)
 Each SketchUp writes `%LOCALAPPDATA%\cricket\bridges\<port>.json` = {port, pid, token, started, version}.
 TCP on 127.0.0.1, one JSON per line. Request `{id, token, method, params}`; reply `{id, ok, result}` or `{id, ok:false, error}`.
