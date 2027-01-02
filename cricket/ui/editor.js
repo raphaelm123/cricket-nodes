@@ -328,7 +328,7 @@
   C.import = () => {
     if (H.kind() === 'sketchup') { H.send({ t: 'import' }); return; }
     const f = el('input', { type: 'file', accept: '.json,.cricket' });
-    f.addEventListener('change', () => { if (f.files[0]) f.files[0].text().then((t) => { try { const g = JSON.parse(t); if (!Array.isArray(g.nodes)) throw 0; show({ graph: g }); H.queueGraph(false); } catch (e) { CK.toast('This file is not a Cricket recipe', 'error'); } }); });
+    f.addEventListener('change', () => { if (f.files[0]) f.files[0].text().then((t) => { try { const g = JSON.parse(t); if (!Array.isArray(g.nodes)) throw 0; H.send({ t: 'open_file', graph: g }); } catch (e) { CK.toast('This file is not a Cricket recipe', 'error'); } }); });
     f.click();
   };
   C.export = () => {
@@ -604,6 +604,21 @@
     T.sync();
     CK.toast(m.text);
   });
+  H.on('opening', C.stopPlay);
+  // In a browser only: another tab is at work. Nothing can be changed here until this one takes over.
+  let away = null;
+  H.on('elsewhere', () => {
+    if (away) return;
+    C.stopPlay();
+    V.cancel();
+    CK.closePop(true);
+    const text = 'Cricket is open in another tab';
+    away = el('dialog', { class: 'welcome', id: 'elsewhere', 'aria-label': text, oncancel: (e) => e.preventDefault() }, el('header', {}, el('h2', { text })),
+      el('p', { text: 'Only one can be used at a time. What was done there comes along.' }), el('footer', {}, el('button', { type: 'button', class: 'main', text: 'Use it here', onclick: H.takeOver })));
+    document.body.append(away);
+    away.showModal();
+  });
+  H.on('here', () => { if (away) away.remove(); away = null; });
   H.on('dropped', () => CK.toast('Nothing was saved, because the last change gave no result. Press the button again', 'error'));
   H.on('page', CK.paper.show);
   H.on('script_ok', CK.script.done);
@@ -642,7 +657,7 @@
     }
   }
   function onKey(e) {
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || away) return;
     const ctrl = e.ctrlKey || e.metaKey, k = e.key, field = CK.isField(e.target);
     if (k === 'F6') { e.preventDefault(); region(); return; }
     if (k === 'Escape') {
@@ -686,7 +701,7 @@
   }
   const textFocus = () => CK.isField(document.activeElement);
   function onClip(e) {
-    if (textFocus() || !S.open) return;
+    if (textFocus() || !S.open || away) return;
     if (e.type === 'paste') { e.preventDefault(); C.paste(e.clipboardData && e.clipboardData.getData('text/plain')); return; }
     if (!S.sel.size || (String(getSelection()) && !stage().contains(document.activeElement))) return; // text picked in the details panel
     const t = e.type === 'cut' ? C.cut() : C.copy();
